@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATELIER — Share & Create Artwork</title>
+<style>
+:root{--paper:#f6f1e7;--paper2:#efe8d8;--ink:#141310;--ink2:#3a372f;--ochre:#c96a1b;--ochre2:#e88a2e;--teal:#1b4d4a;--teal2:#2a7a72;--cream:#fffaf0;--line:#d8cfbc;--muted:#7a7260;--serif:Georgia,'Times New Roman',serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(246,241,231,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1220px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;letter-spacing:.12em;font-size:17px}
+.logo-mark{width:34px;height:34px;background:var(--ink);color:var(--paper);display:grid;place-items:center;border-radius:6px}
+.logo small{display:block;font-family:var(--sans);font-size:9px;letter-spacing:.2em;color:var(--muted)}
+.tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);padding:4px;border-radius:999px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted)}
+.tabs button.active{background:var(--ink);color:var(--paper)}
+.tabs button:hover{color:var(--ink)}.tabs button.active:hover{color:var(--paper)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--ochre);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);transition:.15s}
+.btn:hover{background:var(--ochre);border-color:var(--ochre);transform:translateY(-1px)}
+.btn-o{background:#fff;color:var(--ink)}.btn-o:hover{background:var(--ink);color:var(--paper)}
+.btn-sm{padding:7px 13px;font-size:13px}
+.btn-ochre{background:var(--ochre);border-color:var(--ochre);color:#fff}.btn-ochre:hover{background:var(--ink);border-color:var(--ink)}
+/* LAYOUT */
+main{max-width:1220px;margin:0 auto;padding:26px 20px 60px}
+.view{display:none}.view.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:28px 10px 22px}
+.hero h1{font-family:var(--serif);font-size:clamp(36px,5vw,58px);line-height:1;letter-spacing:-.02em}
+.hero h1 em{color:var(--ochre);font-weight:400}
+.hero p{color:var(--ink2);max-width:620px;margin:12px auto 0;font-size:16px}
+.hero-actions{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+/* TOOLBAR */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin:18px 0}
+.search{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:9px 14px}
+.search input{border:0;background:transparent;outline:none;flex:1;font-size:14px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:#fff;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--ink2)}
+.chip.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.sort{margin-left:auto;font-size:13px;color:var(--muted)}
+.sort select{padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600}
+/* FEED GRID */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:960px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:.2s;cursor:pointer}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(20,19,16,.1)}
+.card-img{aspect-ratio:4/3;background:var(--paper2);overflow:hidden;position:relative}
+.card-img img{width:100%;height:100%;object-fit:cover;display:block}
+.card-badge{position:absolute;top:10px;left:10px;background:rgba(20,19,16,.85);color:#fff;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;letter-spacing:.04em}
+.card-body{padding:14px}
+.card-title{font-family:var(--serif);font-size:18px;line-height:1.2}
+.card-author{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
+.mini-av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;flex:0 0 24px}
+.card-desc{font-size:13px;color:var(--ink2);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-actions{display:flex;align-items:center;gap:6px;margin-top:12px;border-top:1px solid var(--paper2);padding-top:10px}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;display:inline-flex;gap:5px;align-items:center}
+.icon-btn:hover{border-color:var(--ink)}
+.icon-btn.liked{background:#ffe8e8;border-color:#f5b5b5;color:#b42318}
+.icon-btn.saved{background:#e6f4f1;border-color:#9fd8cf;color:var(--teal)}
+.empty{text-align:center;padding:50px 20px;background:#fff;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+.empty b{font-family:var(--serif);font-size:22px;color:var(--ink);display:block;margin-bottom:6px}
+/* CREATE */
+.create-wrap{display:grid;grid-template-columns:280px 1fr;gap:18px;align-items:start}
+@media(max-width:900px){.create-wrap{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.panel h3{font-family:var(--serif);font-size:19px;margin-bottom:12px}
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:var(--paper);padding:4px;border-radius:12px;margin-bottom:14px}
+.mode-tabs button{border:0;background:transparent;padding:9px 6px;border-radius:9px;font-weight:700;font-size:12px;color:var(--muted)}
+.mode-tabs button.active{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.tool-grid button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 4px;font-size:12px;font-weight:700}
+.tool-grid button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.palette{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.swatch.active{box-shadow:0 0 0 2px var(--ink);transform:scale(1.1)}
+label.lbl{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:block;margin:12px 0 6px}
+input[type=range]{width:100%}
+.field{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:var(--paper)}
+.field:focus{outline:2px solid var(--ochre);border-color:transparent}
+textarea.field{min-height:70px;resize:vertical}
+.canvas-box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.canvas-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.canvas-head b{font-family:var(--serif);font-size:17px}
+#drawCanvas{width:100%;height:auto;display:block;border-radius:12px;background:#fff;touch-action:none;cursor:crosshair;border:1px solid var(--line)}
+.upload-zone{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;background:var(--paper);cursor:pointer}
+.upload-zone:hover{border-color:var(--ochre)}
+.upload-zone img{max-width:100%;max-height:320px;border-radius:10px;display:none;margin:12px auto 0}
+.gen-preview{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row .btn{flex:1;justify-content:center}
+/* SHELF / BOOK */
+.shelf-tabs{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}
+.book-viewer{background:var(--ink);color:var(--paper);border-radius:22px;padding:26px;text-align:center}
+.book-page{background:var(--paper);color:var(--ink);border-radius:12px;max-width:640px;margin:0 auto;overflow:hidden;text-align:left}
+.book-page img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.book-page .bp-body{padding:18px}
+.book-page h3{font-family:var(--serif);font-size:24px}
+.book-controls{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:16px}
+.book-controls button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-size:18px}
+.book-controls button:hover{background:#fff;color:var(--ink)}
+/* PROFILE */
+.profile-grid{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+@media(max-width:800px){.profile-grid{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{font-family:var(--serif);font-size:24px;display:block}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(20,19,16,.72);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:20px;max-width:860px;width:100%;max-height:92vh;overflow:auto}
+.modal-grid{display:grid;grid-template-columns:1.2fr .8fr}
+@media(max-width:700px){.modal-grid{grid-template-columns:1fr}}
+.modal-img{background:var(--paper2);min-height:300px}
+.modal-img img{width:100%;height:100%;object-fit:cover;display:block;max-height:520px}
+.modal-body{padding:20px}
+.modal-body h2{font-family:var(--serif);font-size:26px;line-height:1.1}
+.comment{display:flex;gap:9px;margin-top:12px}
+.comment p{font-size:13px;background:var(--paper);border-radius:10px;padding:8px 11px;flex:1}
+.comment b{font-size:12px;display:block}
+.comment-form{display:flex;gap:7px;margin-top:14px}
+.comment-form input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+.close-x{position:sticky;top:12px;float:right;margin:12px 12px 0 0;width:36px;height:36px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:16px;z-index:2}
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--paper);padding:12px 20px;border-radius:999px;font-weight:700;font-size:14px;z-index:200;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{text-align:center;padding:26px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <a class="logo" href="#" onclick="showView('feed');return false"><span class="logo-mark">A</span><span>ATELIER<small>SHARE · CREATE · COLLECT</small></span></a>
+    <div class="tabs" id="mainTabs">
+      <button class="active" data-view="feed" onclick="showView('feed')">🏠 Feed</button>
+      <button data-view="create" onclick="showView('create')">🎨 Create</button>
+      <button data-view="shelf" onclick="showView('shelf')">🔖 My Shelf</button>
+      <button data-view="book" onclick="showView('book')">📕 My Book</button>
+      <button data-view="profile" onclick="showView('profile')">👤 Profile</button>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-ochre btn-sm" onclick="showView('create')">+ Create Artwork</button>
+      <div class="avatar" id="navAvatar" onclick="showView('profile')" title="Profile">A</div>
+    </div>
+  </div>
+</nav>
+
+<main>
+
+<!-- FEED -->
+<section class="view active" id="view-feed">
+  <div class="hero">
+    <h1>Share it. <em>Create it.</em><br>Collect it.</h1>
+    <p>A working studio for artists and collectors — draw, upload, or generate artwork, share it to the feed, get feedback, save favourites, and turn your favourites into a living art book.</p>
+    <div class="hero-actions">
+      <button class="btn btn-ochre" onclick="showView('create')">🎨 Start Creating</button>
+      <button class="btn btn-o" onclick="document.getElementById('searchInput').focus()">🔍 Explore Artwork</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="search">🔍 <input id="searchInput" placeholder="Search title, artist, description…" oninput="renderFeed()"></div>
+    <div class="sort">Sort <select id="sortSel" onchange="renderFeed()"><option value="new">Newest</option><option value="liked">Most Liked</option><option value="commented">Most Discussed</option></select></div>
+  </div>
+  <div class="chips" id="vibeChips"></div>
+  <div class="grid" id="feedGrid"></div>
+  <div id="feedEmpty"></div>
+</section>
+
+<!-- CREATE -->
+<section class="view" id="view-create">
+  <div class="hero" style="text-align:left;padding-top:10px">
+    <h1 style="font-size:38px">Create <em>Artwork</em></h1>
+    <p style="margin-left:0">Three ways to make: draw on canvas, upload an image, or generate procedural art. Then publish to the feed.</p>
+  </div>
+  <div class="create-wrap">
+    <div class="panel">
+      <h3>Studio</h3>
+      <div class="mode-tabs">
+        <button class="active" id="mode-draw" onclick="setMode('draw')">✏️ Draw</button>
+        <button id="mode-upload" onclick="setMode('upload')">⬆️ Upload</button>
+        <button id="mode-generate" onclick="setMode('generate')">✦ Generate</button>
+      </div>
+
+      <div id="drawTools">
+        <label class="lbl">Tool</label>
+        <div class="tool-grid">
+          <button class="active" data-tool="brush" onclick="setTool('brush',this)">🖌️ Brush</button>
+          <button data-tool="eraser" onclick="setTool('eraser',this)">🧽 Eraser</button>
+          <button data-tool="line" onclick="setTool('line',this)">╱ Line</button>
+          <button data-tool="rect" onclick="setTool('rect',this)">▭ Rect</button>
+          <button data-tool="circle" onclick="setTool('circle',this)">○ Circle</button>
+          <button data-tool="fill" onclick="setTool('fill',this)">🪣 Fill</button>
+        </div>
+        <label class="lbl">Colour</label>
+        <div class="palette" id="palette"></div>
+        <input type="color" id="customColor" value="#141310" style="width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff" oninput="setColor(this.value)">
+        <label class="lbl">Brush size <span id="sizeVal">6px</span></label>
+        <input type="range" id="brushSize" min="1" max="40" value="6" oninput="document.getElementById('sizeVal').textContent=this.value+'px'">
+        <label class="lbl">Canvas background</label>
+        <div class="palette" id="bgPalette"></div>
+        <div class="row">
+          <button class="btn btn-o btn-sm" onclick="undo()">↩ Undo</button>
+          <button class="btn btn-o btn-sm" onclick="redo()">↪ Redo</button>
+          <button class="btn btn-o btn-sm" onclick="clearCanvas()">🗑 Clear</button>
+        </div>
+      </div>
+
+      <div id="uploadTools" style="display:none">
+        <label class="lbl">Upload image</label>
+        <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <div style="font-size:28px">🖼️</div><b>Click or drop an image here</b><br><span style="font-size:13px;color:var(--muted)">PNG, JPG, GIF — stored locally in your browser</span>
+          <img id="uploadPreview" alt="preview">
+        </div>
+        <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(this.files[0])">
+        <p style="font-size:12px;color:var(--muted);margin-top:10px">Tip: photograph your sketchbook page or scan a painting.</p>
+      </div>
+
+      <div id="genTools" style="display:none">
+        <label class="lbl">Generative style</label>
+        <select class="field" id="genStyle">
+          <option value="circles">◯ Circles & Orbits</option>
+          <option value="lines">╱ Flow Lines</option>
+          <option value="blobs">● Gradient Blobs</option>
+          <option value="geo">⬛ Geometric Blocks</option>
+          <option value="waves">〰 Waves</option>
+        </select>
+        <label class="lbl">Palette</label>
+        <select class="field" id="genPalette">
+          <option value="ochre">Ochre / Teal / Ink</option>
+          <option value="sunset">Sunset</option>
+          <option value="ocean">Ocean</option>
+          <option value="mono">Monochrome</option>
+          <option value="candy">Candy Pop</option>
+        </select>
+        <div class="row"><button class="btn btn-ochre btn-sm" onclick="generateArt()">✦ Generate New</button></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:10px">Every generation is unique — regenerate until it feels right.</p>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+      <label class="lbl">Title *</label><input class="field" id="artTitle" placeholder="e.g. Light, Folded Into Paper">
+      <label class="lbl">Description</label><textarea class="field" id="artDesc" placeholder="Tell the story behind this piece…"></textarea>
+      <label class="lbl">Vibe / Category</label>
+      <select class="field" id="artVibe"><option>Melancholic Ink</option><option>Brutalist Geometry</option><option>Warm Minimalism</option><option>Misty & Dreamlike</option><option>Raw & Expressive</option><option>Abstract</option><option>Photography</option><option>Illustration</option></select>
+      <div class="row">
+        <button class="btn btn-ochre" onclick="publishArt()">🚀 Publish to Feed</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-o btn-sm" onclick="downloadCurrent()">⬇ Download PNG</button>
+        <button class="btn btn-o btn-sm" onclick="saveDraft()">💾 Save to Shelf</button>
+      </div>
+      <p id="createError" style="color:#b42318;font-size:13px;margin-top:8px;display:none">Please add a title — and draw, upload, or generate something first.</p>
+    </div>
+
+    <div class="canvas-box">
+      <div class="canvas-head"><b id="canvasTitle">Canvas — Draw</b><span style="font-size:12px;color:var(--muted)">900 × 650 · Autosaves to your shelf</span></div>
+      <canvas id="drawCanvas" width="900" height="650"></canvas>
+      <img id="genCanvasImg" class="gen-preview" style="display:none" alt="generated">
+      <div id="uploadCanvasBox" style="display:none;text-align:center;padding:20px;color:var(--muted)">Your uploaded image will appear here after you choose a file →</div>
+    </div>
+  </div>
+</section>
+
+<!-- SHELF -->
+<section class="view" id="view-shelf">
+  <div class="hero" style="text-align:left;padding-top:10px"><h1 style="font-size:38px">My <em>Shelf</em></h1><p style="margin-left:0">Everything you saved, liked, and created — your personal curation.</p></div>
+  <div class="shelf-tabs">
+    <button class="chip active" data-shelf="saved" onclick="setShelf('saved',this)">🔖 Saved</button>
+    <button class="chip" data-shelf="liked" onclick="setShelf('liked',this)">❤️ Liked</button>
+    <button class="chip" data-shelf="mine" onclick="setShelf('mine',this)">🎨 My Works</button>
+    <button class="chip" data-shelf="book" onclick="setShelf('book',this)">📕 In My Book</button>
+  </div>
+  <div class="grid" id="shelfGrid"></div>
+  <div id="shelfEmpty"></div>
+</section>
+
+<!-- BOOK -->
+<section class="view" id="view-book">
+  <div class="hero" style="text-align:left;padding-top:10px"><h1 style="font-size:38px">My <em>Art Book</em></h1><p style="margin-left:0">Add artworks to your book from any card (📕 button), then flip through it here. This is the hybrid book — print, digital & AR-ready.</p></div>
+  <div class="book-viewer">
+    <div class="book-page" id="bookPage"></div>
+    <div class="book-controls"><button onclick="bookFlip(-1)">‹</button><span id="bookCount" style="font-weight:700;font-size:13px">0 / 0</span><button onclick="bookFlip(1)">›</button></div>
+    <div class="row" style="max-width:640px;margin:16px auto 0">
+      <button class="btn btn-ochre btn-sm" onclick="downloadBook()">⬇ Download Current Page</button>
+      <button class="btn btn-o btn-sm" onclick="clearBook()">🗑 Clear Book</button>
+    </div>
+  </div>
+  <div id="bookHint" style="text-align:center;color:var(--muted);margin-top:14px;font-size:14px"></div>
+</section>
+
+<!-- PROFILE -->
+<section class="view" id="view-profile">
+  <div class="profile-grid">
+    <div class="panel">
+      <h3>Your Profile</h3>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+        <div class="avatar" id="profileAvatar" style="width:56px;height:56px;font-size:22px">A</div>
+        <div><b id="profileNameDisplay" style="font-family:var(--serif);font-size:20px">Artist</b><br><span style="font-size:13px;color:var(--muted)" id="profileHandle">@artist</span></div>
+      </div>
+      <label class="lbl">Display name</label><input class="field" id="profileName" placeholder="Your name">
+      <label class="lbl">Bio</label><textarea class="field" id="profileBio" placeholder="What do you make?"></textarea>
+      <label class="lbl">Avatar colour</label>
+      <div class="palette" id="avatarPalette"></div>
+      <div class="row"><button class="btn btn-ochre" onclick="saveProfile()">💾 Save Profile</button></div>
+      <div class="stats">
+        <div class="stat"><b id="statWorks">0</b><span>Works</span></div>
+        <div class="stat"><b id="statLikes">0</b><span>Likes got</span></div>
+        <div class="stat"><b id="statSaved">0</b><span>Saved</span></div>
+      </div>
+      <div class="row"><button class="btn btn-o btn-sm" onclick="resetDemo()">↺ Reset Demo Data</button></div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:16px"><h3>How this app works</h3>
+        <ul style="list-style:none;display:grid;gap:9px;font-size:14px;color:var(--ink2)">
+          <li>🎨 <b>Create</b> — draw, upload, or generate artwork and publish it.</li>
+          <li>🏠 <b>Feed</b> — browse, search & filter by vibe. Like, comment, save, share.</li>
+          <li>🔖 <b>Shelf</b> — your saved / liked / created collections.</li>
+          <li>📕 <b>Book</b> — curate any works into a flipbook art book.</li>
+          <li>💾 Everything saves in your browser (localStorage) — no account needed for this prototype.</li>
+        </ul>
+      </div>
+      <div class="panel"><h3>Your Works</h3><div class="grid" style="grid-template-columns:repeat(2,1fr)" id="profileWorks"></div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- DETAIL MODAL -->
+<div class="modal" id="detailModal" onclick="if(event.target===this)closeDetail()">
+  <div class="modal-box">
+    <button class="close-x" onclick="closeDetail()">✕</button>
+    <div class="modal-grid">
+      <div class="modal-img"><img id="detailImg" alt="artwork"></div>
+      <div class="modal-body">
+        <span id="detailVibe" style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ochre)"></span>
+        <h2 id="detailTitle"></h2>
+        <div id="detailAuthor" style="font-size:13px;color:var(--muted);margin:6px 0"></div>
+        <p id="detailDesc" style="font-size:14px;color:var(--ink2)"></p>
+        <div class="row" id="detailActions"></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+        <b style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Comments <span id="commentCount"></span></b>
+        <div id="commentList"></div>
+        <form class="comment-form" onsubmit="addComment(event)"><input id="commentInput" placeholder="Add a thoughtful comment…"><button class="btn btn-dark btn-sm" type="submit">Post</button></form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>ATELIER — Share · Create · Collect · Prototype app · Data stored locally in your browser</footer>
+
+<script>
+// ---------- STATE ----------
+const KEY='atelier_app_v2';
+let state=null;
+function defaultState(){return {user:{name:'Amara Otieno',bio:'Painter & bookmaker. I fold light into paper.',color:'#c96a1b'},artworks:seedArtworks(),liked:[],saved:[],book:[],comments:{},seq:100}}
+function loadState(){try{const s=localStorage.getItem(KEY);if(s){state=JSON.parse(s);return}}catch(e){} state=defaultState();saveState()}
+function saveState(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function initials(n){return (n||'A').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()}
+
+// ---------- SEED ART (procedural SVG data URIs) ----------
+function svgArt(bg,shapes){return 'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><rect width="800" height="600" fill="${bg}"/>${shapes}</svg>`)}
+function seedArtworks(){
+ const now=Date.now();
+ return [
+  {id:'s1',title:'Light, Folded Into Paper',author:'M. Tanaka',color:'#1b4d4a',vibe:'Melancholic Ink',desc:'Sumi-e studies on the weight of a single stroke. Negative space does the talking.',img:svgArt('#f6f1e7',`<circle cx="400" cy="300" r="150" fill="none" stroke="#141310" stroke-width="3"/><path d="M200 420 Q400 180 600 420" fill="none" stroke="#c96a1b" stroke-width="6"/><rect x="330" y="120" width="140" height="20" fill="#1b4d4a"/>`),likes:128,created:now-86400000*2,mine:false},
+  {id:'s2',title:'Concrete Poetry',author:'B. Okafor',color:'#c96a1b',vibe:'Brutalist Geometry',desc:'Brutalist forms and urban rhythm — architecture as sculpture.',img:svgArt('#141310',`<rect x="100" y="100" width="200" height="200" fill="#c96a1b"/><rect x="350" y="200" width="300" height="120" fill="#f6f1e7"/><circle cx="550" cy="420" r="90" fill="#2a7a72"/><rect x="100" y="380" width="120" height="120" fill="#f6f1e7"/>`),likes:94,created:now-86400000*3,mine:false},
+  {id:'s3',title:'Sunlit Rooms',author:'E. Duarte',color:'#e88a2e',vibe:'Warm Minimalism',desc:'Warm light, linen, slow mornings. A book about rooms that hold you.',img:svgArt('#f6d8a8',`<rect x="150" y="150" width="500" height="300" fill="#fffaf0"/><circle cx="400" cy="300" r="110" fill="#e88a2e"/><rect x="150" y="380" width="500" height="70" fill="#c96a1b"/>`),likes:76,created:now-86400000*1,mine:false},
+  {id:'s4',title:'Mist Studies',author:'Y. Sato',color:'#4a5a7a',vibe:'Misty & Dreamlike',desc:'Atmospheric landscapes dissolving at the edges. Printed on misty stock.',img:svgArt('#d8e6e2',`<ellipse cx="400" cy="250" rx="280" ry="90" fill="#7a9a94" opacity=".7"/><ellipse cx="400" cy="340" rx="320" ry="80" fill="#a8b8c8" opacity=".7"/><ellipse cx="400" cy="430" rx="260" ry="70" fill="#4a5a7a" opacity=".5"/>`),likes:61,created:now-86400000*4,mine:false},
+  {id:'s5',title:'Raw Signal',author:'D. Mensah',color:'#b42318',vibe:'Raw & Expressive',desc:'Unfiltered mark-making. Colour as emotion — loud, layered, alive.',img:svgArt('#fffaf0',`<path d="M100 500 L300 150 L420 420 L550 120 L700 480" fill="none" stroke="#b42318" stroke-width="14" stroke-linecap="round"/><circle cx="300" cy="150" r="28" fill="#141310"/><circle cx="550" cy="120" r="28" fill="#1b4d4a"/>`),likes:112,created:now-86400000*5,mine:false},
+  {id:'s6',title:'Grid & Gesture',author:'A. Lindqvist',color:'#2a7a72',vibe:'Brutalist Geometry',desc:'Swiss typography meets street photography. Order, interrupted.',img:svgArt('#f6f1e7',`<g stroke="#141310" stroke-width="2">${Array.from({length:9},(_,i)=>`<line x1="${80+i*80}" y1="60" x2="${80+i*80}" y2="540"/>`).join('')}</g><path d="M80 300 Q400 80 720 300" fill="none" stroke="#c96a1b" stroke-width="8"/>`),likes:58,created:now-86400000*6,mine:false},
+  {id:'s7',title:'Clay & Linen',author:'H. Abebe',color:'#b85c14',vibe:'Warm Minimalism',desc:'Craft textures and honest, handmade books. Every copy slightly different.',img:svgArt('#e8c9a0',`<circle cx="280" cy="280" r="130" fill="#c96a1b"/><circle cx="520" cy="320" r="110" fill="#8a4a12"/><rect x="200" y="420" width="400" height="18" fill="#141310"/>`),likes:43,created:now-86400000*7,mine:false},
+  {id:'s8',title:'Dream Cartography',author:'I. Petrov',color:'#4a5a7a',vibe:'Misty & Dreamlike',desc:'Maps of places that only exist in sleep. Fold-out plates included.',img:svgArt('#c9d4e6',`<path d="M150 450 Q250 200 400 300 T650 180" fill="none" stroke="#4a5a7a" stroke-width="4" stroke-dasharray="10 8"/><circle cx="400" cy="300" r="16" fill="#b42318"/><circle cx="650" cy="180" r="16" fill="#141310"/>`),likes:37,created:now-86400000*8,mine:false},
+ ];
+}
+
+// ---------- NAV ----------
+function showView(v){
+ document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+ document.getElementById('view-'+v).classList.add('active');
+ document.querySelectorAll('#mainTabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(v==='shelf')renderShelf(); if(v==='book')renderBook(); if(v==='profile')renderProfile(); if(v==='feed')renderFeed();
+}
+
+// ---------- FEED ----------
+let activeVibe='All';
+const vibes=['All','Melancholic Ink','Brutalist Geometry','Warm Minimalism','Misty & Dreamlike','Raw & Expressive','Abstract','Photography','Illustration'];
+function renderVibeChips(){
+ document.getElementById('vibeChips').innerHTML=vibes.map(v=>`<button class="chip ${v===activeVibe?'active':''}" onclick="activeVibe='${v}';renderVibeChips();renderFeed()">${v}</button>`).join('');
+}
+function cardHTML(a){
+ const liked=state.liked.includes(a.id),saved=state.saved.includes(a.id),inBook=state.book.includes(a.id);
+ const cc=(state.comments[a.id]||[]).length;
+ return `<article class="card" onclick="openDetail('${a.id}')">
+  <div class="card-img"><img src="${a.img}" alt="${esc(a.title)}" loading="lazy"><span class="card-badge">${esc(a.vibe)}</span></div>
+  <div class="card-body">
+   <div class="card-title">${esc(a.title)}</div>
+   <div class="card-author"><span class="mini-av" style="background:${a.color||'#c96a1b'}">${initials(a.author)}</span> ${esc(a.author)} ${a.mine?'· <b style="color:var(--ochre)">You</b>':''} · ${timeAgo(a.created)}</div>
+   <p class="card-desc">${esc(a.desc)}</p>
+   <div class="card-actions" onclick="event.stopPropagation()">
+    <button class="icon-btn ${liked?'liked':''}" onclick="toggleLike('${a.id}')">❤️ ${a.likes+(liked?1:0)}</button>
+    <button class="icon-btn" onclick="openDetail('${a.id}')">💬 ${cc}</button>
+    <button class="icon-btn ${saved?'saved':''}" onclick="toggleSave('${a.id}')">${saved?'🔖 Saved':'🔖 Save'}</button>
+    <button class="icon-btn" onclick="toggleBook('${a.id}')" title="Add to My Book">${inBook?'📕 In Book':'📕 Book'}</button>
+    <button class="icon-btn" onclick="shareArt('${a.id}')">↗</button>
+   </div>
+  </div></article>`;
+}
+function timeAgo(t){const s=(Date.now()-t)/1000;if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
+function renderFeed(){
+ const q=(document.getElementById('searchInput').value||'').toLowerCase();
+ const sort=document.getElementById('sortSel').value;
+ let list=state.artworks.filter(a=>(activeVibe==='All'||a.vibe===activeVibe)&&(a.title.toLowerCase().includes(q)||a.author.toLowerCase().includes(q)||(a.desc||'').toLowerCase().includes(q)));
+ if(sort==='liked')list.sort((a,b)=>b.likes-a.likes); else if(sort==='commented')list.sort((a,b)=>((state.comments[b.id]||[]).length)-((state.comments[a.id]||[]).length)); else list.sort((a,b)=>b.created-a.created);
+ document.getElementById('feedGrid').innerHTML=list.map(cardHTML).join('');
+ document.getElementById('feedEmpty').innerHTML=list.length?'':`<div class="empty"><b>No artwork found</b>Try a different search or vibe — or create the first piece in this category.<br><br><button class="btn btn-ochre" onclick="showView('create')">🎨 Create Artwork</button></div>`;
+}
+function toggleLike(id){const i=state.liked.indexOf(id);if(i>=0)state.liked.splice(i,1);else state.liked.push(id);saveState();renderFeed();renderShelf();if(detailId===id)fillDetailActions(id)}
+function toggleSave(id){const i=state.saved.indexOf(id);if(i>=0){state.saved.splice(i,1);toast('Removed from shelf')}else{state.saved.push(id);toast('🔖 Saved to your shelf')}saveState();renderFeed();renderShelf()}
+function toggleBook(id){const i=state.book.indexOf(id);if(i>=0){state.book.splice(i,1);toast('Removed from book')}else{state.book.push(id);toast('📕 Added to My Book')}saveState();renderFeed();renderShelf()}
+function shareArt(id){const a=state.artworks.find(x=>x.id===id);const text=`${a.title} by ${a.author} — on ATELIER`;if(navigator.share){navigator.share({title:text,text,url:location.href})}else if(navigator.clipboard){navigator.clipboard.writeText(text+' '+location.href);toast('↗ Link copied to clipboard')}else toast('↗ '+text)}
+function downloadImg(url,name){const a=document.createElement('a');a.href=url;a.download=name||'artwork.png';document.body.appendChild(a);a.click();a.remove()}
+
+// ---------- DETAIL MODAL ----------
+let detailId=null;
+function openDetail(id){detailId=id;const a=state.artworks.find(x=>x.id===id);if(!a)return;
+ document.getElementById('detailImg').src=a.img;document.getElementById('detailTitle').textContent=a.title;
+ document.getElementById('detailVibe').textContent=a.vibe;document.getElementById('detailDesc').textContent=a.desc||'';
+ document.getElementById('detailAuthor').textContent=`by ${a.author} · ${timeAgo(a.created)}`;
+ fillDetailActions(id);renderComments(id);
+ document.getElementById('detailModal').classList.add('open');
+}
+function fillDetailActions(id){const a=state.artworks.find(x=>x.id===id);const liked=state.liked.includes(id),saved=state.saved.includes(id),inBook=state.book.includes(id);
+ document.getElementById('detailActions').innerHTML=`
+  <button class="icon-btn ${liked?'liked':''}" onclick="toggleLike('${id}')">❤️ ${a.likes+(liked?1:0)}</button>
+  <button class="icon-btn ${saved?'saved':''}" onclick="toggleSave('${id}')">${saved?'🔖 Saved':'🔖 Save'}</button>
+  <button class="icon-btn" onclick="toggleBook('${id}')">${inBook?'📕 In Book':'📕 Add to Book'}</button>
+  <button class="icon-btn" onclick="shareArt('${id}')">↗ Share</button>
+  <button class="icon-btn" onclick="downloadImg('${a.img}','${esc(a.title).replace(/[^a-z0-9]/gi,'-')}.png')">⬇ PNG</button>
+  ${a.mine?`<button class="icon-btn" style="color:#b42318;border-color:#f5b5b5" onclick="deleteArt('${id}')">🗑 Delete</button>`:''}`;
+}
+function renderComments(id){const list=state.comments[id]||[];document.getElementById('commentCount').textContent=`(${list.length})`;
+ document.getElementById('commentList').innerHTML=list.length?list.map(c=>`<div class="comment"><span class="mini-av" style="background:${c.color||'#1b4d4a'}">${initials(c.author)}</span><p><b>${esc(c.author)}</b>${esc(c.text)}</p></div>`).join(''):'<p style="font-size:13px;color:var(--muted);margin-top:10px">No comments yet — be the first.</p>'}
+function addComment(e){e.preventDefault();const inp=document.getElementById('commentInput');const text=inp.value.trim();if(!text)return;
+ (state.comments[detailId]=state.comments[detailId]||[]).push({author:state.user.name,color:state.user.color,text,at:Date.now()});
+ inp.value='';saveState();renderComments(detailId);renderFeed();toast('💬 Comment posted')}
+function closeDetail(){document.getElementById('detailModal').classList.remove('open');detailId=null}
+function deleteArt(id){if(!confirm('Delete this artwork?'))return;state.artworks=state.artworks.filter(a=>a.id!==id);state.liked=state.liked.filter(x=>x!==id);state.saved=state.saved.filter(x=>x!==id);state.book=state.book.filter(x=>x!==id);delete state.comments[id];saveState();closeDetail();renderFeed();toast('🗑 Artwork deleted')}
+
+// ---------- CREATE: MODES ----------
+let mode='draw',tool='brush',color='#141310',bgColor='#ffffff',uploadedImg=null,generatedImg=null;
+function setMode(m){mode=m;
+ ['draw','upload','generate'].forEach(x=>document.getElementById('mode-'+x).classList.toggle('active',x===m));
+ document.getElementById('drawTools').style.display=m==='draw'?'block':'none';
+ document.getElementById('uploadTools').style.display=m==='upload'?'block':'none';
+ document.getElementById('genTools').style.display=m==='generate'?'block':'none';
+ document.getElementById('drawCanvas').style.display=m==='draw'?'block':'none';
+ document.getElementById('genCanvasImg').style.display=m==='generate'?'block':'none';
+ document.getElementById('uploadCanvasBox').style.display=m==='upload'?'block':'none';
+ document.getElementById('canvasTitle').textContent=m==='draw'?'Canvas — Draw':m==='upload'?'Upload — Preview':'Generate — Procedural Art';
+ if(m==='generate'&&!generatedImg)generateArt();
+}
+function setTool(t,el){tool=t;document.querySelectorAll('.tool-grid button').forEach(b=>b.classList.toggle('active',b===el))}
+function setColor(c){color=c;document.querySelectorAll('#palette .swatch').forEach(s=>s.classList.toggle('active',s.dataset.c===c))}
+
+// ---------- CREATE: CANVAS ----------
+const canvas=document.getElementById('drawCanvas'),ctx=canvas.getContext('2d');
+let drawing=false,last=null,startPt=null,history=[],hIndex=-1;
+function initCanvas(){ctx.fillStyle=bgColor;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.lineCap='round';ctx.lineJoin='round';pushHistory()}
+function pushHistory(){history=history.slice(0,hIndex+1);history.push(canvas.toDataURL());hIndex=history.length-1;if(history.length>30){history.shift();hIndex--}}
+function undo(){if(hIndex>0){hIndex--;restore(history[hIndex])}}
+function redo(){if(hIndex<history.length-1){hIndex++;restore(history[hIndex])}}
+function restore(url){const img=new Image();img.onload=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0)};img.src=url}
+function clearCanvas(){if(confirm('Clear canvas?')){ctx.fillStyle=bgColor;ctx.fillRect(0,0,canvas.width,canvas.height);pushHistory()}}
+function setBg(c){bgColor=c;const prev=canvas.toDataURL();ctx.fillStyle=c;ctx.fillRect(0,0,canvas.width,canvas.height);const img=new Image();img.onload=()=>{ctx.drawImage(img,0,0)};img.src=prev;pushHistory()}
+function canvasPos(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*(canvas.width/r.width),y:(e.clientY-r.top)*(canvas.height/r.height)}}
+canvas.addEventListener('pointerdown',e=>{if(mode!=='draw')return;canvas.setPointerCapture(e.pointerId);drawing=true;const p=canvasPos(e);last=p;startPt=p;
+ if(tool==='fill'){ctx.fillStyle=color;ctx.fillRect(0,0,canvas.width,canvas.height);pushHistory();drawing=false;return}
+ if(tool==='brush'||tool==='eraser'){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.strokeStyle=tool==='eraser'?bgColor:color;ctx.lineWidth=tool==='eraser'?document.getElementById('brushSize').value*2:document.getElementById('brushSize').value;ctx.lineTo(p.x,p.y);ctx.stroke()}
+});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=canvasPos(e);
+ if(tool==='brush'||tool==='eraser'){ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle=tool==='eraser'?bgColor:color;ctx.lineWidth=tool==='eraser'?document.getElementById('brushSize').value*2:document.getElementById('brushSize').value;ctx.stroke();last=p}
+});
+canvas.addEventListener('pointerup',e=>{if(!drawing)return;drawing=false;const p=canvasPos(e);
+ if(tool==='line'){ctx.beginPath();ctx.moveTo(startPt.x,startPt.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle=color;ctx.lineWidth=document.getElementById('brushSize').value;ctx.stroke()}
+ if(tool==='rect'){ctx.strokeStyle=color;ctx.lineWidth=document.getElementById('brushSize').value;ctx.strokeRect(startPt.x,startPt.y,p.x-startPt.x,p.y-startPt.y)}
+ if(tool==='circle'){ctx.beginPath();ctx.arc(startPt.x,startPt.y,Math.hypot(p.x-startPt.x,p.y-startPt.y),0,Math.PI*2);ctx.strokeStyle=color;ctx.lineWidth=document.getElementById('brushSize').value;ctx.stroke()}
+ pushHistory()});
+
+// palettes
+const colors=['#141310','#c96a1b','#e88a2e','#1b4d4a','#2a7a72','#b42318','#4a5a7a','#f6f1e7','#ffffff','#e8c9a0','#7a9a94','#8a4a12'];
+document.getElementById('palette').innerHTML=colors.map(c=>`<span class="swatch ${c===color?'active':''}" data-c="${c}" style="background:${c}" onclick="setColor('${c}');document.getElementById('customColor').value='${c}'"></span>`).join('');
+const bgs=['#ffffff','#f6f1e7','#141310','#1b4d4a','#f6d8a8','#d8e6e2'];
+document.getElementById('bgPalette').innerHTML=bgs.map(c=>`<span class="swatch" style="background:${c}" onclick="setBg('${c}')"></span>`).join('');
+const avColors=['#c96a1b','#1b4d4a','#b42318','#4a5a7a','#2a7a72','#8a4a12','#141310'];
+document.getElementById('avatarPalette').innerHTML=avColors.map(c=>`<span class="swatch" style="background:${c}" onclick="state.user.color='${c}';saveState();renderProfile();syncUserUI()"></span>`).join('');
+
+// ---------- UPLOAD ----------
+function handleFile(file){if(!file)return;const r=new FileReader();r.onload=e=>{uploadedImg=e.target.result;const img=document.getElementById('uploadPreview');img.src=uploadedImg;img.style.display='block';document.getElementById('uploadCanvasBox').innerHTML=`<img src="${uploadedImg}" style="max-width:100%;border-radius:12px;border:1px solid var(--line)">`;toast('🖼️ Image loaded — add a title and publish')};r.readAsDataURL(file)}
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.style.borderColor='#c96a1b'});
+dz.addEventListener('dragleave',()=>dz.style.borderColor='');
+dz.addEventListener('drop',e=>{e.preventDefault();dz.style.borderColor='';handleFile(e.dataTransfer.files[0])});
+
+// ---------- GENERATE ----------
+const genPalettes={ochre:['#141310','#c96a1b','#e88a2e','#1b4d4a','#f6f1e7'],sunset:['#b42318','#e88a2e','#f6d8a8','#8a4a12','#fffaf0'],ocean:['#12332f','#1b4d4a','#2a7a72','#7a9a94','#d8e6e2'],mono:['#141310','#3a372f','#7a7260','#d8cfbc','#f6f1e7'],candy:['#e88a2e','#b42318','#2a7a72','#f6d8a8','#4a5a7a']};
+function rnd(a,b){return a+Math.random()*(b-a)}
+function generateArt(){
+ const style=document.getElementById('genStyle').value,pal=genPalettes[document.getElementById('genPalette').value];
+ const c=document.createElement('canvas');c.width=900;c.height=650;const x=c.getContext('2d');
+ x.fillStyle=pal[pal.length-1];x.fillRect(0,0,900,650);
+ if(style==='circles'){for(let i=0;i<28;i++){x.beginPath();x.arc(rnd(60,840),rnd(60,590),rnd(18,130),0,Math.PI*2);x.fillStyle=pal[Math.floor(Math.random()*pal.length)];x.globalAlpha=rnd(.35,.95);x.fill()}x.globalAlpha=1;for(let i=0;i<10;i++){x.beginPath();x.arc(rnd(60,840),rnd(60,590),rnd(8,40),0,Math.PI*2);x.strokeStyle=pal[0];x.lineWidth=3;x.stroke()}}
+ else if(style==='lines'){for(let i=0;i<40;i++){x.beginPath();x.moveTo(rnd(-100,900),rnd(0,650));x.bezierCurveTo(rnd(0,900),rnd(0,650),rnd(0,900),rnd(0,650),rnd(0,1000),rnd(0,650));x.strokeStyle=pal[Math.floor(Math.random()*pal.length)];x.lineWidth=rnd(1,7);x.globalAlpha=rnd(.4,.95);x.stroke()}x.globalAlpha=1}
+ else if(style==='blobs'){for(let i=0;i<16;i++){const gx=rnd(100,800),gy=rnd(100,550),r=rnd(70,220);const g=x.createRadialGradient(gx,gy,0,gx,gy,r);const col=pal[Math.floor(Math.random()*pal.length)];g.addColorStop(0,col);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(gx,gy,r,0,Math.PI*2);x.fill()}}
+ else if(style==='geo'){for(let i=0;i<36;i++){x.fillStyle=pal[Math.floor(Math.random()*pal.length)];x.globalAlpha=rnd(.5,1);const w=rnd(40,200),h=rnd(40,200);x.fillRect(rnd(0,860),rnd(0,610),w,h)}x.globalAlpha=1}
+ else{for(let r=0;r<14;r++){x.beginPath();for(let px=0;px<=900;px+=10){const y=80+r*38+Math.sin(px/90+r)*rnd(14,44);px===0?x.moveTo(px,y):x.lineTo(px,y)}x.strokeStyle=pal[r%pal.length];x.lineWidth=rnd(2,6);x.stroke()}}
+ generatedImg=c.toDataURL('image/png');
+ const img=document.getElementById('genCanvasImg');img.src=generatedImg;
+}
+
+// ---------- PUBLISH ----------
+function currentImage(){
+ if(mode==='draw')return canvas.toDataURL('image/png');
+ if(mode==='upload')return uploadedImg;
+ if(mode==='generate')return generatedImg;
+ return null;
+}
+function publishArt(){
+ const title=document.getElementById('artTitle').value.trim();
+ const img=currentImage();
+ const err=document.getElementById('createError');
+ if(!title||!img){err.style.display='block';return}
+ err.style.display='none';
+ const art={id:'a'+(++state.seq)+Date.now().toString(36),title,author:state.user.name,color:state.user.color,vibe:document.getElementById('artVibe').value,desc:document.getElementById('artDesc').value.trim(),img,likes:0,created:Date.now(),mine:true};
+ state.artworks.unshift(art);state.saved.push(art.id);saveState();
+ document.getElementById('artTitle').value='';document.getElementById('artDesc').value='';
+ toast('🚀 Published to the feed!');showView('feed');
+}
+function saveDraft(){const img=currentImage();if(!img){toast('Draw, upload, or generate first');return}
+ const art={id:'a'+(++state.seq)+Date.now().toString(36),title:document.getElementById('artTitle').value.trim()||'Untitled Draft',author:state.user.name,color:state.user.color,vibe:document.getElementById('artVibe').value,desc:document.getElementById('artDesc').value.trim(),img,likes:0,created:Date.now(),mine:true};
+ state.artworks.unshift(art);state.saved.push(art.id);saveState();toast('💾 Saved to your shelf')}
+function downloadCurrent(){const img=currentImage();if(!img){toast('Nothing to download yet');return}downloadImg(img,(document.getElementById('artTitle').value||'artwork')+'.png')}
+
+// ---------- SHELF ----------
+let shelfTab='saved';
+function setShelf(t,el){shelfTab=t;document.querySelectorAll('[data-shelf]').forEach(b=>b.classList.toggle('active',b===el));renderShelf()}
+function renderShelf(){
+ let list=[];
+ if(shelfTab==='saved')list=state.artworks.filter(a=>state.saved.includes(a.id));
+ if(shelfTab==='liked')list=state.artworks.filter(a=>state.liked.includes(a.id));
+ if(shelfTab==='mine')list=state.artworks.filter(a=>a.mine);
+ if(shelfTab==='book')list=state.artworks.filter(a=>state.book.includes(a.id));
+ document.getElementById('shelfGrid').innerHTML=list.map(cardHTML).join('');
+ const msgs={saved:'No saved artwork yet — tap 🔖 Save on any piece.',liked:'Nothing liked yet — tap ❤️ on artwork you love.',mine:'You have not published any works yet.',book:'Your book is empty — tap 📕 Book on any artwork to add it.'};
+ document.getElementById('shelfEmpty').innerHTML=list.length?'':`<div class="empty"><b>Empty shelf</b>${msgs[shelfTab]}<br><br><button class="btn btn-ochre" onclick="showView('feed')">Browse the Feed</button></div>`;
+}
+
+// ---------- BOOK ----------
+let bookIdx=0;
+function renderBook(){
+ const list=state.artworks.filter(a=>state.book.includes(a.id));
+ const page=document.getElementById('bookPage');
+ if(!list.length){page.innerHTML=`<div style="padding:40px;text-align:center"><div style="font-size:40px">📕</div><h3 style="font-family:var(--serif);font-size:24px;margin:10px 0">Your book is a blank canvas</h3><p style="color:var(--muted)">Add artwork from the feed with the 📕 button, then come back and flip through your book.</p></div>`;document.getElementById('bookCount').textContent='0 / 0';document.getElementById('bookHint').textContent='';return}
+ bookIdx=Math.min(bookIdx,list.length-1);const a=list[bookIdx];
+ page.innerHTML=`<img src="${a.img}" alt="${esc(a.title)}"><div class="bp-body"><span style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ochre)">${esc(a.vibe)} · Plate ${bookIdx+1}</span><h3>${esc(a.title)}</h3><p style="color:var(--muted);font-size:13px">by ${esc(a.author)}</p><p style="margin-top:8px;font-size:14px;color:var(--ink2)">${esc(a.desc)}</p></div>`;
+ document.getElementById('bookCount').textContent=(bookIdx+1)+' / '+list.length;
+ document.getElementById('bookHint').textContent=`${list.length} plate${list.length>1?'s':''} in your book · Print-ready · AR-ready · Shareable`;
+}
+function bookFlip(d){const n=state.book.length;if(!n)return;bookIdx=(bookIdx+d+n)%n;renderBook()}
+function downloadBook(){const list=state.artworks.filter(a=>state.book.includes(a.id));if(!list.length){toast('Add artwork to your book first');return}downloadImg(list[bookIdx].img,list[bookIdx].title+'.png')}
+function clearBook(){if(confirm('Remove all artwork from your book?')){state.book=[];saveState();renderBook();toast('Book cleared')}}
+
+// ---------- PROFILE ----------
+function syncUserUI(){
+ document.getElementById('navAvatar').textContent=initials(state.user.name);
+ document.getElementById('navAvatar').style.background=state.user.color;
+ document.getElementById('profileAvatar').textContent=initials(state.user.name);
+ document.getElementById('profileAvatar').style.background=state.user.color;
+ document.getElementById('profileNameDisplay').textContent=state.user.name;
+ document.getElementById('profileHandle').textContent='@'+state.user.name.toLowerCase().replace(/\s+/g,'');
+ document.getElementById('profileName').value=state.user.name;
+ document.getElementById('profileBio').value=state.user.bio;
+}
+function renderProfile(){
+ syncUserUI();
+ const mine=state.artworks.filter(a=>a.mine);
+ const likesGot=mine.reduce((s,a)=>s+a.likes,0);
+ document.getElementById('statWorks').textContent=mine.length;
+ document.getElementById('statLikes').textContent=likesGot;
+ document.getElementById('statSaved').textContent=state.saved.length;
+ document.getElementById('profileWorks').innerHTML=mine.length?mine.map(cardHTML).join(''):'<p style="color:var(--muted);font-size:14px">No works yet — head to Create.</p>';
+}
+function saveProfile(){state.user.name=document.getElementById('profileName').value.trim()||'Artist';state.user.bio=document.getElementById('profileBio').value.trim();saveState();syncUserUI();renderProfile();toast('👤 Profile saved')}
+function resetDemo(){if(confirm('Reset all demo data?')){localStorage.removeItem(KEY);loadState();initCanvas();renderVibeChips();renderFeed();syncUserUI();toast('↺ Demo reset')}}
+
+// ---------- INIT ----------
+loadState();initCanvas();renderVibeChips();renderFeed();syncUserUI();setMode('draw');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+</script>
+</body>
+</html>

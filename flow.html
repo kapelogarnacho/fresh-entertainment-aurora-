@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLOW — Skills & Self-Help Toolkit</title>
+<style>
+:root{--bg:#f7f3ec;--card:#ffffff;--ink:#1c2a24;--muted:#6b7a72;--line:#e2ddd0;--sage:#2f7d5b;--sage2:#4caf82;--peach:#ff9f6e;--peach2:#ffb98a;--lav:#7c6cf0;--pink:#ff6b9d;--sun:#ffc93d;--sky:#4db8ff;--serif:Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);padding-bottom:30px}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+/* TOP */
+.top{position:sticky;top:0;z-index:40;background:rgba(247,243,236,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1120px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:.04em}
+.logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--sage),var(--sage2));color:#fff;display:grid;place-items:center;font-size:18px}
+.logo small{display:block;font-size:9px;letter-spacing:.2em;color:var(--muted);font-weight:700}
+.tabs{display:flex;gap:5px;background:#fff;border:1px solid var(--line);padding:4px;border-radius:999px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted)}
+.tabs button.active{background:var(--ink);color:#fff}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-weight:800;font-size:13px}
+.pill .flame{animation:flick 1s infinite alternate}
+@keyframes flick{from{transform:scale(1)}to{transform:scale(1.15)}}
+.pill.xp{background:linear-gradient(90deg,var(--sage),var(--sage2));color:#fff;border:0}
+main{max-width:1120px;margin:0 auto;padding:22px 18px}
+.view{display:none}.view.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* HERO */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:20px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero-card{background:linear-gradient(135deg,#1c2a24 0%,#2f7d5b 60%,#4caf82 100%);color:#fff;border-radius:24px;padding:26px;position:relative;overflow:hidden}
+.hero-card::after{content:"🌿";position:absolute;right:-8px;bottom:-22px;font-size:150px;opacity:.14}
+.hero-card h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em}
+.hero-card h1 em{color:var(--sun);font-style:normal}
+.hero-card p{opacity:.88;margin-top:10px;max-width:480px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 18px;border-radius:999px;font-weight:800;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-sage{background:var(--sage);color:#fff;border-color:var(--sage)}
+.btn-sun{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.btn-sm{padding:8px 14px;font-size:13px}
+.challenge{background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px}
+.challenge h3{font-size:16px}
+.challenge p{font-size:13px;color:var(--muted);margin-top:3px}
+.bar{height:11px;background:var(--bg);border-radius:99px;overflow:hidden;margin:12px 0 6px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--sage2),var(--sun));border-radius:99px;transition:width .5s}
+.row-between{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.badge{font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+/* GAME GRID */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:26px 0 14px;flex-wrap:wrap;gap:10px}
+.sec-head h2{font-size:22px}
+.sec-head span{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.game{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;transition:.18s;position:relative;overflow:hidden}
+.game:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(28,42,36,.1)}
+.game .icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;margin-bottom:12px}
+.game h3{font-size:18px}
+.game p{font-size:13px;color:var(--muted);margin:6px 0 12px;min-height:38px}
+.game .meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.game .xp-tag{position:absolute;top:16px;right:16px;font-size:11px;font-weight:900;color:var(--sage);background:#e6f4ec;padding:5px 8px;border-radius:999px}
+/* PANELS */
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}
+.panel h3{font-size:18px;margin-bottom:10px}
+/* HABITS */
+.habit{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:9px;background:#fff}
+.habit.done{background:#eef7f1;border-color:#bfe3cf}
+.habit .check{width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:#fff;font-size:17px;display:grid;place-items:center;flex:0 0 38px}
+.habit.done .check{background:var(--sage);border-color:var(--sage);color:#fff}
+.habit .h-info{flex:1}
+.habit b{font-size:15px}
+.habit .h-sub{font-size:12px;color:var(--muted)}
+.habit .streak{font-weight:900;color:var(--peach);font-size:13px}
+.field{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:11px 13px;border-radius:11px;font-size:14px}
+.field:focus{outline:2px solid var(--sage2);border-color:transparent}
+textarea.field{min-height:110px;resize:vertical;line-height:1.6}
+/* GAME STAGE */
+.stage{background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px;text-align:center;max-width:680px;margin:0 auto}
+.stage h2{font-size:26px}
+.stage .sub{color:var(--muted);margin:8px 0 18px}
+.breath-circle{width:210px;height:210px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--sage2),var(--sage));margin:22px auto;display:grid;place-items:center;color:#fff;font-weight:900;font-size:20px;box-shadow:0 20px 50px rgba(47,125,91,.35);transition:transform 1s ease-in-out}
+.tree{font-size:110px;line-height:1;margin:16px 0;transition:.5s}
+.timer-big{font-family:var(--serif);font-size:52px;line-height:1}
+.deck-card{background:linear-gradient(135deg,#fff7ed,#fff);border:2px solid var(--peach2);border-radius:20px;padding:28px;min-height:170px;display:flex;flex-direction:column;justify-content:center;margin:16px 0}
+.deck-card p{font-family:var(--serif);font-size:22px;line-height:1.35}
+.deck-actions{display:flex;justify-content:center;gap:12px}
+.deck-btn{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;display:grid;place-items:center}
+.deck-btn.yes{background:var(--sage);color:#fff;border-color:var(--sage)}
+.deck-btn.no{background:#ffe8e8;color:#b42318}
+.mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:480px;margin:18px auto}
+@media(max-width:520px){.mem-grid{grid-template-columns:repeat(3,1fr)}}
+.mem{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:linear-gradient(135deg,var(--sage),var(--sage2));color:#fff;font-size:30px;display:grid;place-items:center;transition:.2s}
+.mem.flipped{background:#fff;border-color:var(--sage2)}
+.mem.matched{background:var(--sun);border-color:var(--sun);transform:scale(.95)}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:820px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.stat b{font-size:28px;display:block}
+.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.week{display:flex;gap:7px;margin-top:12px}
+.day{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.day i{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-bottom:5px;font-style:normal;display:grid;place-items:center;font-size:14px}
+.day.on i{background:linear-gradient(135deg,var(--sage2),var(--sun));border-color:transparent}
+.toast{position:fixed;top:76px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;font-size:14px;z-index:120;opacity:0;transition:.3s;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:110}
+.empty{text-align:center;padding:36px 20px;background:#fff;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+.empty b{color:var(--ink);font-size:18px;display:block;margin-bottom:6px}
+footer{text-align:center;padding:24px;color:var(--muted);font-size:13px}
+
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+form .btn{margin-top:12px}.muted{font-size:13px;color:var(--muted);line-height:1.65;margin:10px 0}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.taskline{display:flex;gap:10px;align-items:center;padding:10px;background:var(--bg);border-radius:8px;overflow-wrap:anywhere}.taskline input{width:19px;height:19px;flex-shrink:0;accent-color:var(--sage)}
+.logline{padding:16px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.65;overflow-wrap:anywhere}.logline p{white-space:pre-wrap}.toolnav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.toolnav a{background:white;border:1px solid var(--line);padding:9px 14px;border-radius:20px;color:var(--sage);font-weight:700;text-decoration:none;font-size:13px}.panel{scroll-margin-top:180px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--lav);outline-offset:3px}.logo{color:inherit;text-decoration:none}.toast{max-width:90vw;text-align:center;border-radius:16px;pointer-events:none}.field{margin-bottom:6px}.panel p{overflow-wrap:anywhere}
+@media(max-width:700px){.toolgrid{grid-template-columns:1fr}.tabs{border-radius:15px}.top-in{gap:8px}.tabs button{padding:8px 10px}.panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="top"><div class="top-in">
+  <a class="logo" href="#" onclick="showView('home');return false"><span class="logo-mark">🌿</span><span>FLOW<small>SELF-HELP GAMES</small></span></a>
+  <div class="tabs">
+    <button class="active" data-v="home" onclick="showView('home')">🏠 Today</button>
+    <button data-v="skills" onclick="showView('skills')">🌱 Skills</button><button data-v="tools" onclick="showView('tools')">🧰 Free Tools</button>
+    <button data-v="games" onclick="showView('games')">🎮 Games</button>
+    <button data-v="habits" onclick="showView('habits')">✅ Habits</button>
+    <button data-v="journal" onclick="showView('journal')">📝 Journal</button>
+    <button data-v="stats" onclick="showView('stats')">📊 Stats</button>
+  </div>
+  <div class="pills">
+    <span class="pill"><span class="flame">🔥</span> <span id="streakCount">0</span>-day streak</span>
+    <span class="pill xp">⭐ Lv <span id="levelNum">1</span> · <span id="xpNum">0</span> XP</span>
+  </div>
+</div></div>
+
+<main>
+<!-- HOME -->
+<section class="view active" id="view-home">
+  <div class="hero">
+    <div class="hero-card">
+      <h1 id="greeting">Good habits,<br><em>made addictive.</em></h1>
+      <p>Practice useful skills, build small habits, and reflect on your day. Free tools for action — no account or paid upgrades.</p>
+      <div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap">
+        <button class="btn btn-sun" onclick="showView('skills')">🌱 Build a Skill</button><button class="btn" onclick="showView('tools')">🧰 Free Tools</button>
+        <button class="btn" onclick="quickBreath()">🌬️ 1-Minute Breath</button>
+      </div>
+    </div>
+    <div class="challenge">
+      <h3>🎯 Daily Challenge</h3><p>Complete <b>3 different games</b> today</p>
+      <div class="bar"><i id="challengeBar" style="width:0%"></i></div>
+      <div class="row-between"><span id="challengeCount">0 / 3 games</span><span>Reward: +50 XP</span></div>
+      <div class="badges" id="badgeRow"></div>
+      <p style="margin-top:12px;font-size:12px">💡 Tip: habits checked today also count toward your streak.</p>
+    </div>
+  </div>
+
+  <div class="sec-head"><h2>✅ Today's Habits</h2><span id="habitSummary"></span></div>
+  <div id="homeHabits"></div>
+  <button class="btn btn-sm" style="margin-top:6px" onclick="showView('habits')">Manage Habits →</button>
+
+  <div class="sec-head"><h2>🎮 Play Now</h2><span>Each game = XP + streak progress</span></div>
+  <div class="grid" id="homeGames"></div>
+</section>
+
+<!-- GAMES LIST -->
+<section class="view" id="view-games">
+  <div class="sec-head"><h2>🎮 All Self-Help Games</h2><span>Pick your next win</span></div>
+  <div class="grid" id="allGames"></div>
+</section>
+
+<!-- BREATHING -->
+<section class="view" id="view-breathing">
+  <div class="stage">
+    <button class="btn btn-sm" onclick="showView('games')">← All Games</button>
+    <h2 style="margin-top:12px">🌬️ Box Breathing</h2>
+    <p class="sub">Inhale 4s · Hold 4s · Exhale 4s · Hold 4s — 4 rounds of guided practice. Breathe comfortably; stop if dizzy or uncomfortable.</p>
+    <div class="breath-circle" id="breathCircle">Ready?</div>
+    <div class="timer-big" id="breathTimer">4</div>
+    <p id="breathPhase" style="font-weight:800;color:var(--sage);margin:8px 0">Press start when you're ready</p>
+    <p style="color:var(--muted);font-size:13px">Round <span id="breathRound">0</span> / 4</p>
+    <div style="display:flex;gap:9px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-sage" id="breathBtn" onclick="toggleBreath()">▶ Start Breathing</button>
+      <button class="btn" onclick="stopBreath(true)">Reset</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOCUS TREE -->
+<section class="view" id="view-focus">
+  <div class="stage">
+    <button class="btn btn-sm" onclick="showView('games')">← All Games</button>
+    <h2 style="margin-top:12px">🌳 Focus Tree</h2>
+    <p class="sub">Stay focused and your tree grows. Get distracted and it withers. Grow it to full bloom.</p>
+    <div class="tree" id="treeEmoji">🌱</div>
+    <div class="timer-big" id="focusTimer">1:00</div>
+    <div class="bar" style="max-width:420px;margin:14px auto"><i id="focusBar" style="width:0%"></i></div>
+    <p id="focusStage" style="font-weight:800;color:var(--sage)">Seed planted — stay with it</p>
+    <div style="margin-top:12px">
+      <label style="font-size:13px;color:var(--muted);font-weight:700">Session length </label>
+      <select class="field" id="focusLen" style="width:auto;display:inline-block;padding:8px 12px" onchange="resetFocus()">
+        <option value="30">30 seconds (quick)</option><option value="60" selected>1 minute</option><option value="120">2 minutes</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:9px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-sage" id="focusBtn" onclick="toggleFocus()">▶ Start Focus</button>
+      <button class="btn" style="background:#ffe8e8;color:#b42318" onclick="distracted()">😵 I got distracted</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:12px">Real Forest rule: no phone, no tab-switching. Be honest — that's the game.</p>
+  </div>
+</section>
+
+<!-- GRATITUDE -->
+<section class="view" id="view-gratitude">
+  <div class="stage">
+    <button class="btn btn-sm" onclick="showView('games')">← All Games</button>
+    <h2 style="margin-top:12px">🙏 Gratitude Pick 3</h2>
+    <p class="sub">Swipe through prompts. Tap ♥ for the ones that resonate — pick <b>3</b> to complete today's gratitude.</p>
+    <p style="font-weight:800;color:var(--sage)">Picked: <span id="gratCount">0</span> / 3</p>
+    <div class="deck-card"><p id="gratPrompt"></p></div>
+    <div class="deck-actions">
+      <button class="deck-btn no" onclick="gratSwipe(false)" title="Skip">✕</button>
+      <button class="deck-btn yes" onclick="gratSwipe(true)" title="This resonates">♥</button>
+    </div>
+    <div id="gratDone" style="display:none;margin-top:18px"><b style="color:var(--sage);font-size:18px">🎉 Gratitude complete!</b><p style="color:var(--muted);font-size:13px;margin-top:6px" id="gratList"></p><button class="btn btn-sage btn-sm" style="margin-top:10px" onclick="resetGratitude()">Play Again</button></div>
+  </div>
+</section>
+
+<!-- AFFIRMATION -->
+<section class="view" id="view-affirm">
+  <div class="stage">
+    <button class="btn btn-sm" onclick="showView('games')">← All Games</button>
+    <h2 style="margin-top:12px">✨ Affirmation Swipe</h2>
+    <p class="sub">Swipe right to save affirmations that hit. Build your personal mantra deck.</p>
+    <div class="deck-card" style="border-color:var(--lav)"><p id="affPrompt"></p></div>
+    <div class="deck-actions">
+      <button class="deck-btn no" onclick="affSwipe(false)">✕</button>
+      <button class="deck-btn yes" style="background:var(--lav);border-color:var(--lav)" onclick="affSwipe(true)">♥ Save</button>
+    </div>
+    <p style="margin-top:14px;font-weight:800;color:var(--lav)">Saved: <span id="affCount">0</span></p>
+    <div id="affSavedList" style="text-align:left;margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- GROUNDING -->
+<section class="view" id="view-grounding">
+  <div class="stage">
+    <button class="btn btn-sm" onclick="showView('games')">← All Games</button>
+    <h2 style="margin-top:12px">🧘 Grounding 5-4-3-2-1</h2>
+    <p class="sub">Anxiety? Anchor to the present. Name what your senses notice, step by step.</p>
+    <p style="font-weight:800;color:var(--sky)">Step <span id="groundStepNum">1</span> / 5</p>
+    <div class="deck-card" style="border-color:var(--sky)"><p id="groundPrompt"></p><p style="font-size:14px;color:var(--muted);margin-top:8px" id="groundHint"></p></div>
+    <input class="field" id="groundInput" placeholder="Type one thing you notice…" style="max-width:420px;margin:0 auto">
+    <div style="display:flex;gap:9px;justify-content:center;margin-top:14px">
+      <button class="btn btn-sage" onclick="groundNext()">Next →</button>
+      <button class="btn" onclick="resetGrounding()">Restart</button>
+    </div>
+    <div id="groundDone" style="display:none;margin-top:16px"><b style="color:var(--sage);font-size:18px">🌊 You're here. You're present.</b><p style="color:var(--muted);font-size:13px;margin-top:6px">Grounding complete — notice how your body feels now.</p></div>
+  </div>
+</section>
+
+<!-- MEMORY -->
+<section class="view" id="view-memory">
+  <div class="stage">
+    <button class="btn btn-sm" onclick="showView('games')">← All Games</button>
+    <h2 style="margin-top:12px">🧠 Memory Match</h2>
+    <p class="sub">Find all 6 pairs. Fewer moves = more XP. Your brain, training.</p>
+    <p style="font-weight:800;color:var(--lav)">Moves: <span id="memMoves">0</span> · Pairs: <span id="memPairs">0</span>/6 · Best: <span id="memBest">—</span></p>
+    <div class="mem-grid" id="memGrid"></div>
+    <button class="btn btn-sage" onclick="initMemory()">🔀 New Game</button>
+    <p id="memWin" style="font-weight:900;color:var(--sage);margin-top:12px;font-size:18px"></p>
+  </div>
+</section>
+
+<!-- HABITS -->
+<section class="view" id="view-habits">
+  <div class="sec-head"><h2>✅ Habit Chains</h2><span>Don't break the chain</span></div>
+  <div id="habitList"></div>
+  <div class="panel" style="margin-top:16px">
+    <h3>Add a Habit</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input class="field" id="newHabit" placeholder="e.g. Read 10 pages, Meditate, No sugar…" style="flex:1;min-width:200px">
+      <button class="btn btn-sage" onclick="addHabit()">+ Add Habit</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">Check habits daily to grow your chain. Missing a day resets that habit's streak — that's the hook.</p>
+  </div>
+</section>
+
+<!-- JOURNAL -->
+<section class="view" id="view-journal">
+  <div class="sec-head"><h2>📝 Daily Journal</h2><span id="journalStreak"></span></div>
+  <div class="panel">
+    <b style="font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)">Today's Prompt</b>
+    <p id="journalPrompt" style="font-family:var(--serif);font-size:22px;margin:8px 0 14px"></p>
+    <textarea class="field" id="journalText" placeholder="Write freely — no one is grading this. 2-3 sentences is enough to earn XP."></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+      <span style="font-size:12px;color:var(--muted)"><span id="wordCount">0</span> words · 20+ words = +20 XP</span>
+      <button class="btn btn-sage" onclick="saveJournal()">💾 Save Entry</button>
+    </div>
+  </div>
+  <div class="sec-head"><h2>Past Entries</h2></div>
+  <div id="journalList"></div>
+</section>
+
+<!-- STATS -->
+<section class="view" id="view-stats">
+  <div class="sec-head"><h2>📊 Your Growth Stats</h2><span>Your activity at a glance</span></div>
+  <div class="stats-grid">
+    <div class="stat"><b id="stGames">0</b><span>Games Played</span></div>
+    <div class="stat"><b id="stMinutes">0m</b><span>Mindful Minutes</span></div>
+    <div class="stat"><b id="stHabits">0</b><span>Habits Today</span></div>
+    <div class="stat"><b id="stStreak">0</b><span>Day Streak</span></div>
+  </div>
+  <div class="panel" style="margin-top:16px">
+    <h3>📅 This Week</h3><p style="font-size:13px;color:var(--muted)">Play on consecutive days to grow your streak</p>
+    <div class="week" id="weekRow"></div>
+    <div class="bar" style="margin-top:16px"><i id="xpBar" style="width:0%"></i></div>
+    <div class="row-between"><span id="xpText">0 XP</span><span id="nextLevelText">Next level at 100 XP</span></div>
+    <div class="badges" id="badgeRow2" style="margin-top:14px"></div>
+  </div>
+  <div class="sec-head"><h2>🏆 Badges</h2><span>Unlock them all</span></div>
+  <div id="badgeGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px"></div>
+  <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+    <button class="btn btn-sm" onclick="exportStats()">↗ Share My Progress</button>
+    <button class="btn btn-sm" onclick="resetAll()">↺ Reset Progress</button>
+  </div>
+</section>
+<section class="view" id="view-skills">
+<div class="hero-card"><span class="tag" style="color:#1c2a24">FREE • ALL EXERCISES OPEN</span><h1 style="margin-top:12px">Small practice.<br><em>Real-world skills.</em></h1><p>Four skill paths. Twenty practical exercises. Go at your own pace — no countdowns, paid tiers, or pressure to keep playing.</p></div>
+<div class="sec-head"><h2>Your practice paths</h2><span>Learn → try → reflect</span></div><div class="grid" id="skillCards"></div><div id="skillPractice" style="margin-top:20px"></div>
+</section>
+<section class="view" id="view-tools">
+<div class="sec-head"><h2>Your free action toolkit</h2><span>Less scrolling, more doing.</span></div>
+<div class="toolnav"><a href="#moodPanel">Mood check-in</a><a href="#goalPanel">Action planner</a><a href="#thoughtPanel">Thought reframe</a><a href="#resetPanel">Quick reset</a><a href="#dataPanel">Your data</a></div>
+<div class="toolgrid">
+<article class="panel" id="moodPanel"><h3>🌤️ How are you today?</h3><p class="muted">One check-in per day; save again to update it.</p><form onsubmit="logMood(event)"><label for="moodScore">Overall mood</label><select class="field" id="moodScore"><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Okay</option><option value="4">4 · Good</option><option value="5">5 · Great</option></select><label for="moodNote">What might be influencing it? (optional)</label><textarea class="field" id="moodNote" maxlength="2000" placeholder="Sleep, a conversation, work, something good…"></textarea><button class="btn btn-sage" type="submit">Save check-in</button></form><p class="muted" id="moodAverage"></p><div id="moodLog"></div></article>
+<article class="panel" id="goalPanel"><h3>🪜 Goal → next action</h3><p class="muted">Make the next step so small you can start today.</p><form onsubmit="addGoal(event)"><label for="goalTitle">Your goal</label><input class="field" id="goalTitle" required maxlength="160" placeholder="Build a reading habit"><label for="goalWhy">Why does it matter to you?</label><input class="field" id="goalWhy" required maxlength="300" placeholder="I want more time to learn"><label for="goalDate">Target date (optional)</label><input type="date" class="field" id="goalDate"><label for="goalSteps">Action steps — one per line (up to 10)</label><textarea class="field" id="goalSteps" required maxlength="3000" placeholder="Choose a book&#10;Put it by my bed&#10;Read two pages tonight"></textarea><button class="btn btn-sage">Create action plan</button></form><div id="goalCards"></div></article>
+<article class="panel" id="thoughtPanel"><h3>🪞 Thought reframe</h3><p class="muted">Not forced positivity. Look for a fairer, more useful perspective.</p><form onsubmit="saveThought(event)"><label for="thoughtOriginal">What thought is on your mind?</label><textarea class="field" id="thoughtOriginal" required maxlength="2000" placeholder="I made a mistake, so I must be bad at this."></textarea><label for="thoughtEvidence">Facts for and against the thought</label><textarea class="field" id="thoughtEvidence" required maxlength="2000" placeholder="What would a fair-minded friend notice?"></textarea><label for="thoughtBalanced">A balanced alternative</label><textarea class="field" id="thoughtBalanced" required maxlength="2000" placeholder="One mistake does not define my ability. I can ask for feedback."></textarea><label for="thoughtAction">One helpful next action</label><input class="field" id="thoughtAction" required maxlength="400" placeholder="Ask one specific question"><button class="btn btn-sage">Save reflection</button></form><div id="thoughtLog"></div></article>
+<article class="panel" id="resetPanel"><h3>🍃 A gentle reset</h3><p class="muted">Four steps, at your pace. Skip anything that feels uncomfortable.</p><div id="resetText" style="padding:24px 0"></div><button class="btn btn-sage" id="resetNext" onclick="nextReset()">Next</button><button class="btn" onclick="resetIndex=0;showReset()">Restart</button><div style="border-top:1px solid var(--line);padding-top:20px;margin-top:24px"><h3>Need a different tool?</h3><p class="muted">Try a short focus session or a grounding exercise.</p><button class="btn btn-sm" onclick="showView('focus')">Focus Tree</button> <button class="btn btn-sm" onclick="showView('grounding')">Grounding</button></div></article>
+</div>
+<article class="panel" id="dataPanel" style="margin-top:18px"><h3>🔐 Your data, your choice</h3><p class="muted">No account, subscriptions, or external services. Progress stays in this browser when storage is available. It is not encrypted: avoid sensitive details on shared devices. Download a backup before clearing browser data.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="downloadBackup()">Download full backup</button><button class="btn" onclick="downloadJournal()">Export journal (.txt)</button><label class="btn" style="margin:0;cursor:pointer">Restore backup<input type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)"></label></div><p class="muted" style="margin-top:18px">FLOW supports everyday wellbeing and learning. It is not therapy, diagnosis, or emergency care. If you feel unsafe or may harm yourself, contact local emergency services or someone you trust now.</p></article>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+<footer>FLOW · All tools free · Your pace, your progress · Local browser storage</footer>
+
+<script>
+// ================= STATE =================
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='flow_selfhelp_v1';
+let S=null;
+function defState(){return {xp:0,streak:{count:0,last:''},daily:{date:'',games:[]},badges:[],gamesPlayed:0,minutes:0,focusDone:0,memoryWins:0,memoryBest:null,journal:[],affSaved:[],habits:[
+ {id:'h1',name:'Morning sunlight / walk',icon:'☀️',checks:{},streak:0},
+ {id:'h2',name:'Meditate or breathe 5 min',icon:'🧘',checks:{},streak:0},
+ {id:'h3',name:'Read 10 pages',icon:'📚',checks:{},streak:0},
+ {id:'h4',name:'No phone first hour',icon:'📵',checks:{},streak:0},
+ {id:'h5',name:'Write in journal',icon:'📝',checks:{},streak:0},
+],gratitude:{date:'',picks:[]}}}
+function load(){try{const s=localStorage.getItem(KEY);if(s){S=JSON.parse(s);return}}catch(e){} S=defState();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){console.warn('FLOW: browser storage unavailable');const f=document.querySelector('footer');if(f)f.textContent='Storage unavailable — progress lasts only this session. Use Free Tools → Download backup.'}}
+function localDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function todayStr(){return localDate(new Date())}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
+function confettiBurst(){const c=document.getElementById('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#2f7d5b','#4caf82','#ffc93d','#ff9f6e','#7c6cf0'];const ps=Array.from({length:80},()=>({x:Math.random()*c.width,y:-20-Math.random()*180,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:4+Math.random()*6,col:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*Math.PI}));let f=0;(function a(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++f<130)requestAnimationFrame(a);else x.clearRect(0,0,c.width,c.height)})()}
+function level(){return Math.floor(S.xp/100)+1}
+function addXP(n,reason){const before=level();S.xp+=n;save();syncTop();if(level()>before){toast('⭐ Level '+level()+' unlocked!');confettiBurst();unlockBadge('levelup')}else if(n>=5)toast('⭐ +'+n+' XP — '+reason)}
+function completeGame(gameId,xp,reason){
+ S.gamesPlayed++;
+ if(S.daily.date!==todayStr())S.daily={date:todayStr(),games:[]};
+ if(!S.daily.games.includes(gameId))S.daily.games.push(gameId);
+ checkStreak();checkBadges();save();
+ addXP(xp,reason);syncTop();
+ if(S.daily.games.length>=3&&!S.daily.rewarded){S.daily.rewarded=true;addXP(50,'Daily challenge complete!');confettiBurst();save()}
+}
+function checkStreak(){const t=todayStr();S.activity=S.activity||{};S.activity[t]=true;if(S.streak.last===t)return;const y=localDate(new Date(Date.now()-86400000));S.streak.count=(S.streak.last===y)?S.streak.count+1:1;S.streak.last=t;save();if(S.streak.count>1)toast(`🔥 ${S.streak.count}-day streak!`)}
+const BADGES=[
+ {id:'firstgame',icon:'🎮',name:'First Game',desc:'Complete your first game'},
+ {id:'breath',icon:'🌬️',name:'Calm Master',desc:'Finish box breathing'},
+ {id:'focus',icon:'🌳',name:'Focus Master',desc:'Grow a full focus tree'},
+ {id:'gratitude',icon:'🙏',name:'Gratitude Guru',desc:'Pick 3 gratitudes'},
+ {id:'memory',icon:'🧠',name:'Memory Star',desc:'Win Memory Match'},
+ {id:'journalist',icon:'📝',name:'Journalist',desc:'Write 3 journal entries'},
+ {id:'habithero',icon:'✅',name:'Habit Hero',desc:'Check 5 habits in one day'},
+ {id:'streak3',icon:'🔥',name:'On Fire',desc:'3-day streak'},
+ {id:'streak7',icon:'🚀',name:'Unstoppable',desc:'7-day streak'},
+ {id:'levelup',icon:'⭐',name:'Level Up',desc:'Reach level 2'},
+ {id:'grounded',icon:'🧘',name:'Grounded',desc:'Finish 5-4-3-2-1 grounding'},
+ {id:'affirm',icon:'✨',name:'Affirmed',desc:'Save 5 affirmations'},
+ {id:'games10',icon:'🎯',name:'Game Addict',desc:'Play 10 games'},
+ {id:'games25',icon:'🏆',name:'Flow State',desc:'Play 25 games'},
+];
+function unlockBadge(id){if(S.badges.includes(id))return;S.badges.push(id);save();const b=BADGES.find(x=>x.id===id);if(b)toast(`🏆 Badge: ${b.icon} ${b.name}`);renderBadges()}
+function checkBadges(){
+ if(S.gamesPlayed>=1)unlockBadge('firstgame');
+ if(S.gamesPlayed>=10)unlockBadge('games10');
+ if(S.gamesPlayed>=25)unlockBadge('games25');
+ if(S.streak.count>=3)unlockBadge('streak3');
+ if(S.streak.count>=7)unlockBadge('streak7');
+ if(S.journal.length>=3)unlockBadge('journalist');
+ if(S.affSaved.length>=5)unlockBadge('affirm');
+ const todayHabits=S.habits.filter(h=>h.checks[todayStr()]).length;
+ if(todayHabits>=5)unlockBadge('habithero');
+}
+function showView(v){document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));document.getElementById('view-'+v).classList.add('active');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));window.scrollTo({top:0,behavior:'smooth'});if(v==='stats')renderStats();if(v==='habits')renderHabits();if(v==='journal')renderJournal();if(v==='home'){renderHomeHabits();syncTop()}}
+
+// ================= GAMES DATA =================
+const GAMES=[
+ {id:'breathing',icon:'🌬️',color:'#e6f4ec',title:'Box Breathing',desc:'4-4-4-4 breathing to calm your nervous system in 1 minute.',mins:'1 min',xp:20},
+ {id:'focus',icon:'🌳',color:'#fff3d6',title:'Focus Tree',desc:'Stay focused, grow your tree. Get distracted, it withers.',mins:'1-2 min',xp:30},
+ {id:'gratitude',icon:'🙏',color:'#ffe8f0',title:'Gratitude Pick 3',desc:'Swipe prompts and pick 3 things you are grateful for today.',mins:'1 min',xp:20},
+ {id:'affirm',icon:'✨',color:'#ece9ff',title:'Affirmation Swipe',desc:'Save affirmations that hit. Build your mantra deck.',mins:'1 min',xp:15},
+ {id:'grounding',icon:'🧘',color:'#e0f2ff',title:'Grounding 5-4-3-2-1',desc:'Anchor to the present through your senses. A sensory awareness exercise.',mins:'2 min',xp:25},
+ {id:'memory',icon:'🧠',color:'#ffe8d6',title:'Memory Match',desc:'Find all 6 pairs. Fewer moves, more XP. Brain training.',mins:'2 min',xp:30},
+];
+function gameCard(g){return `<div class="game"><span class="xp-tag">+${g.xp} XP</span><div class="icon" style="background:${g.color}">${g.icon}</div><h3>${g.title}</h3><p>${g.desc}</p><div class="meta"><span class="tag">⏱ ${g.mins}</span><span class="tag">🔥 Streak game</span></div><button class="btn btn-sage btn-sm" onclick="showView('${g.id}')">▶ Play Now</button></div>`}
+function renderGames(){const html=GAMES.map(gameCard).join('');document.getElementById('homeGames').innerHTML=html;document.getElementById('allGames').innerHTML=html}
+
+// ================= HABITS =================
+function renderHomeHabits(){document.getElementById('homeHabits').innerHTML=S.habits.map(habitRow).join('');const done=S.habits.filter(h=>h.checks[todayStr()]).length;document.getElementById('habitSummary').textContent=done+' / '+S.habits.length+' done today'}
+function habitRow(h){let d=new Date();if(!h.checks[localDate(d)])d.setDate(d.getDate()-1);let count=0;while(h.checks[localDate(d)]){count++;d.setDate(d.getDate()-1)}h.streak=count;const done=!!h.checks[todayStr()];return `<div class="habit ${done?'done':''}"><button class="check" onclick="toggleHabit('${h.id}')">${done?'✓':''}</button><div class="h-info"><b>${h.icon} ${esc(h.name)}</b><div class="h-sub">${done?'Done today — chain grows!':'Tap to check off today'}</div></div><span class="streak">🔥 ${h.streak}</span><button class="btn btn-sm" style="border:0;background:transparent;color:var(--muted)" onclick="deleteHabit('${h.id}')">🗑</button></div>`}
+function renderHabits(){document.getElementById('habitList').innerHTML=S.habits.map(habitRow).join('')||'<div class="empty"><b>No habits yet</b>Add your first habit below.</div>'}
+function toggleHabit(id){
+ const h=S.habits.find(x=>x.id===id);const t=todayStr();
+ if(h.checks[t]){delete h.checks[t];h.streak=Math.max(0,h.streak-1)}
+ else{h.checks[t]=true;h.streak++;h.rewarded=h.rewarded||{};if(!h.rewarded[t]){h.rewarded[t]=true;addXP(10,'Habit checked: '+h.name)}checkStreak()}
+ save();renderHomeHabits();renderHabits();checkBadges();
+}
+function addHabit(){const name=document.getElementById('newHabit').value.trim();if(!name)return;S.habits.push({id:'h'+Date.now(),name,icon:'✅',checks:{},streak:0});document.getElementById('newHabit').value='';save();renderHabits();renderHomeHabits();toast('✅ Habit added — start your chain!')}
+function deleteHabit(id){if(confirm('Delete this habit?')){S.habits=S.habits.filter(h=>h.id!==id);save();renderHabits();renderHomeHabits()}}
+
+// ================= BREATHING =================
+let breathTimer=null,breathState={running:false,phase:0,round:0,count:4};
+const PHASES=[{name:'Inhale',dur:4,scale:1.35},{name:'Hold',dur:4,scale:1.35},{name:'Exhale',dur:4,scale:1},{name:'Hold',dur:4,scale:1}];
+function toggleBreath(){breathState.running?stopBreath(false):startBreath()}
+function startBreath(){breathState={running:true,phase:0,round:1,count:PHASES[0].dur};document.getElementById('breathBtn').textContent='⏸ Pause';runPhase()}
+function runPhase(){
+ if(!breathState.running)return;
+ const ph=PHASES[breathState.phase];
+ document.getElementById('breathPhase').textContent=ph.name+'…';
+ document.getElementById('breathCircle').style.transform=`scale(${ph.scale})`;
+ document.getElementById('breathCircle').textContent=ph.name;
+ document.getElementById('breathRound').textContent=breathState.round;
+ breathState.count=ph.dur;document.getElementById('breathTimer').textContent=breathState.count;
+ clearInterval(breathTimer);
+ breathTimer=setInterval(()=>{
+  breathState.count--;document.getElementById('breathTimer').textContent=Math.max(0,breathState.count);
+  if(breathState.count<=0){
+   breathState.phase++;
+   if(breathState.phase>=4){breathState.phase=0;breathState.round++;
+    if(breathState.round>4){stopBreath(false);finishBreath();return}}
+   runPhase();
+  }
+ },1000);
+}
+function stopBreath(reset){breathState.running=false;clearInterval(breathTimer);document.getElementById('breathBtn').textContent='▶ Start Breathing';document.getElementById('breathCircle').style.transform='scale(1)';document.getElementById('breathCircle').textContent='Ready?';document.getElementById('breathPhase').textContent='Press start when you are ready';document.getElementById('breathRound').textContent='0';document.getElementById('breathTimer').textContent='4'}
+function finishBreath(){S.minutes+=1;unlockBadge('breath');completeGame('breathing',20,'Box breathing complete');confettiBurst();toast('🌬️ Calm achieved! +20 XP');document.getElementById('breathPhase').textContent='🎉 Complete — notice how you feel'}
+function quickBreath(){showView('breathing');setTimeout(startBreath,400)}
+
+// ================= FOCUS TREE =================
+let focusInt=null,focusState={running:false,elapsed:0,total:60};
+const TREE_STAGES=['🌱','🌿','🌳','🌸'];
+function toggleFocus(){focusState.running?pauseFocus():startFocus()}
+function startFocus(){focusState.running=true;document.getElementById('focusBtn').textContent='⏸ Pause';clearInterval(focusInt);focusInt=setInterval(()=>{focusState.elapsed++;updateFocus();if(focusState.elapsed>=focusState.total)finishFocus()},1000)}
+function pauseFocus(){focusState.running=false;clearInterval(focusInt);document.getElementById('focusBtn').textContent='▶ Resume'}
+function resetFocus(){pauseFocus();focusState.elapsed=0;focusState.total=+document.getElementById('focusLen').value;updateFocus()}
+function updateFocus(){
+ const pct=Math.min(100,focusState.elapsed/focusState.total*100);
+ const rem=focusState.total-focusState.elapsed;
+ document.getElementById('focusTimer').textContent=Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0');
+ document.getElementById('focusBar').style.width=pct+'%';
+ const stage=Math.min(3,Math.floor(pct/26));
+ document.getElementById('treeEmoji').textContent=TREE_STAGES[stage];
+ document.getElementById('focusStage').textContent=['Seed planted — stay with it','Sprouting — keep going','Growing strong','Almost blooming!'][stage];
+}
+function distracted(){if(!focusState.running&&focusState.elapsed===0){toast('Start your session first');return}pauseFocus();focusState.elapsed=0;updateFocus();document.getElementById('treeEmoji').textContent='🥀';document.getElementById('focusStage').textContent='Withered — restart and try again. Honesty is the game.';toast('🥀 Tree withered. Restart when ready.')}
+function finishFocus(){pauseFocus();S.focusDone++;S.minutes+=Math.round(focusState.total/60)||1;unlockBadge('focus');completeGame('focus',30,'Focus tree fully grown');confettiBurst();document.getElementById('treeEmoji').textContent='🌸';document.getElementById('focusStage').textContent='🎉 Full bloom! You stayed focused.';toast('🌳 Focus complete! +30 XP')}
+
+// ================= GRATITUDE =================
+const GRAT_PROMPTS=['A small moment today that made you smile','Something your body did for you today','A person who made your day easier','A taste, sound, or smell you enjoyed','Something you learned recently','A comfort you often take for granted','A challenge you survived','Something beautiful you saw','A skill you are grateful to have','A memory that still warms you','Something in nature that amazed you','A kindness someone showed you','Your bed, your home, your rest','A song, book, or show that moved you','The fact that you are still here, trying'];
+let gratDeck=[],gratIdx=0;
+function initGratitude(){gratDeck=[...GRAT_PROMPTS].sort(()=>Math.random()-.5);gratIdx=0;if(S.gratitude.date!==todayStr())S.gratitude={date:todayStr(),picks:[]};showGrat()}
+function showGrat(){document.getElementById('gratPrompt').textContent=gratDeck[gratIdx%gratDeck.length];document.getElementById('gratCount').textContent=S.gratitude.picks.length;document.getElementById('gratDone').style.display=S.gratitude.picks.length>=3?'block':'none';if(S.gratitude.picks.length>=3)document.getElementById('gratList').textContent=S.gratitude.picks.join(' · ')}
+function gratSwipe(yes){if(yes&&S.gratitude.picks.length<3){S.gratitude.picks.push(gratDeck[gratIdx%gratDeck.length]);save();if(S.gratitude.picks.length>=3){S.minutes+=1;unlockBadge('gratitude');completeGame('gratitude',20,'Gratitude complete');confettiBurst()}}gratIdx++;showGrat()}
+function resetGratitude(){S.gratitude={date:todayStr(),picks:[]};save();initGratitude()}
+
+// ================= AFFIRMATION =================
+const AFFIRMS=['I am enough, exactly as I am.','I grow stronger with every challenge.','My mind is calm, my body is strong.','I deserve rest, joy, and success.','I am becoming who I want to be.','Small steps every day lead to big change.','I trust the process of my life.','My potential is limitless.','I am proud of how far I have come.','Peace begins with me.','I choose progress over perfection.','My energy is precious and I protect it.'];
+let affIdx=0;
+function showAff(){document.getElementById('affPrompt').textContent='"'+AFFIRMS[affIdx%AFFIRMS.length]+'"';document.getElementById('affCount').textContent=S.affSaved.length;renderAffSaved()}
+function affSwipe(saveIt){if(saveIt){const a=AFFIRMS[affIdx%AFFIRMS.length];if(!S.affSaved.includes(a)){S.affSaved.push(a);save();addXP(5,'Affirmation saved');checkBadges();if(S.affSaved.length===5)toast('✨ 5 affirmations saved!')}}affIdx++;showAff()}
+function renderAffSaved(){document.getElementById('affSavedList').innerHTML=S.affSaved.length?S.affSaved.map(a=>`<div style="background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:7px;font-size:14px">✨ ${a}</div>`).join(''):'<p style="font-size:13px;color:var(--muted)">No saved affirmations yet — swipe ♥ to save.</p>'}
+
+// ================= GROUNDING =================
+const GROUND_STEPS=[
+ {n:5,p:'Name 5 things you can SEE',h:'Look around slowly. Colors, shapes, light…'},
+ {n:4,p:'Name 4 things you can TOUCH',h:'Textures — fabric, skin, air, ground…'},
+ {n:3,p:'Name 3 things you can HEAR',h:'Close your eyes. Distant sounds, your breath…'},
+ {n:2,p:'Name 2 things you can SMELL',h:'Air, food, nature, your own skin…'},
+ {n:1,p:'Name 1 thing you can TASTE',h:'Or the taste in your mouth right now…'},
+];
+let groundIdx=0,groundAnswers=[];
+function showGround(){const s=GROUND_STEPS[groundIdx];document.getElementById('groundStepNum').textContent=groundIdx+1;document.getElementById('groundPrompt').textContent=s.p;document.getElementById('groundHint').textContent=s.h;document.getElementById('groundInput').value='';document.getElementById('groundDone').style.display='none'}
+function groundNext(){const v=document.getElementById('groundInput').value.trim();if(!v){toast('Type one thing you notice first');return}groundAnswers.push(v);groundIdx++;if(groundIdx>=5){S.minutes+=2;unlockBadge('grounded');completeGame('grounding',25,'Grounding complete');confettiBurst();document.getElementById('groundDone').style.display='block';document.getElementById('groundPrompt').textContent='🌊 You are here. You are present.';document.getElementById('groundHint').textContent=groundAnswers.join(' · ')}else showGround()}
+function resetGrounding(){groundIdx=0;groundAnswers=[];showGround()}
+
+// ================= MEMORY =================
+let memState={flipped:[],matched:0,moves:0,lock:false};
+const EMOJIS=['🌿','☀️','🌸','⭐','🌊','🔥'];
+function initMemory(){
+ const cards=[...EMOJIS,...EMOJIS].sort(()=>Math.random()-.5);
+ memState={flipped:[],matched:0,moves:0,lock:false};
+ document.getElementById('memMoves').textContent='0';document.getElementById('memPairs').textContent='0';document.getElementById('memWin').textContent='';
+ document.getElementById('memBest').textContent=S.memoryBest||'—';
+ document.getElementById('memGrid').innerHTML=cards.map((e,i)=>`<button class="mem" data-e="${e}" data-i="${i}" onclick="flipCard(this)">?</button>`).join('');
+}
+function flipCard(el){
+ if(memState.lock||el.classList.contains('flipped')||el.classList.contains('matched'))return;
+ el.classList.add('flipped');el.textContent=el.dataset.e;memState.flipped.push(el);
+ if(memState.flipped.length===2){
+  memState.moves++;document.getElementById('memMoves').textContent=memState.moves;
+  const [a,b]=memState.flipped;
+  if(a.dataset.e===b.dataset.e){a.classList.add('matched');b.classList.add('matched');memState.matched++;document.getElementById('memPairs').textContent=memState.matched;memState.flipped=[];
+   if(memState.matched===6){const xp=Math.max(10,40-memState.moves);S.memoryWins++;if(!S.memoryBest||memState.moves<S.memoryBest)S.memoryBest=memState.moves;unlockBadge('memory');completeGame('memory',xp,`Memory won in ${memState.moves} moves`);confettiBurst();document.getElementById('memWin').textContent=`🎉 You won in ${memState.moves} moves! +${xp} XP`;save()}
+  } else {memState.lock=true;setTimeout(()=>{memState.flipped.forEach(c=>{c.classList.remove('flipped');c.textContent='?'});memState.flipped=[];memState.lock=false},700)}
+ }
+}
+
+// ================= JOURNAL =================
+const PROMPTS=['What is one small win from yesterday, no matter how tiny?','What would you do today if you knew you could not fail?','What is weighing on you right now — and what is one step you can take?','Describe a moment this week when you felt truly alive.','What does your ideal ordinary Tuesday look like?','What are you avoiding, and what is the smallest first step?','Write a letter to yourself one year from now.','What made you smile recently, and why?','What habit, if changed, would change everything?','What are you grateful for that you used to take for granted?'];
+function dailyPrompt(){const d=new Date();const idx=(d.getDate()+d.getMonth()*31)%PROMPTS.length;return PROMPTS[idx]}
+function renderJournal(){
+ document.getElementById('journalPrompt').textContent=dailyPrompt();
+ const todayEntry=S.journal.find(j=>j.date===todayStr());
+ document.getElementById('journalStreak').textContent=S.journal.length+' entries total';
+ document.getElementById('journalList').innerHTML=S.journal.length?[...S.journal].reverse().map(j=>`<div class="panel" style="margin-bottom:10px"><b style="font-size:12px;color:var(--muted)">${j.date}</b><p style="font-family:var(--serif);font-size:16px;margin:6px 0">${esc(j.prompt)}</p><p style="font-size:14px;color:var(--muted)">${esc(j.text)}</p></div>`).join(''):'<div class="empty"><b>No entries yet</b>Write your first entry above — 20 words earns XP.</div>';
+ if(todayEntry)document.getElementById('journalText').value=todayEntry.text;
+}
+document.getElementById('journalText').addEventListener('input',e=>{document.getElementById('wordCount').textContent=e.target.value.trim()?e.target.value.trim().split(/\s+/).length:0});
+function saveJournal(){
+ const text=document.getElementById('journalText').value.trim();
+ if(text.split(/\s+/).length<5){toast('Write at least a few words first');return}
+ const existing=S.journal.find(j=>j.date===todayStr());
+ if(existing)existing.text=text;else S.journal.push({date:todayStr(),prompt:dailyPrompt(),text});
+ save();checkBadges();
+ const words=text.split(/\s+/).length;
+ if(!existing)completeGame('journal',words>=20?20:10,words>=20?'Journal entry (20+ words)':'Journal entry');
+ toast('📝 Entry saved!');renderJournal();
+}
+
+// ================= STATS =================
+function syncTop(){
+ if(S.daily.date!==todayStr())S.daily={date:todayStr(),games:[]};document.getElementById('streakCount').textContent=S.streak.count;
+ document.getElementById('levelNum').textContent=level();
+ document.getElementById('xpNum').textContent=S.xp;
+ const done=Math.min(S.daily.games.length,3);
+ document.getElementById('challengeBar').style.width=(done/3*100)+'%';
+ document.getElementById('challengeCount').textContent=done+' / 3 games';
+ const h=new Date().getHours();document.getElementById('greeting').innerHTML=(h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.')+'<br><em>Keep the chain alive.</em>';
+ renderBadges();
+}
+function renderBadges(){
+ const html=BADGES.map(b=>`<span class="badge ${S.badges.includes(b.id)?'on':''}">${b.icon} ${b.name}</span>`).join('');
+ document.getElementById('badgeRow').innerHTML=html;document.getElementById('badgeRow2').innerHTML=html;
+ const grid=document.getElementById('badgeGrid');
+ if(grid)grid.innerHTML=BADGES.map(b=>{const on=S.badges.includes(b.id);return `<div class="stat" style="${on?'border-color:var(--sun)':''}"><b style="font-size:30px">${b.icon}</b><span style="color:${on?'var(--ink)':'var(--muted)'}">${b.name}</span><p style="font-size:12px;color:var(--muted);margin-top:6px">${b.desc}</p><p style="font-size:11px;font-weight:800;margin-top:6px;color:${on?'var(--sage)':'var(--muted)'}">${on?'UNLOCKED ✓':'LOCKED'}</p></div>`}).join('');
+}
+function renderStats(){
+ document.getElementById('stGames').textContent=S.gamesPlayed;
+ document.getElementById('stMinutes').textContent=S.minutes+'m';
+ document.getElementById('stHabits').textContent=S.habits.filter(h=>h.checks[todayStr()]).length+'/'+S.habits.length;
+ document.getElementById('stStreak').textContent=S.streak.count;
+ const lvl=level(),cur=S.xp-(lvl-1)*100;
+ document.getElementById('xpBar').style.width=cur+'%';
+ document.getElementById('xpText').textContent=S.xp+' XP · Level '+lvl;
+ document.getElementById('nextLevelText').textContent='Next level at '+(lvl*100)+' XP';
+ const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const now=new Date();let html='';
+ for(let i=6;i>=0;i--){const d=new Date(now.getTime()-i*86400000);const ds=localDate(d);const on=!!(S.activity&&S.activity[ds])||S.streak.last===ds;html+=`<div class="day ${on?'on':''}"><i>${on?'🔥':'·'}</i>${days[d.getDay()]}</div>`}
+ document.getElementById('weekRow').innerHTML=html;renderBadges();
+}
+function exportStats(){const text=`🔥 ${S.streak.count}-day streak · ⭐ Level ${level()} · ${S.gamesPlayed} self-help games played on FLOW`;if(navigator.share)navigator.share({title:'My FLOW Progress',text,url:location.href});else if(navigator.clipboard){navigator.clipboard.writeText(text);toast('↗ Copied!')} }
+function resetAll(){if(confirm('Reset all progress?')){localStorage.removeItem(KEY);location.reload()}}
+
+// ================= INIT =================
+load();if(S.daily.date!==todayStr())S.daily={date:todayStr(),games:[]};if(S.streak.last!==todayStr()&&S.streak.last!==localDate(new Date(Date.now()-86400000)))S.streak.count=0;renderGames();renderHomeHabits();syncTop();initGratitude();showAff();showGround();initMemory();resetFocus();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')showView('home')});
+</script>
+<script>
+// FLOW active self-help extension. Embedded in index.html for offline use.
+const $=id=>document.getElementById(id);
+S.tools=S.tools||{skills:{},goals:[],moods:[],thoughts:[],rewards:{}};
+S.activity=S.activity||{};
+const SKILLS=[
+ {name:'Focus & follow-through',icon:'🎯',steps:[['Clear one distraction','Put your phone out of reach and close one unused tab. Write what you removed.'],['Define done','Choose a task. Write one visible result you can finish in 10 minutes.'],['Practice a focus sprint','Use Focus Tree, then record what you actually finished.'],['Plan for friction','Complete: If I get distracted by ___, I will ___.'],['Review and repeat','What helped you focus? Plan your next short practice.']]},
+ {name:'Confident communication',icon:'💬',steps:[['Name your message','Write one thing you want someone to understand, in a single sentence.'],['Practice listening','Ask someone an open question. Summarize what they said before responding. Record what you learned.'],['Make a clear request','Write: When ___ happens, I feel ___. Could we ___?'],['Set a kind boundary','Practice: I cannot do ___, but I can offer ___.'],['Try it in real life','Have one low-stakes conversation. What went well, and what will you adjust?']]},
+ {name:'Emotional awareness',icon:'🌊',steps:[['Name the feeling','Use the mood check-in. Write a more specific feeling than good or bad.'],['Notice the body','Where do you notice tension or ease? Describe it without judging.'],['Separate thought from fact','Use Thought Reframe. Record one fact and one interpretation.'],['Choose a response','Write one action that fits your values even while the feeling is present.'],['Reflect with kindness','What did you need today? What small support could you offer yourself tomorrow?']]},
+ {name:'Learning how to learn',icon:'📚',steps:[['Choose one tiny topic','Name a topic and a question you want to answer.'],['Recall without looking','Study for five minutes, close the source, and write three things you remember.'],['Explain simply','Explain your topic as if teaching a beginner. Avoid jargon.'],['Find the gap','What could you not explain? Look it up, then summarize the answer in your own words.'],['Schedule a revisit','Test yourself again tomorrow. Write the question you will use.']]}
+];
+function toolReward(key,n,label){const k=todayStr()+':'+key;if(S.tools.rewards[k])return;S.tools.rewards[k]=true;checkStreak();addXP(n,label);checkBadges();save()}
+function renderTools(){
+ $('skillCards').innerHTML=SKILLS.map((s,i)=>{const done=Object.keys(S.tools.skills[i]||{}).length;return `<article class="game"><div class="icon" style="background:#e6f4ec">${s.icon}</div><h3>${s.name}</h3><p>Five practical exercises. No locked lessons.</p><div class="bar"><i style="width:${done/5*100}%"></i></div><p>${done}/5 practiced</p><button class="btn btn-sage" onclick="openSkill(${i})">${done?'Continue':'Start'} practice →</button></article>`}).join('');
+ $('goalCards').innerHTML=S.tools.goals.map(g=>`<article class="panel" style="margin:10px 0"><div class="row-between"><b style="color:var(--ink);font-size:16px">${esc(g.title)}</b><button class="btn btn-sm" onclick="removeGoal('${g.id}')" aria-label="Delete goal">Delete</button></div><p style="color:var(--muted);margin:8px 0">Why: ${esc(g.why)} · Target: ${esc(g.date||'Not set')}</p>${g.steps.map((st,i)=>`<label class="taskline"><input type="checkbox" ${st.done?'checked':''} onchange="goalStep('${g.id}',${i},this.checked)"> ${esc(st.text)}</label>`).join('')}</article>`).join('')||'<p class="muted">No goals yet. Start small: one goal, one next step.</p>';
+ $('moodLog').innerHTML=S.tools.moods.slice(-7).reverse().map(m=>`<div class="logline"><b>${esc(m.date)} · ${['','Very low','Low','Okay','Good','Great'][m.score]}</b><p>${esc(m.note||'No note')}</p></div>`).join('')||'<p class="muted">Your last seven check-ins will appear here.</p>';
+ $('thoughtLog').innerHTML=S.tools.thoughts.slice(-5).reverse().map(t=>`<div class="logline"><b>${esc(t.date)}</b><p>Thought: ${esc(t.thought)}</p><p>Balanced view: ${esc(t.balanced)}</p><p>Next step: ${esc(t.action)}</p></div>`).join('');
+ const m=S.tools.moods.slice(-7);$('moodAverage').textContent=m.length?'Last '+m.length+' check-ins: average '+(m.reduce((a,b)=>a+b.score,0)/m.length).toFixed(1)+'/5. This is a reflection aid, not a health assessment.':'No mood data yet.';
+}
+function openSkill(i){const s=SKILLS[i];S.tools.skills[i]=S.tools.skills[i]||{};$('skillPractice').innerHTML=`<div class="panel"><h3>${s.icon} ${s.name}</h3><p class="muted">Try the action first, then save a short reflection. All exercises are available now.</p>${s.steps.map((st,j)=>`<div class="logline"><h4>${j+1}. ${st[0]}</h4><p>${st[1]}</p><label for="skill-${j}">Your practice notes</label><textarea class="field" id="skill-${j}" maxlength="3000">${esc(S.tools.skills[i][j]||'')}</textarea><button class="btn btn-sage btn-sm" onclick="saveSkill(${i},${j})">${S.tools.skills[i][j]?'Update reflection':'Mark practiced · +15 XP'}</button></div>`).join('')}</div>`;$('skillPractice').scrollIntoView({behavior:'smooth',block:'start'})}
+function saveSkill(i,j){const v=$('skill-'+j).value.trim();if(v.length<10)return toast('Write a short reflection of at least 10 characters.');const first=!S.tools.skills[i][j];S.tools.skills[i][j]=v;if(first)toolReward('skill-'+i+'-'+j,15,'Skill practiced');save();renderTools();toast('Practice reflection saved')}
+function addGoal(e){e.preventDefault();const steps=$('goalSteps').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,10);if(!steps.length)return toast('Add at least one action step.');S.tools.goals.push({id:'g'+Date.now(),title:$('goalTitle').value.trim(),why:$('goalWhy').value.trim(),date:$('goalDate').value,steps:steps.map(text=>({text,done:false,rewarded:false}))});save();e.target.reset();renderTools();toast('Goal ready — take the smallest step first.')}
+function goalStep(id,i,done){const s=S.tools.goals.find(g=>g.id===id).steps[i];s.done=done;if(done&&!s.rewarded){s.rewarded=true;toolReward(id+'-'+i,10,'Action completed')}save();renderTools()}
+function removeGoal(id){if(confirm('Delete this goal and its steps?')){S.tools.goals=S.tools.goals.filter(g=>g.id!==id);save();renderTools()}}
+function logMood(e){e.preventDefault();const entry={date:todayStr(),score:+$('moodScore').value,note:$('moodNote').value.trim()};const idx=S.tools.moods.findIndex(m=>m.date===entry.date);if(idx>=0)S.tools.moods[idx]=entry;else S.tools.moods.push(entry);toolReward('mood',5,'Checked in');save();renderTools();toast('Check-in saved. Every feeling is welcome.')}
+function saveThought(e){e.preventDefault();S.tools.thoughts.push({date:todayStr(),thought:$('thoughtOriginal').value.trim(),balanced:$('thoughtBalanced').value.trim(),action:$('thoughtAction').value.trim(),evidence:$('thoughtEvidence').value.trim()});toolReward('thought',15,'Reflection complete');save();e.target.reset();renderTools();toast('Balanced view saved')}
+let resetIndex=0;
+const RESET_STEPS=[['Arrive','Put your feet on the floor if comfortable. Look around and name where you are.'],['Make room','Let your breathing be comfortable. If focusing on breathing feels unpleasant, notice an object nearby instead.'],['Release a little','If comfortable, soften your jaw and lower your shoulders. No need to force relaxation.'],['Choose one small action','Name a manageable next step: drink water, message someone, or open the task you have been avoiding.']];
+function showReset(){$('resetText').innerHTML=`<span class="tag">STEP ${resetIndex+1} / 4</span><h3 style="margin-top:16px">${RESET_STEPS[resetIndex][0]}</h3><p style="font-size:18px;line-height:1.7">${RESET_STEPS[resetIndex][1]}</p>`;$('resetNext').textContent=resetIndex===3?'Finish reset':'Ready for next step →'}
+function nextReset(){if(resetIndex<3){resetIndex++;showReset()}else{toolReward('reset',10,'Reset routine finished');resetIndex=0;showReset();toast('Reset finished. Take your next small step.')}}
+function downloadBackup(){const blob=new Blob([JSON.stringify({app:'FLOW',version:2,exported:new Date().toISOString(),state:S},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='flow-backup-'+todayStr()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function downloadJournal(){const text=S.journal.map(j=>j.date+'\n'+j.prompt+'\n'+j.text).join('\n\n---\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text||'No journal entries yet.'],{type:'text/plain'}));a.download='flow-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function restoreBackup(input){try{const f=input.files[0];if(!f)return;if(f.size>5e6)throw Error();const data=JSON.parse(await f.text());const s=data.state;if(data.app!=='FLOW'||!s||!Number.isFinite(s.xp)||s.xp<0||!Array.isArray(s.habits)||!Array.isArray(s.journal)||!Array.isArray(s.badges)||!Array.isArray(s.affSaved)||!s.streak||!s.daily||!Array.isArray(s.daily.games))throw Error();if(!confirm('Replace current progress with this backup?'))return;localStorage.setItem(KEY,JSON.stringify(s));location.reload()}catch(e){toast('Could not import. Choose a valid FLOW JSON backup.')}finally{input.value=''}}
+const priorShowView=showView;
+showView=function(v){if(v==='skills'||v==='tools')renderTools();if(v!=='focus'&&focusState.running)pauseFocus();if(v!=='breathing'&&breathState.running)stopBreath(false);priorShowView(v)};
+const oldFocusStart=startFocus;startFocus=function(){if(focusState.elapsed>=focusState.total)resetFocus();oldFocusStart()};
+const oldGroundNext=groundNext;groundNext=function(){if(groundIdx>=5)return toast('Restart to practice again.');oldGroundNext()};
+const oldConfetti=confettiBurst;confettiBurst=function(){if(!matchMedia('(prefers-reduced-motion: reduce)').matches)oldConfetti()};
+renderTools();showReset();save();
+
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5faa5d70f5f4ec3',t:'MTc5NTU0NjczNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5faa5d70f5f4ec3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Vaulted — Collectible Catalog</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(99,102,241,.14), transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(6,182,212,.08), transparent 30%),
+        #0f172a;
+    }
+
+    .glass {
+      background: rgba(15,23,42,.88);
+      backdrop-filter: blur(16px);
+    }
+
+    .panel {
+      background: rgba(30,41,59,.5);
+      border: 1px solid #334155;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #a5b4fc, #67e8f9);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .gradient-button {
+      background: linear-gradient(110deg, #6366f1, #0891b2);
+    }
+
+    .gradient-button:hover {
+      filter: brightness(1.12);
+    }
+
+    .field {
+      width: 100%;
+      border: 1px solid #475569;
+      border-radius: .75rem;
+      background: #0f172a;
+      padding: .7rem .85rem;
+      color: #f1f5f9;
+      font-size: .875rem;
+    }
+
+    .field:focus {
+      outline: 2px solid #818cf8;
+      outline-offset: 2px;
+    }
+
+    .field::placeholder {
+      color: #64748b;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: .5rem;
+      color: #cbd5e1;
+      font-size: .875rem;
+      font-weight: 500;
+    }
+
+    dialog::backdrop {
+      background: rgba(2,6,23,.82);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog {
+      max-height: min(90vh, 1000px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .5;
+    }
+
+    .item-image {
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-slate-100 antialiased">
+  <header class="glass sticky top-0 z-20 border-b border-slate-800">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+      <a href="#" class="flex items-center gap-3" aria-label="Vaulted home">
+        <span class="gradient-button grid h-10 w-10 place-items-center rounded-xl">
+          <i class="fa-solid fa-gem" aria-hidden="true"></i>
+        </span>
+        <span>
+          <span class="block font-bold tracking-tight">vaulted</span>
+          <span class="block text-xs text-slate-400">Your collection, organized.</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <span id="save-status" class="hidden text-xs text-slate-400 md:block">
+          Loading local catalog…
+        </span>
+        <button
+          id="add-item"
+          type="button"
+          class="gradient-button rounded-xl px-4 py-2.5 text-sm font-semibold"
+        >
+          <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+          Add collectible
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 pb-16 pt-9 sm:px-8">
+    <section class="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[.2em] text-indigo-300">
+          Your personal collection
+        </p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          Every piece has a <span class="gradient-text">story.</span>
+        </h1>
+        <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
+          Catalog the details, track your own valuations, and keep your collection
+          beautifully organized.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          id="export-csv"
+          type="button"
+          class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+        >
+          <i class="fa-solid fa-table mr-1" aria-hidden="true"></i>
+          Export CSV
+        </button>
+
+        <button
+          id="export-backup"
+          type="button"
+          class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+        >
+          <i class="fa-solid fa-download mr-1" aria-hidden="true"></i>
+          Backup
+        </button>
+
+        <label class="cursor-pointer rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800">
+          <i class="fa-solid fa-upload mr-1" aria-hidden="true"></i>
+          Restore
+          <input id="import-backup" type="file" accept=".json,application/json" class="hidden">
+        </label>
+      </div>
+    </section>
+
+    <div
+      id="notice"
+      role="status"
+      aria-live="polite"
+      class="mb-5 hidden rounded-xl border px-4 py-3 text-sm"
+    ></div>
+
+    <!-- Portfolio summary -->
+    <section aria-label="Collection summary" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">Collectibles</p>
+          <i class="fa-solid fa-layer-group text-indigo-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-count" class="mt-4 text-3xl font-bold">0</p>
+        <p id="stat-categories" class="mt-1 text-xs text-slate-500">0 categories</p>
+      </article>
+
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">Estimated value</p>
+          <i class="fa-solid fa-chart-line text-cyan-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-value" class="mt-4 text-3xl font-bold">—</p>
+        <p id="stat-valued" class="mt-1 text-xs text-slate-500">No valuations entered</p>
+      </article>
+
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">Purchase cost</p>
+          <i class="fa-solid fa-receipt text-emerald-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-cost" class="mt-4 text-3xl font-bold">—</p>
+        <p id="stat-cost-count" class="mt-1 text-xs text-slate-500">No purchase costs entered</p>
+      </article>
+
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">Estimated change</p>
+          <i class="fa-solid fa-scale-balanced text-violet-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-change" class="mt-4 text-3xl font-bold">—</p>
+        <p id="stat-change-count" class="mt-1 text-xs text-slate-500">
+          Items with both values only
+        </p>
+      </article>
+    </section>
+
+    <p class="mt-3 text-xs leading-5 text-slate-500">
+      Values are entered by you, not live appraisals. Totals assume all amounts use
+      the selected currency; changing currency does not convert amounts.
+    </p>
+
+    <!-- Inventory -->
+    <section class="panel mt-8 rounded-2xl p-5 sm:p-6" aria-labelledby="collection-title">
+      <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+            Your inventory
+          </p>
+          <h2 id="collection-title" class="mt-2 text-xl font-bold">The collection</h2>
+          <p id="results-label" class="mt-1 text-sm text-slate-400">0 items</p>
+        </div>
+
+        <div class="grid gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap">
+          <label class="relative min-w-[210px]">
+            <span class="sr-only">Search collectibles</span>
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-500" aria-hidden="true"></i>
+            <input
+              id="search"
+              type="search"
+              placeholder="Search your collection"
+              class="field pl-9"
+            >
+          </label>
+
+          <label>
+            <span class="sr-only">Filter by category</span>
+            <select id="category-filter" class="field">
+              <option value="">All categories</option>
+            </select>
+          </label>
+
+          <label>
+            <span class="sr-only">Sort collectibles</span>
+            <select id="sort" class="field">
+              <option value="newest">Recently added</option>
+              <option value="name">Name A–Z</option>
+              <option value="value-high">Value: high to low</option>
+              <option value="value-low">Value: low to high</option>
+              <option value="oldest">Oldest added</option>
+            </select>
+          </label>
+
+          <label>
+            <span class="sr-only">Display currency</span>
+            <select id="currency" class="field">
+              <option value="USD">USD</option>
+              <option value="KES">KES</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              <option value="CAD">CAD</option>
+              <option value="AUD">AUD</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div id="item-grid" class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
+
+      <div
+        id="empty-state"
+        class="hidden mt-6 rounded-2xl border border-dashed border-slate-700 px-6 py-14 text-center"
+      >
+        <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-500/10 text-xl text-indigo-300">
+          <i class="fa-regular fa-gem" aria-hidden="true"></i>
+        </div>
+        <h3 id="empty-title" class="mt-4 font-semibold">Your collection starts here</h3>
+        <p id="empty-description" class="mt-2 text-sm text-slate-400">
+          Add your first collectible and give it a home.
+        </p>
+        <button
+          id="empty-add"
+          type="button"
+          class="mt-5 text-sm font-semibold text-indigo-300 hover:text-indigo-200"
+        >
+          Add a collectible <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <p class="mt-6 text-center text-xs leading-5 text-slate-500">
+      Your catalog and photos stay in this browser. Clearing browser data may delete them;
+      export a backup regularly.
+    </p>
+  </main>
+
+  <!-- Add / edit dialog -->
+  <dialog
+    id="item-dialog"
+    aria-labelledby="dialog-title"
+    class="w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl"
+  >
+    <form id="item-form" class="p-5 sm:p-7">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+            Catalog details
+          </p>
+          <h2 id="dialog-title" class="mt-2 text-xl font-bold">Add a collectible</h2>
+          <p class="mt-1 text-sm text-slate-400">
+            Record what makes this piece special.
+          </p>
+        </div>
+        <button
+          id="close-dialog"
+          type="button"
+          aria-label="Close"
+          class="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-slate-800"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div
+        id="form-notice"
+        role="status"
+        aria-live="polite"
+        class="mt-5 hidden rounded-xl border px-4 py-3 text-sm"
+      ></div>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
+        <!-- Photo and OCR -->
+        <div>
+          <label class="label">Item photo</label>
+
+          <div
+            id="photo-preview-wrap"
+            class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-600 bg-slate-800/50"
+          >
+            <div id="photo-placeholder" class="px-4 text-center text-slate-500">
+              <i class="fa-regular fa-image text-2xl" aria-hidden="true"></i>
+              <p class="mt-2 text-xs">Add a clear photo</p>
+            </div>
+            <img id="photo-preview" alt="Collectible preview" class="hidden h-full w-full object-cover">
+          </div>
+
+          <label class="mt-3 block cursor-pointer rounded-xl border border-slate-700 px-3 py-2.5 text-center text-sm text-slate-300 hover:bg-slate-800">
+            <i class="fa-solid fa-camera mr-1" aria-hidden="true"></i>
+            Choose photo
+            <input
+              id="photo-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              class="hidden"
+            >
+          </label>
+
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <button
+              id="remove-photo"
+              type="button"
+              class="rounded-xl border border-slate-700 px-2 py-2 text-xs text-slate-300 hover:bg-slate-800"
+            >
+              Remove
+            </button>
+            <button
+              id="scan-photo"
+              type="button"
+              class="rounded-xl border border-indigo-500/50 px-2 py-2 text-xs font-medium text-indigo-200 hover:bg-indigo-500/10"
+            >
+              <i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>
+              Scan text
+            </button>
+          </div>
+
+          <p class="mt-2 text-xs leading-5 text-slate-500">
+            JPEG, PNG or WebP, up to 15 MB. OCR downloads its engine and language
+            data; recognition runs in your browser.
+          </p>
+
+          <div id="ocr-section" class="hidden mt-4">
+            <label for="ocr-result" class="label">Recognized text</label>
+            <textarea
+              id="ocr-result"
+              rows="6"
+              class="field resize-y"
+              placeholder="Recognized text will appear here."
+            ></textarea>
+            <p class="mt-2 text-xs leading-5 text-slate-500">
+              Review for errors, then copy useful text into your item details.
+            </p>
+            <button
+              id="append-ocr"
+              type="button"
+              class="mt-2 text-xs font-semibold text-indigo-300 hover:text-indigo-200"
+            >
+              Append text to notes
+            </button>
+          </div>
+        </div>
+
+        <!-- Details -->
+        <div class="space-y-4">
+          <div>
+            <label for="item-name" class="label">Name <span class="text-indigo-300">*</span></label>
+            <input
+              id="item-name"
+              class="field"
+              type="text"
+              maxlength="100"
+              required
+              placeholder="e.g. 1968 vintage camera"
+            >
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="item-category" class="label">Category</label>
+              <input
+                id="item-category"
+                class="field"
+                list="category-suggestions"
+                maxlength="50"
+                placeholder="e.g. Cameras"
+              >
+              <datalist id="category-suggestions">
+                <option value="Art">
+                <option value="Books">
+                <option value="Cameras">
+                <option value="Cards">
+                <option value="Coins">
+                <option value="Comics">
+                <option value="Fashion">
+                <option value="Music">
+                <option value="Toys">
+                <option value="Watches">
+              </datalist>
+            </div>
+
+            <div>
+              <label for="item-condition" class="label">Condition</label>
+              <select id="item-condition" class="field">
+                <option value="">Not specified</option>
+                <option>Mint</option>
+                <option>Excellent</option>
+                <option>Good</option>
+                <option>Fair</option>
+                <option>Poor</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="item-maker" class="label">Maker / brand</label>
+              <input
+                id="item-maker"
+                class="field"
+                type="text"
+                maxlength="80"
+                placeholder="e.g. Manufacturer"
+              >
+            </div>
+
+            <div>
+              <label for="item-year" class="label">Year</label>
+              <input
+                id="item-year"
+                class="field"
+                type="number"
+                min="1"
+                max="9999"
+                step="1"
+                placeholder="e.g. 1968"
+              >
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="item-cost" class="label">
+                Purchase cost <span class="currency-label text-slate-500"></span>
+              </label>
+              <input
+                id="item-cost"
+                class="field"
+                type="number"
+                min="0"
+                max="1000000000000"
+                step="0.01"
+                placeholder="Optional"
+              >
+            </div>
+
+            <div>
+              <label for="item-value" class="label">
+                Estimated value <span class="currency-label text-slate-500"></span>
+              </label>
+              <input
+                id="item-value"
+                class="field"
+                type="number"
+                min="0"
+                max="1000000000000"
+                step="0.01"
+                placeholder="Optional"
+              >
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="item-date" class="label">Acquired on</label>
+              <input id="item-date" class="field" type="date">
+            </div>
+
+            <div>
+              <label for="item-location" class="label">Storage location</label>
+              <input
+                id="item-location"
+                class="field"
+                type="text"
+                maxlength="80"
+                placeholder="e.g. Display shelf"
+              >
+            </div>
+          </div>
+
+          <div>
+            <label for="item-notes" class="label">Notes / provenance</label>
+            <textarea
+              id="item-notes"
+              class="field resize-y"
+              rows="4"
+              maxlength="5000"
+              placeholder="History, serial number, authenticity details, or condition notes."
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-7 flex justify-end gap-3 border-t border-slate-800 pt-5">
+        <button
+          id="cancel-dialog"
+          type="button"
+          class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800"
+        >
+          Cancel
+        </button>
+        <button
+          id="save-item"
+          type="submit"
+          class="gradient-button rounded-xl px-5 py-2.5 text-sm font-semibold"
+        >
+          Save collectible
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+      const DB_NAME = "vaulted-catalog";
+      const DB_STORE = "catalog";
+      const DB_KEY = "current";
+      const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
+      const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
+      const MAX_ITEMS = 2000;
+      const MAX_IMAGE_SIDE = 1200;
+      const CURRENCIES = ["USD", "KES", "EUR", "GBP", "CAD", "AUD"];
+      const CONDITIONS = ["", "Mint", "Excellent", "Good", "Fair", "Poor"];
+
+      const dialog = $("#item-dialog");
+      const form = $("#item-form");
+
+      let state = {
+        schemaVersion: 1,
+        currency: "USD",
+        items: []
+      };
+
+      let db = null;
+      let saveTimer = null;
+      let saveChain = Promise.resolve();
+      let editingId = null;
+      let draftPhoto = "";
+      let ocrBusy = false;
+      let tesseractLoading = null;
+
+      function showNotice(message, type = "info", target = $("#notice")) {
+        target.textContent = message;
+        target.className = "rounded-xl border px-4 py-3 text-sm";
+
+        if (target.id === "notice") target.classList.add("mb-5");
+        if (target.id === "form-notice") target.classList.add("mt-5");
+
+        if (type === "error") {
+          target.classList.add("border-red-500/40", "bg-red-500/10", "text-red-200");
+        } else if (type === "success") {
+          target.classList.add("border-emerald-500/40", "bg-emerald-500/10", "text-emerald-200");
+        } else {
+          target.classList.add("border-indigo-500/40", "bg-indigo-500/10", "text-indigo-200");
+        }
+      }
+
+      function hideNotice(target = $("#notice")) {
+        target.classList.add("hidden");
+      }
+
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[character]);
+      }
+
+      function makeId() {
+        return window.crypto?.randomUUID
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      }
+
+      function money(value) {
+        if (value === null || value === undefined) return "—";
+
+        return new Intl.NumberFormat(undefined, {
+          style: "currency",
+          currency: state.currency,
+          maximumFractionDigits: 2
+        }).format(value);
+      }
+
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB is not available."));
+            return;
+          }
+
+          const request = indexedDB.open(DB_NAME, 1);
+
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains(DB_STORE)) {
+              request.result.createObjectStore(DB_STORE);
+            }
+          };
+
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+          request.onblocked = () => reject(new Error("Database access is blocked."));
+        });
+      }
+
+      function readState() {
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readonly");
+          const request = transaction.objectStore(DB_STORE).get(DB_KEY);
+
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      function writeState(snapshot) {
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readwrite");
+          transaction.objectStore(DB_STORE).put(snapshot, DB_KEY);
+
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+          transaction.onabort = () =>
+            reject(transaction.error || new Error("Save aborted."));
+        });
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+
+        if (!db) {
+          $("#save-status").textContent = "Local saving unavailable";
+          return;
+        }
+
+        $("#save-status").textContent = "Saving locally…";
+
+        saveTimer = setTimeout(() => {
+          const snapshot = structuredClone(state);
+
+          saveChain = saveChain
+            .catch(() => {})
+            .then(() => writeState(snapshot))
+            .then(() => {
+              $("#save-status").textContent = "Saved on this device";
+            })
+            .catch((error) => {
+              console.error(error);
+              $("#save-status").textContent = "Local save failed";
+              showNotice(
+                "The catalog could not be saved locally. Export a backup to avoid losing changes.",
+                "error"
+              );
+            });
+        }, 300);
+      }
+
+      function validateImage(value) {
+        return value === "" ||
+          (
+            typeof value === "string" &&
+            /^data:image\/(jpeg|png|webp);base64,/i.test(value)
+          );
+      }
+
+      function optionalNumber(value, max) {
+        if (value === null || value === undefined || value === "") return null;
+
+        const number = Number(value);
+        if (!Number.isFinite(number) || number < 0 || number > max) {
+          throw new Error("A numeric value is outside the supported range.");
+        }
+        return number;
+      }
+
+      function validateItem(item) {
+        if (!item || typeof item !== "object") {
+          throw new Error("An item is invalid.");
+        }
+
+        const name = String(item.name || "").trim().slice(0, 100);
+        if (!name) throw new Error("Every item must have a name.");
+
+        const image = item.image || "";
+        if (!validateImage(image)) throw new Error("An item photo is invalid.");
+
+        const year = optionalNumber(item.year, 9999);
+        if (year !== null && (!Number.isInteger(year) || year < 1)) {
+          throw new Error("An item year is invalid.");
+        }
+
+        const acquired = String(item.acquired || "");
+        if (acquired && !/^\d{4}-\d{2}-\d{2}$/.test(acquired)) {
+          throw new Error("An acquisition date is invalid.");
+        }
+
+        const createdAt = Number(item.createdAt);
+
+        return {
+          id: typeof item.id === "string" && item.id.length <= 100
+            ? item.id
+            : makeId(),
+          name,
+          category: String(item.category || "").trim().slice(0, 50),
+          condition: CONDITIONS.includes(item.condition) ? item.condition : "",
+          maker: String(item.maker || "").trim().slice(0, 80),
+          year,
+          cost: optionalNumber(item.cost, 1000000000000),
+          value: optionalNumber(item.value, 1000000000000),
+          acquired,
+          location: String(item.location || "").trim().slice(0, 80),
+          notes: String(item.notes || "").slice(0, 5000),
+          image,
+          createdAt: Number.isFinite(createdAt) ? createdAt : Date.now()
+        };
+      }
+
+      function validateBackup(data) {
+        if (
+          !data ||
+          data.schemaVersion !== 1 ||
+          !Array.isArray(data.items) ||
+          data.items.length > MAX_ITEMS
+        ) {
+          throw new Error("This backup format is invalid or unsupported.");
+        }
+
+        const items = data.items.map(validateItem);
+        const ids = new Set();
+
+        for (const item of items) {
+          if (ids.has(item.id)) item.id = makeId();
+          ids.add(item.id);
+        }
+
+        return {
+          schemaVersion: 1,
+          currency: CURRENCIES.includes(data.currency) ? data.currency : "USD",
+          items
+        };
+      }
+
+      function renderStats() {
+        const items = state.items;
+        const categories = new Set(
+          items.map((item) => item.category.trim().toLowerCase()).filter(Boolean)
+        );
+
+        const valued = items.filter((item) => item.value !== null);
+        const costed = items.filter((item) => item.cost !== null);
+        const comparable = items.filter(
+          (item) => item.value !== null && item.cost !== null
+        );
+
+        const valueTotal = valued.reduce((sum, item) => sum + item.value, 0);
+        const costTotal = costed.reduce((sum, item) => sum + item.cost, 0);
+        const changeTotal = comparable.reduce(
+          (sum, item) => sum + item.value - item.cost,
+          0
+        );
+
+        $("#stat-count").textContent = items.length;
+        $("#stat-categories").textContent =
+          `${categories.size} ${categories.size === 1 ? "category" : "categories"}`;
+
+        $("#stat-value").textContent = valued.length ? money(valueTotal) : "—";
+        $("#stat-valued").textContent = valued.length
+          ? `${valued.length} of ${items.length} items valued`
+          : "No valuations entered";
+
+        $("#stat-cost").textContent = costed.length ? money(costTotal) : "—";
+        $("#stat-cost-count").textContent = costed.length
+          ? `${costed.length} of ${items.length} items have a cost`
+          : "No purchase costs entered";
+
+        $("#stat-change").textContent = comparable.length ? money(changeTotal) : "—";
+        $("#stat-change").className =
+          "mt-4 text-3xl font-bold " +
+          (changeTotal > 0 && comparable.length
+            ? "text-emerald-300"
+            : changeTotal < 0 && comparable.length
+              ? "text-rose-300"
+              : "");
+
+        $("#stat-change-count").textContent = comparable.length
+          ? `${comparable.length} comparable ${comparable.length === 1 ? "item" : "items"}`
+          : "Items with both values only";
+      }
+
+      function renderCategoryFilter() {
+        const select = $("#category-filter");
+        const previous = select.value;
+
+        const categories = [...new Set(
+          state.items.map((item) => item.category).filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b));
+
+        select.replaceChildren(new Option("All categories", ""));
+
+        categories.forEach((category) => {
+          select.add(new Option(category, category));
+        });
+
+        if (categories.includes(previous)) select.value = previous;
+      }
+
+      function filteredItems() {
+        const query = $("#search").value.trim().toLowerCase();
+        const category = $("#category-filter").value;
+        const sort = $("#sort").value;
+
+        const items = state.items.filter((item) => {
+          const searchable = [
+            item.name,
+            item.category,
+            item.condition,
+            item.maker,
+            item.year,
+            item.location,
+            item.notes
+          ].join(" ").toLowerCase();
+
+          return (!query || searchable.includes(query)) &&
+            (!category || item.category === category);
+        });
+
+        items.sort((a, b) => {
+          if (sort === "name") return a.name.localeCompare(b.name);
+          if (sort === "oldest") return a.createdAt - b.createdAt;
+
+          if (sort === "value-high" || sort === "value-low") {
+            if (a.value === null && b.value === null) return 0;
+            if (a.value === null) return 1;
+            if (b.value === null) return -1;
+            return sort === "value-high" ? b.value - a.value : a.value - b.value;
+          }
+
+          return b.createdAt - a.createdAt;
+        });
+
+        return items;
+      }
+
+      function renderItems() {
+        const items = filteredItems();
+        const grid = $("#item-grid");
+        grid.replaceChildren();
+
+        $("#results-label").textContent =
+          `${items.length} of ${state.items.length} ` +
+          `${state.items.length === 1 ? "item" : "items"}`;
+
+        const empty = $("#empty-state");
+        empty.classList.toggle("hidden", items.length > 0);
+
+        if (!state.items.length) {
+          $("#empty-title").textContent = "Your collection starts here";
+          $("#empty-description").textContent =
+            "Add your first collectible and give it a home.";
+          $("#empty-add").classList.remove("hidden");
+        } else {
+          $("#empty-title").textContent = "No items found";
+          $("#empty-description").textContent =
+            "Try another search or category filter.";
+          $("#empty-add").classList.add("hidden");
+        }
+
+        for (const item of items) {
+          const card = document.createElement("article");
+          card.className =
+            "overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/50";
+
+          const imageMarkup = item.image
+            ? `<img
+                 src="${escapeHTML(item.image)}"
+                 alt="${escapeHTML(item.name)}"
+                 class="item-image w-full bg-slate-800"
+               >`
+            : `<div class="item-image grid w-full place-items-center bg-slate-800/70 text-4xl text-slate-600">
+                 <i class="fa-regular fa-gem" aria-hidden="true"></i>
+               </div>`;
+
+          const details = [
+            item.maker,
+            item.year === null ? "" : String(item.year),
+            item.condition
+          ].filter(Boolean).join(" · ");
+
+          card.innerHTML = `
+            ${imageMarkup}
+            <div class="p-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="truncate text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                    ${escapeHTML(item.category || "Uncategorized")}
+                  </p>
+                  <h3 class="mt-1 truncate text-base font-semibold" title="${escapeHTML(item.name)}">
+                    ${escapeHTML(item.name)}
+                  </h3>
+                  <p class="mt-1 min-h-5 truncate text-xs text-slate-400">
+                    ${escapeHTML(details || "No additional details")}
+                  </p>
+                </div>
+                <div class="flex shrink-0 gap-1">
+                  <button
+                    type="button"
+                    data-action="edit"
+                    aria-label="Edit ${escapeHTML(item.name)}"
+                    class="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
+                  >
+                    <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete"
+                    aria-label="Delete ${escapeHTML(item.name)}"
+                    class="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-red-500/10 hover:text-red-300"
+                  >
+                    <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-end justify-between gap-3 border-t border-slate-800 pt-4">
+                <div>
+                  <p class="text-xs text-slate-500">Estimated value</p>
+                  <p class="mt-1 font-semibold">${escapeHTML(money(item.value))}</p>
+                </div>
+                <div class="min-w-0 text-right">
+                  <p class="text-xs text-slate-500">Location</p>
+                  <p class="mt-1 max-w-[130px] truncate text-sm text-slate-300">
+                    ${escapeHTML(item.location || "Not specified")}
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
+
+          card.querySelector('[data-action="edit"]').addEventListener("click", () => {
+            openEditor(item.id);
+          });
+
+          card.querySelector('[data-action="delete"]').addEventListener("click", () => {
+            if (!window.confirm(`Delete "${item.name}" from your collection?`)) return;
+            state.items = state.items.filter((entry) => entry.id !== item.id);
+            renderAll();
+            scheduleSave();
+            showNotice("Collectible deleted.", "success");
+          });
+
+          grid.append(card);
+        }
+      }
+
+      function renderAll() {
+        $("#currency").value = state.currency;
+        document.querySelectorAll(".currency-label").forEach((element) => {
+          element.textContent = `(${state.currency})`;
+        });
+
+        renderStats();
+        renderCategoryFilter();
+        renderItems();
+      }
+
+      function updatePhotoPreview() {
+        const hasPhoto = Boolean(draftPhoto);
+        $("#photo-preview").classList.toggle("hidden", !hasPhoto);
+        $("#photo-placeholder").classList.toggle("hidden", hasPhoto);
+        $("#remove-photo").disabled = !hasPhoto || ocrBusy;
+        $("#scan-photo").disabled = !hasPhoto || ocrBusy;
+
+        if (hasPhoto) {
+          $("#photo-preview").src = draftPhoto;
+        } else {
+          $("#photo-preview").removeAttribute("src");
+        }
+      }
+
+      function openEditor(id = null) {
+        const item = id ? state.items.find((entry) => entry.id === id) : null;
+        if (id && !item) return;
+
+        editingId = id;
+        draftPhoto = item?.image || "";
+
+        form.reset();
+        hideNotice($("#form-notice"));
+        $("#ocr-section").classList.add("hidden");
+        $("#ocr-result").value = "";
+
+        $("#dialog-title").textContent = item ? "Edit collectible" : "Add a collectible";
+        $("#save-item").textContent = item ? "Save changes" : "Save collectible";
+
+        $("#item-name").value = item?.name || "";
+        $("#item-category").value = item?.category || "";
+        $("#item-condition").value = item?.condition || "";
+        $("#item-maker").value = item?.maker || "";
+        $("#item-year").value = item?.year ?? "";
+        $("#item-cost").value = item?.cost ?? "";
+        $("#item-value").value = item?.value ?? "";
+        $("#item-date").value = item?.acquired || "";
+        $("#item-location").value = item?.location || "";
+        $("#item-notes").value = item?.notes || "";
+
+        updatePhotoPreview();
+        dialog.showModal();
+        $("#item-name").focus();
+      }
+
+      function closeEditor() {
+        if (ocrBusy) {
+          showNotice(
+            "Please wait for the text scan to finish before closing.",
+            "info",
+            $("#form-notice")
+          );
+          return;
+        }
+
+        dialog.close();
+      }
+
+      $("#add-item").addEventListener("click", () => openEditor());
+      $("#empty-add").addEventListener("click", () => openEditor());
+      $("#close-dialog").addEventListener("click", closeEditor);
+      $("#cancel-dialog").addEventListener("click", closeEditor);
+
+      dialog.addEventListener("cancel", (event) => {
+        if (ocrBusy) {
+          event.preventDefault();
+          showNotice(
+            "Please wait for the text scan to finish before closing.",
+            "info",
+            $("#form-notice")
+          );
+        }
+      });
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (ocrBusy) return;
+
+        if (!editingId && state.items.length >= MAX_ITEMS) {
+          showNotice(
+            `This catalog supports up to ${MAX_ITEMS} items.`,
+            "error",
+            $("#form-notice")
+          );
+          return;
+        }
+
+        const previous = state.items.find((item) => item.id === editingId);
+
+        try {
+          const item = validateItem({
+            id: previous?.id || makeId(),
+            name: $("#item-name").value,
+            category: $("#item-category").value,
+            condition: $("#item-condition").value,
+            maker: $("#item-maker").value,
+            year: $("#item-year").value,
+            cost: $("#item-cost").value,
+            value: $("#item-value").value,
+            acquired: $("#item-date").value,
+            location: $("#item-location").value,
+            notes: $("#item-notes").value,
+            image: draftPhoto,
+            createdAt: previous?.createdAt || Date.now()
+          });
+
+          if (previous) {
+            const index = state.items.findIndex((entry) => entry.id === previous.id);
+            state.items[index] = item;
+          } else {
+            state.items.push(item);
+          }
+
+          dialog.close();
+          renderAll();
+          scheduleSave();
+          showNotice(previous ? "Collectible updated." : "Collectible added.", "success");
+        } catch (error) {
+          showNotice(error.message, "error", $("#form-notice"));
+        }
+      });
+
+      function fileToDataURL(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Could not read the image."));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function loadImage(source) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("Could not decode the image."));
+          image.src = source;
+        });
+      }
+
+      async function preparePhoto(file) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          throw new Error("Choose a JPEG, PNG, or WebP image.");
+        }
+
+        if (file.size > MAX_IMAGE_BYTES) {
+          throw new Error("The image must be 15 MB or smaller.");
+        }
+
+        const source = await fileToDataURL(file);
+        const image = await loadImage(source);
+        const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(image.width, image.height));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        return canvas.toDataURL("image/jpeg", 0.86);
+      }
+
+      $("#photo-input").addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        event.target.value = "";
+
+        if (!file) return;
+
+        try {
+          draftPhoto = await preparePhoto(file);
+          updatePhotoPreview();
+          hideNotice($("#form-notice"));
+        } catch (error) {
+          showNotice(error.message, "error", $("#form-notice"));
+        }
+      });
+
+      $("#remove-photo").addEventListener("click", () => {
+        draftPhoto = "";
+        updatePhotoPreview();
+      });
+
+      function loadTesseract() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        if (tesseractLoading) return tesseractLoading;
+
+        tesseractLoading = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+          script.onload = () => resolve(window.Tesseract);
+          script.onerror = () => {
+            tesseractLoading = null;
+            reject(new Error("Could not download the OCR engine."));
+          };
+          document.head.append(script);
+        });
+
+        return tesseractLoading;
+      }
+
+      $("#scan-photo").addEventListener("click", async () => {
+        if (!draftPhoto || ocrBusy) return;
+
+        ocrBusy = true;
+        updatePhotoPreview();
+        $("#save-item").disabled = true;
+        $("#photo-input").disabled = true;
+        $("#scan-photo").textContent = "Scanning…";
+
+        showNotice(
+          "Loading OCR resources and scanning the image. This may take a moment.",
+          "info",
+          $("#form-notice")
+        );
+
+        let worker;
+
+        try {
+          const Tesseract = await loadTesseract();
+
+          worker = await Tesseract.createWorker("eng", 1, {
+            logger: (message) => {
+              if (message.status === "recognizing text") {
+                const percent = Math.round((message.progress || 0) * 100);
+                $("#scan-photo").textContent = `Scanning ${percent}%`;
+              }
+            }
+          });
+
+          const result = await worker.recognize(draftPhoto);
+          const text = (result.data.text || "").trim();
+
+          $("#ocr-section").classList.remove("hidden");
+          $("#ocr-result").value = text;
+
+          showNotice(
+            text
+              ? "Text scan complete. Review the result before using it."
+              : "No text was recognized. Try a clearer, closer photo.",
+            text ? "success" : "info",
+            $("#form-notice")
+          );
+        } catch (error) {
+          showNotice(
+            `Text scan failed: ${error.message || "Please check your connection."}`,
+            "error",
+            $("#form-notice")
+          );
+        } finally {
+          if (worker) {
+            try {
+              await worker.terminate();
+            } catch (error) {
+              console.error(error);
+            }
+          }
+
+          ocrBusy = false;
+          $("#save-item").disabled = false;
+          $("#photo-input").disabled = false;
+          $("#scan-photo").innerHTML =
+            '<i class="fa-solid fa-wand-magic-sparkles mr-1" aria-hidden="true"></i>Scan text';
+          updatePhotoPreview();
+        }
+      });
+
+      $("#append-ocr").addEventListener("click", () => {
+        const text = $("#ocr-result").value.trim();
+        if (!text) return;
+
+        const notes = $("#item-notes");
+        const combined = notes.value.trim()
+          ? `${notes.value.trim()}\n\n${text}`
+          : text;
+
+        notes.value = combined.slice(0, 5000);
+
+        showNotice(
+          combined.length > 5000
+            ? "Text added; notes were limited to 5,000 characters."
+            : "Recognized text added to notes.",
+          "success",
+          $("#form-notice")
+        );
+      });
+
+      $("#search").addEventListener("input", renderItems);
+      $("#category-filter").addEventListener("change", renderItems);
+      $("#sort").addEventListener("change", renderItems);
+
+      $("#currency").addEventListener("change", (event) => {
+        state.currency = event.target.value;
+        renderAll();
+        scheduleSave();
+        showNotice(
+          "Display currency changed. Existing amounts were not converted.",
+          "info"
+        );
+      });
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      $("#export-backup").addEventListener("click", () => {
+        const blob = new Blob(
+          [JSON.stringify(state)],
+          { type: "application/json" }
+        );
+
+        downloadBlob(blob, "vaulted-backup.json");
+        showNotice("Backup exported, including item photos.", "success");
+      });
+
+      function csvCell(value) {
+        let text = value === null || value === undefined ? "" : String(value);
+
+        // Prevent spreadsheet applications from interpreting fields as formulas.
+        if (/^[\s]*[=+\-@\t\r]/.test(text)) {
+          text = "'" + text;
+        }
+
+        return `"${text.replace(/"/g, '""')}"`;
+      }
+
+      $("#export-csv").addEventListener("click", () => {
+        const headings = [
+          "Name",
+          "Category",
+          "Condition",
+          "Maker",
+          "Year",
+          "Purchase cost",
+          "Estimated value",
+          "Currency",
+          "Acquired on",
+          "Storage location",
+          "Notes"
+        ];
+
+        const rows = state.items.map((item) => [
+          item.name,
+          item.category,
+          item.condition,
+          item.maker,
+          item.year,
+          item.cost,
+          item.value,
+          state.currency,
+          item.acquired,
+          item.location,
+          item.notes
+        ]);
+
+        const csv = [headings, ...rows]
+          .map((row) => row.map(csvCell).join(","))
+          .join("\r\n");
+
+        const blob = new Blob(
+          ["\uFEFF", csv],
+          { type: "text/csv;charset=utf-8" }
+        );
+
+        downloadBlob(blob, "vaulted-collection.csv");
+        showNotice("CSV exported. Photos are included only in the JSON backup.", "success");
+      });
+
+      $("#import-backup").addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        event.target.value = "";
+
+        if (!file) return;
+
+        if (file.size > MAX_BACKUP_BYTES) {
+          showNotice("Backup files must be 100 MB or smaller.", "error");
+          return;
+        }
+
+        if (
+          state.items.length &&
+          !window.confirm(
+            "Restore this backup? It will replace your current catalog on this device."
+          )
+        ) {
+          return;
+        }
+
+        try {
+          const data = JSON.parse(await file.text());
+          const imported = validateBackup(data);
+
+          state = imported;
+          $("#search").value = "";
+          $("#category-filter").value = "";
+          renderAll();
+          scheduleSave();
+
+          showNotice(
+            `Backup restored with ${state.items.length} ` +
+            `${state.items.length === 1 ? "item" : "items"}.`,
+            "success"
+          );
+        } catch (error) {
+          showNotice(`Could not restore backup: ${error.message}`, "error");
+        }
+      });
+
+      async function initialize() {
+        renderAll();
+
+        try {
+          db = await openDatabase();
+          const saved = await readState();
+
+          if (saved) {
+            state = validateBackup(saved);
+            renderAll();
+          }
+
+          $("#save-status").textContent = "Saved on this device";
+        } catch (error) {
+          console.error(error);
+          db = null;
+          $("#save-status").textContent = "Local saving unavailable";
+
+          showNotice(
+            "Browser storage is unavailable or the saved catalog could not be loaded. " +
+            "You can still work and export a backup manually.",
+            "error"
+          );
+        }
+      }
+
+      initialize();
+    })();
+  </script>
+</body>
+</html>

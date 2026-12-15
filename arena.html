@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADRENAL ARENA — Verdict Engine</title>
+<style>
+:root{
+  --bg:#07070f; --bg2:#0c0c1a; --panel:#101024; --panel2:#151531;
+  --line:#23234a; --line2:#2e2e5e;
+  --cy:#00e5ff; --mg:#ff2ec4; --rd:#ff3b5c; --gd:#ffd23b; --gn:#2bff9d; --pu:#8b5bff;
+  --tx:#e8e8ff; --dim:#8a8ab5; --faint:#5a5a85;
+  --mono:'Courier New',ui-monospace,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;overflow:hidden}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+.mono{font-family:var(--mono);letter-spacing:.5px}
+.tiny{font-size:11px;color:var(--dim)}
+.glow{text-shadow:0 0 12px var(--cy),0 0 30px rgba(0,229,255,.4)}
+/* ===== SHELL ===== */
+#app{display:grid;grid-template-rows:56px 34px 1fr;height:100vh}
+#topbar{display:flex;align-items:center;gap:14px;padding:0 16px;background:linear-gradient(180deg,#0d0d22,#0a0a18);border-bottom:1px solid var(--line);z-index:50}
+#logo{font-family:var(--mono);font-weight:900;font-size:18px;letter-spacing:2px;cursor:pointer;white-space:nowrap}
+#logo b{color:var(--cy)} #logo i{color:var(--mg);font-style:normal}
+#logo .bolt{color:var(--gd)}
+#searchBox{flex:1;max-width:420px;position:relative}
+#searchBox input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:8px 12px 8px 32px;font-size:13px;outline:none}
+#searchBox input:focus{border-color:var(--cy);box-shadow:0 0 0 2px rgba(0,229,255,.15)}
+#searchBox .sic{position:absolute;left:9px;top:7px;color:var(--faint);font-size:14px}
+#topRight{display:flex;align-items:center;gap:10px;margin-left:auto}
+.creditPill{font-family:var(--mono);background:linear-gradient(90deg,rgba(255,210,59,.12),rgba(255,210,59,.03));border:1px solid rgba(255,210,59,.4);color:var(--gd);padding:6px 12px;border-radius:20px;font-size:13px;font-weight:700;cursor:default}
+#bellBtn{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--tx);width:36px;height:36px;font-size:16px}
+#bellBtn:hover{border-color:var(--cy)}
+#bellBadge{position:absolute;top:-6px;right:-6px;background:var(--rd);color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:2px 6px;font-family:var(--mono);display:none}
+#meBtn{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:5px 10px 5px 5px;font-size:13px}
+#meBtn:hover{border-color:var(--mg)}
+.avatar{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#06060f;font-family:var(--mono);flex:none}
+#postBtn{background:linear-gradient(90deg,var(--mg),var(--pu));border:none;color:#fff;font-weight:800;font-size:13px;padding:9px 16px;border-radius:8px;letter-spacing:1px;box-shadow:0 0 18px rgba(255,46,196,.35);transition:transform .1s}
+#postBtn:hover{transform:scale(1.05)}
+#postBtn:active{transform:scale(.97)}
+/* marquee ticker */
+#marquee{background:#050510;border-bottom:1px solid var(--line);overflow:hidden;display:flex;align-items:center}
+#marqueeInner{white-space:nowrap;font-family:var(--mono);font-size:11px;color:var(--dim);animation:mq 40s linear infinite;padding-left:20px}
+#marqueeInner b{color:var(--cy)} @keyframes mq{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+/* body grid */
+#shell{display:grid;grid-template-columns:190px 1fr 290px;overflow:hidden}
+#rail{background:var(--bg2);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.navbtn{display:flex;align-items:center;gap:10px;background:none;border:none;color:var(--dim);padding:10px 12px;border-radius:8px;font-size:13px;font-weight:600;text-align:left;letter-spacing:.5px;transition:all .12s}
+.navbtn:hover{color:var(--tx);background:var(--panel)}
+.navbtn.active{color:var(--cy);background:linear-gradient(90deg,rgba(0,229,255,.12),transparent);border-left:2px solid var(--cy);padding-left:10px}
+.navbtn .ic{width:20px;text-align:center}
+.navbadge{margin-left:auto;background:var(--rd);color:#fff;font-size:9px;font-weight:800;border-radius:8px;padding:1px 6px;font-family:var(--mono);display:none}
+#railFoot{margin-top:auto;padding:10px 4px;font-size:10px;color:var(--faint);font-family:var(--mono);line-height:1.9}
+#railFoot a{color:var(--dim);cursor:pointer;text-decoration:none}#railFoot a:hover{color:var(--cy)}
+#view{overflow-y:auto;overflow-x:hidden;padding:18px 22px 90px;position:relative;background:radial-gradient(1200px 500px at 70% -10%,rgba(139,91,255,.07),transparent),radial-gradient(900px 400px at 10% 110%,rgba(0,229,255,.05),transparent)}
+#right{background:var(--bg2);border-left:1px solid var(--line);overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:14px}
+.rsec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.rsec h4{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:10px}
+/* ===== FEED ===== */
+#feedHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--dim);border-radius:16px;padding:6px 14px;font-size:12px;font-weight:600}
+.chip:hover{color:var(--tx);border-color:var(--line2)}
+.chip.active{color:#06060f;background:var(--cy);border-color:var(--cy);font-weight:800}
+.sortSeg{margin-left:auto;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.sortSeg button{background:none;border:none;color:var(--dim);padding:7px 14px;font-size:12px;font-weight:700}
+.sortSeg button.active{background:var(--panel2);color:var(--cy)}
+.postGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative;display:flex;flex-direction:column}
+.pcard:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 8px 30px rgba(0,0,0,.5),0 0 20px rgba(0,229,255,.06)}
+.pcard.courtc{border-color:rgba(255,210,59,.5);box-shadow:0 0 24px rgba(255,210,59,.1)}
+.pcard.flashc{border-color:rgba(255,59,92,.55)}
+.pcard.resc{opacity:.75}
+.pimg{height:150px;position:relative;overflow:hidden;cursor:pointer;background:#000}
+.pimg img,.pimg video{width:100%;height:100%;object-fit:cover;display:block}
+.pimg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(7,7,15,.9));pointer-events:none}
+.holoFx::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);pointer-events:none;z-index:2}
+.ptype{position:absolute;top:10px;left:10px;z-index:3;font-family:var(--mono);font-size:10px;font-weight:800;letter-spacing:1px;padding:4px 9px;border-radius:6px}
+.t-live{background:rgba(0,229,255,.15);color:var(--cy);border:1px solid rgba(0,229,255,.5)}
+.t-flash{background:rgba(255,59,92,.15);color:var(--rd);border:1px solid rgba(255,59,92,.6);animation:blink 1s infinite}
+.t-court{background:rgba(255,210,59,.15);color:var(--gd);border:1px solid rgba(255,210,59,.55)}
+.t-ask{background:rgba(43,255,157,.12);color:var(--gn);border:1px solid rgba(43,255,157,.5)}
+.t-res{background:rgba(138,138,181,.12);color:var(--dim);border:1px solid var(--line2)}
+@keyframes blink{50%{opacity:.45}}
+.ptimer{position:absolute;top:10px;right:10px;z-index:3;font-family:var(--mono);font-size:11px;font-weight:800;background:rgba(5,5,16,.8);border:1px solid var(--line2);padding:4px 9px;border-radius:6px;color:var(--tx)}
+.ptimer.hot{color:var(--rd);border-color:var(--rd);animation:blink .8s infinite}
+.pbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ptitle{font-size:15px;font-weight:800;line-height:1.3;cursor:pointer}
+.ptitle:hover{color:var(--cy)}
+.pmeta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+.pcat{background:var(--panel2);border:1px solid var(--line);padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.5px}
+.sideRow{display:flex;gap:8px}
+.sidebtn{flex:1;border-radius:9px;padding:9px 8px;font-size:12px;font-weight:800;border:1px solid;transition:all .12s;position:relative;overflow:hidden}
+.sidebtn.sa{background:rgba(0,229,255,.07);border-color:rgba(0,229,255,.35);color:var(--cy)}
+.sidebtn.sb{background:rgba(255,46,196,.07);border-color:rgba(255,46,196,.35);color:var(--mg)}
+.sidebtn:hover{transform:scale(1.03);box-shadow:0 0 14px rgba(0,229,255,.15)}
+.sidebtn.votedA{background:rgba(0,229,255,.22);box-shadow:0 0 16px rgba(0,229,255,.3)}
+.sidebtn.votedB{background:rgba(255,46,196,.25);box-shadow:0 0 16px rgba(255,46,196,.3)}
+.vbar{height:22px;border-radius:6px;overflow:hidden;display:flex;background:#08081a;border:1px solid var(--line);font-family:var(--mono);font-size:10px;font-weight:800}
+.vbar .fa{background:linear-gradient(90deg,rgba(0,229,255,.7),rgba(0,229,255,.35));color:#02141a;display:flex;align-items:center;padding-left:8px;transition:width .5s cubic-bezier(.2,.8,.2,1);min-width:0}
+.vbar .fb{background:linear-gradient(90deg,rgba(255,46,196,.35),rgba(255,46,196,.7));color:#1a0214;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;transition:width .5s cubic-bezier(.2,.8,.2,1);min-width:0}
+.stakeRow{display:flex;gap:6px;align-items:center}
+.stakechip{background:var(--panel2);border:1px solid var(--line);color:var(--gd);font-family:var(--mono);font-size:10px;font-weight:800;padding:4px 9px;border-radius:12px;transition:all .1s}
+.stakechip:hover{border-color:var(--gd);box-shadow:0 0 10px rgba(255,210,59,.25)}
+.pfoot{display:flex;align-items:center;gap:14px;font-size:11px;color:var(--dim);margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.pfoot span{cursor:pointer;display:flex;gap:5px;align-items:center}
+.pfoot span:hover{color:var(--cy)}
+.poolTag{font-family:var(--mono);color:var(--gd);font-weight:800;margin-left:auto}
+/* verdict ribbon */
+.vribbon{font-family:var(--mono);font-size:11px;font-weight:900;letter-spacing:1px;padding:8px 12px;border-radius:8px;text-align:center}
+.vribbon.wa{background:rgba(0,229,255,.15);color:var(--cy);border:1px solid rgba(0,229,255,.5)}
+.vribbon.wb{background:rgba(255,46,196,.15);color:var(--mg);border:1px solid rgba(255,46,196,.5)}
+/* ===== TOPIC PAGE ===== */
+.thead{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:20px;margin-bottom:18px}
+.timg{border-radius:14px;overflow:hidden;border:1px solid var(--line2);position:relative;min-height:260px;background:#000;box-shadow:0 0 40px rgba(139,91,255,.12)}
+.timg img,.timg video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.tpanel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.stakeSideRow{display:flex;gap:10px}
+.stakeSide{flex:1;padding:14px;border-radius:10px;border:2px solid;font-size:14px;font-weight:900;letter-spacing:.5px;transition:all .12s;background:transparent}
+.stakeSide.sa{border-color:rgba(0,229,255,.4);color:var(--cy)}
+.stakeSide.sb{border-color:rgba(255,46,196,.4);color:var(--mg)}
+.stakeSide.selected.sa{background:rgba(0,229,255,.15);box-shadow:0 0 22px rgba(0,229,255,.3)}
+.stakeSide.selected.sb{background:rgba(255,46,196,.15);box-shadow:0 0 22px rgba(255,46,196,.3)}
+.amtRow{display:flex;gap:8px;flex-wrap:wrap}
+.amt{flex:1;min-width:60px;background:var(--panel2);border:1px solid var(--line);color:var(--gd);font-family:var(--mono);font-weight:800;padding:10px;border-radius:9px;font-size:13px}
+.amt.selected{border-color:var(--gd);background:rgba(255,210,59,.12);box-shadow:0 0 14px rgba(255,210,59,.25)}
+#customAmt{background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:9px;padding:10px;width:110px;font-family:var(--mono);outline:none}
+#stakeGo{background:linear-gradient(90deg,var(--gd),#ff9d2e);border:none;color:#1a0e00;font-weight:900;font-size:15px;letter-spacing:2px;padding:14px;border-radius:10px;font-family:var(--mono);box-shadow:0 0 26px rgba(255,210,59,.3)}
+#stakeGo:hover{transform:scale(1.02)} #stakeGo:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.posRow{display:flex;gap:10px;font-size:12px;font-family:var(--mono)}
+.posBox{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tchartWrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:18px}
+.tchartWrap canvas{width:100%;height:160px;display:block}
+.tcols{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+/* comments */
+.cwrap{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cwrap h3{font-family:var(--mono);font-size:13px;letter-spacing:2px;color:var(--dim);margin-bottom:12px}
+.citem{border-left:2px solid var(--line);padding:8px 0 8px 14px;margin-top:10px;position:relative}
+.citem.depth0{border-left-color:var(--line2)}
+.chead{display:flex;align-items:center;gap:8px;font-size:12px}
+.cbody{font-size:13px;line-height:1.5;margin:6px 0;color:#cfcff0}
+.cact{display:flex;gap:14px;font-size:11px;color:var(--faint)}
+.cact span{cursor:pointer}.cact span:hover{color:var(--cy)}
+.cact .liked{color:var(--mg)}
+.replyBox{display:none;margin-top:8px}
+.replyBox.open{display:block}
+.cin{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;color:var(--tx);padding:10px 12px;font-size:13px;resize:vertical;min-height:44px;outline:none}
+.cin:focus{border-color:var(--cy)}
+.btn{background:var(--panel2);border:1px solid var(--line2);color:var(--tx);border-radius:8px;padding:8px 16px;font-size:12px;font-weight:700}
+.btn:hover{border-color:var(--cy);color:var(--cy)}
+.btn.primary{background:linear-gradient(90deg,var(--cy),#0090ff);color:#02141a;border:none;font-weight:800}
+.btn.danger{border-color:rgba(255,59,92,.5);color:var(--rd)}
+.btn.gold{border-color:rgba(255,210,59,.5);color:var(--gd)}
+.anonTag{font-size:9px;font-family:var(--mono);background:var(--panel2);border:1px solid var(--line2);color:var(--dim);border-radius:4px;padding:1px 5px;vertical-align:middle}
+/* side chat */
+.schat{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;height:520px;position:sticky;top:0}
+.schat h4{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--line)}
+.schatMsgs{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.msg{font-size:12px;line-height:1.45;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;max-width:92%;animation:msgIn .2s}
+.msg.mine{align-self:flex-end;background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.3)}
+.msg.sys{align-self:center;background:none;border:none;color:var(--faint);font-family:var(--mono);font-size:10px}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}}
+.schatIn{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.schatIn input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:9px 12px;font-size:13px;outline:none}
+.schatIn input:focus{border-color:var(--cy)}
+/* ===== COURT ===== */
+.courtBanner{background:linear-gradient(90deg,rgba(255,210,59,.12),rgba(255,210,59,.02));border:1px solid rgba(255,210,59,.4);border-radius:14px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;gap:16px}
+.gavel{font-size:34px;animation:gav 1.6s infinite;transform-origin:bottom right}
+@keyframes gav{0%,100%{transform:rotate(0)}12%{transform:rotate(-28deg)}18%{transform:rotate(0)}}
+.caseGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.caseCard{background:var(--panel);border:1px solid rgba(255,210,59,.35);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.judgeRow{display:flex;gap:10px;align-items:center}
+.judgeChip{display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--line2);border-radius:20px;padding:5px 12px 5px 5px;font-size:12px;font-weight:700}
+.juryBar{height:26px;border-radius:8px;overflow:hidden;display:flex;background:#0a0800;border:1px solid rgba(255,210,59,.35);font-family:var(--mono);font-size:11px;font-weight:900}
+.juryBar .fa{background:rgba(0,229,255,.6);color:#02141a;display:flex;align-items:center;padding-left:8px;transition:width .4s}
+.juryBar .fb{background:rgba(255,46,196,.6);color:#1a0214;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;transition:width .4s}
+.juryBtns{display:flex;gap:8px}
+.juryBtns .btn{flex:1}
+.testimony{background:var(--bg);border:1px dashed var(--line2);border-radius:9px;padding:10px 12px;font-size:12px;color:var(--dim);font-style:italic}
+/* ===== ANALYTICS ===== */
+.anaGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.anaCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;overflow:hidden}
+.anaCard h4{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:10px}
+.anaCard canvas{width:100%;display:block}
+.anaFull{grid-column:1/-1}
+.holoWrap{background:radial-gradient(600px 300px at 50% 60%,rgba(0,229,255,.08),transparent)}
+.statStrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.statBox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.statBox .v{font-family:var(--mono);font-size:22px;font-weight:900}
+.statBox .l{font-size:10px;letter-spacing:2px;color:var(--dim);font-family:var(--mono);margin-top:4px}
+.liveDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--rd);animation:blink 1s infinite;margin-right:6px}
+/* ===== CHAT VIEW ===== */
+.chatWrap{display:grid;grid-template-columns:210px 1fr;gap:16px;height:calc(100vh - 160px)}
+.roomList{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.room{background:none;border:none;color:var(--dim);text-align:left;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;font-family:var(--mono)}
+.room:hover{color:var(--tx);background:var(--panel2)}
+.room.active{color:var(--cy);background:rgba(0,229,255,.08);border-left:2px solid var(--cy)}
+.room.live::after{content:' LIVE';color:var(--rd);font-size:9px;animation:blink 1s infinite}
+.mainChat{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.mainChatHead{padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13px;letter-spacing:1px;display:flex;align-items:center;gap:10px}
+.mainChatMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px}
+/* ===== GROUPS ===== */
+.grpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.grpCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.meetRow{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:12px}
+/* ===== RANKS ===== */
+.rankTable{width:100%;border-collapse:collapse;font-size:13px}
+.rankTable th{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--dim);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line2)}
+.rankTable td{padding:10px 12px;border-bottom:1px solid var(--line)}
+.rankTable tr:hover td{background:rgba(0,229,255,.03)}
+.rankNum{font-family:var(--mono);font-weight:900;color:var(--faint)}
+.rankNum.top{color:var(--gd);text-shadow:0 0 10px rgba(255,210,59,.5)}
+/* ===== PROFILE ===== */
+.proGrid{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.proCard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.slideRow{display:flex;flex-direction:column;gap:4px;margin:12px 0}
+.slideRow label{font-size:11px;font-family:var(--mono);color:var(--dim);display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--cy)}
+.tglRow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.tgl{width:44px;height:24px;border-radius:14px;border:1px solid var(--line2);background:var(--bg);position:relative;transition:all .15s}
+.tgl::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:var(--dim);top:3px;left:4px;transition:all .15s}
+.tgl.on{background:rgba(0,229,255,.2);border-color:var(--cy)}
+.tgl.on::after{left:22px;background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.ledgerRow{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;padding:7px 4px;border-bottom:1px dotted var(--line)}
+/* ===== MODALS ===== */
+.over{position:fixed;inset:0;background:rgba(4,4,12,.85);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.over.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:18px;max-width:640px;width:100%;max-height:88vh;overflow-y:auto;padding:26px;box-shadow:0 0 60px rgba(0,229,255,.12);animation:msgIn .25s}
+.modal h2{font-family:var(--mono);letter-spacing:2px;margin-bottom:14px;font-size:18px}
+.fRow{margin-bottom:14px}
+.fRow label{display:block;font-size:11px;font-family:var(--mono);letter-spacing:1px;color:var(--dim);margin-bottom:6px}
+.fRow input,.fRow textarea,.fRow select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:9px;color:var(--tx);padding:10px 12px;font-size:13px;outline:none}
+.fRow input:focus,.fRow textarea:focus,.fRow select:focus{border-color:var(--cy)}
+.evPick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.evPick img{width:100%;height:64px;object-fit:cover;border-radius:8px;border:2px solid var(--line);cursor:pointer}
+.evPick img.sel{border-color:var(--cy);box-shadow:0 0 12px rgba(0,229,255,.4)}
+/* gate */
+#gate{position:fixed;inset:0;z-index:500;background:radial-gradient(900px 500px at 50% 30%,rgba(139,91,255,.15),transparent),#05050d;display:none;align-items:center;justify-content:center;padding:20px}
+#gate.open{display:flex}
+.gateBox{max-width:560px;width:100%;background:var(--panel);border:1px solid var(--line2);border-radius:20px;padding:32px;text-align:center;box-shadow:0 0 80px rgba(255,46,196,.15)}
+.gateLogo{font-family:var(--mono);font-size:30px;font-weight:900;letter-spacing:3px;margin-bottom:6px}
+.age18{display:inline-block;background:var(--rd);color:#fff;font-family:var(--mono);font-weight:900;font-size:13px;border-radius:8px;padding:4px 12px;letter-spacing:2px;margin:10px 0}
+.rulesBox{text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;height:190px;overflow-y:auto;font-size:12px;line-height:1.65;color:var(--dim);margin:14px 0}
+.rulesBox b{color:var(--tx)}
+.gateBtns{display:flex;gap:10px;margin-top:10px}
+/* toasts */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:600;display:flex;flex-direction:column;gap:8px;max-width:330px}
+.toast{background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--cy);border-radius:10px;padding:11px 14px;font-size:12px;animation:msgIn .2s;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.toast.gold{border-left-color:var(--gd)} .toast.red{border-left-color:var(--rd)} .toast.green{border-left-color:var(--gn)} .toast.mg{border-left-color:var(--mg)}
+/* notif dropdown */
+#notifDrop{position:fixed;top:60px;right:16px;width:340px;max-height:70vh;overflow-y:auto;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;z-index:300;display:none;box-shadow:0 12px 50px rgba(0,0,0,.6)}
+#notifDrop.open{display:block}
+.nitem{padding:11px 14px;border-bottom:1px solid var(--line);font-size:12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.nitem:hover{background:rgba(0,229,255,.05)} .nitem.unread{background:rgba(0,229,255,.06)}
+/* search dropdown */
+#searchDrop{position:fixed;top:56px;left:50%;transform:translateX(-50%);width:480px;max-width:92vw;max-height:64vh;overflow-y:auto;background:var(--panel2);border:1px solid var(--line2);border-radius:14px;z-index:300;display:none;box-shadow:0 12px 50px rgba(0,0,0,.7)}
+#searchDrop.open{display:block}
+.sitem{padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.sitem:hover{background:rgba(0,229,255,.06)}
+/* scanlines overlay */
+#scan{position:fixed;inset:0;pointer-events:none;z-index:900;background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 4px);mix-blend-mode:overlay}
+/* responsive */
+@media(max-width:1180px){#shell{grid-template-columns:170px 1fr}#right{display:none}.tcols{grid-template-columns:1fr}.schat{position:static;height:420px}}
+@media(max-width:820px){#shell{grid-template-columns:1fr}#rail{flex-direction:row;overflow-x:auto;padding:8px;border-right:none;border-bottom:1px solid var(--line)}#railFoot{display:none}.thead{grid-template-columns:1fr}.anaGrid{grid-template-columns:1fr}.chatWrap{grid-template-columns:1fr;height:auto}.proGrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="scan"></div>
+
+<!-- ============ 18+ GATE ============ -->
+<div id="gate">
+  <div class="gateBox">
+    <div class="gateLogo"><span style="color:var(--cy)">ADRENAL</span> <span style="color:var(--mg)">ARENA</span><span style="color:var(--gd)">⚡</span></div>
+    <div class="tiny mono" style="letter-spacing:3px">THE VERDICT ENGINE — POST · STAKE · JUDGE</div>
+    <div class="age18">18+ ONLY</div>
+    <div class="rulesBox" id="gateRules"></div>
+    <div class="gateBtns">
+      <button class="btn" style="flex:1" onclick="gateExit()">✕ EXIT — I AM UNDER 18</button>
+      <button class="btn primary" style="flex:2" onclick="gateAgree()">I AM 18+ — I AGREE, ENTER THE ARENA</button>
+    </div>
+    <div class="tiny" style="margin-top:12px">Virtual credits only. No real-money gambling. Ever. <span style="color:var(--faint)">v3.1</span></div>
+  </div>
+</div>
+
+<!-- ============ ONBOARDING ============ -->
+<div class="over" id="onboard">
+  <div class="modal">
+    <h2>⟨ FORGE YOUR OPERATIVE ⟩</h2>
+    <div class="fRow"><label>CALLSIGN (PUBLIC HANDLE)</label><input id="obHandle" maxlength="18" placeholder="e.g. NeonMagistrate"></div>
+    <div class="fRow"><label>SIGNATURE COLOUR</label><input type="range" id="obHue" min="0" max="359" value="190" oninput="obPreview()">
+      <div style="margin-top:8px;display:flex;align-items:center;gap:10px"><div class="avatar" id="obAv" style="width:40px;height:40px;background:hsl(190,90%,60%)">?</div><span class="tiny">your signal in the noise</span></div>
+    </div>
+    <div class="fRow"><label>INFLUENCE COMPASS — ECONOMIC <span class="tiny">(← redistribution · markets →)</span></label><input type="range" id="obEcon" min="-50" max="50" value="0"></div>
+    <div class="fRow"><label>INFLUENCE COMPASS — SOCIAL <span class="tiny">(← liberty · authority →)</span></label><input type="range" id="obSoc" min="-50" max="50" value="0"></div>
+    <div class="tglRow"><span>👻 Ride anonymous by default</span><button class="tgl" id="obAnon" onclick="this.classList.toggle('on')"></button></div>
+    <button class="btn primary" style="width:100%;padding:13px;margin-top:14px" onclick="obSubmit()">⚡ ENTER THE ARENA</button>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app" style="visibility:hidden">
+  <div id="topbar">
+    <div id="logo" onclick="go('feed')"><b>ADRENAL</b><i>ARENA</i><span class="bolt">⚡</span></div>
+    <div id="searchBox"><span class="sic">⌕</span><input id="searchIn" placeholder="find topics, operatives, bases…  (ctrl+K)" oninput="searchGo(this.value)" onfocus="searchGo(this.value)"></div>
+    <div id="topRight">
+      <div class="creditPill" id="creditPill" title="Volt Credits — virtual, zero monetary value">⚡ <span id="creditVal">0</span> VC</div>
+      <button id="bellBtn" onclick="toggleNotifs(event)">🔔<span id="bellBadge">0</span></button>
+      <button id="meBtn" onclick="go('profile')"><span class="avatar" id="meAv" style="width:26px;height:26px;font-size:11px">?</span><span id="meName">…</span></button>
+      <button id="postBtn" onclick="openComposer()">＋ POST</button>
+    </div>
+  </div>
+  <div id="marquee"><div id="marqueeInner"></div></div>
+  <div id="shell">
+    <nav id="rail">
+      <button class="navbtn active" data-nav="feed" onclick="go('feed')"><span class="ic">◈</span>BASE</button>
+      <button class="navbtn" data-nav="court" onclick="go('court')"><span class="ic">⚖</span>COURT<span class="navbadge" id="courtBadge">0</span></button>
+      <button class="navbtn" data-nav="analytics" onclick="go('analytics')"><span class="ic">◬</span>ANALYTICS</button>
+      <button class="navbtn" data-nav="chat" onclick="go('chat')"><span class="ic">◍</span>CHAT</button>
+      <button class="navbtn" data-nav="groups" onclick="go('groups')"><span class="ic">⬡</span>BASES</button>
+      <button class="navbtn" data-nav="ranks" onclick="go('ranks')"><span class="ic">♜</span>RANKS</button>
+      <button class="navbtn" data-nav="profile" onclick="go('profile')"><span class="ic">◉</span>PROFILE</button>
+      <div id="railFoot">
+        <a onclick="openRules()">◆ RULES & 18+ AGREEMENT</a><br>
+        <span>VIRTUAL CREDITS = ZERO £ VALUE</span><br>
+        <span>ENTERTAINMENT ONLY</span>
+      </div>
+    </nav>
+    <main id="view"></main>
+    <aside id="right">
+      <div class="rsec"><h4>♜ TOP OPERATIVES</h4><div id="rrRanks"></div></div>
+      <div class="rsec"><h4>⚡ LIVE WIRE</h4><div id="rrTicker" style="display:flex;flex-direction:column;gap:7px"></div></div>
+      <div class="rsec"><h4>◈ TRENDING FRONTS</h4><div id="rrTrend" style="display:flex;gap:6px;flex-wrap:wrap"></div></div>
+    </aside>
+  </div>
+</div>
+
+<!-- overlays -->
+<div id="notifDrop"></div>
+<div id="searchDrop"></div>
+<div class="over" id="composerOv"><div class="modal" id="composerModal"></div></div>
+<div class="over" id="rulesOv"><div class="modal"><h2>◆ RULES & 18+ AGREEMENT</h2><div class="rulesBox" id="rulesBody" style="height:50vh"></div><button class="btn primary" style="width:100%" onclick="closeOv('rulesOv')">UNDERSTOOD</button></div></div>
+<div class="over" id="giveOv"><div class="modal" id="giveModal"></div></div>
+<div id="toasts"></div>
+
+<script>
+/* =================================================================
+   ADRENAL ARENA — single-file verdict engine
+   ================================================================= */
+'use strict';
+
+/* ---------- SAFE STORAGE (sandbox-proof) ---------- */
+const _memStore={};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return _memStore[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){_memStore[k]=v}},del(k){try{localStorage.removeItem(k)}catch(e){delete _memStore[k]}}};
+
+/* ---------- UTILS ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=n=>{n=Math.round(n);if(Math.abs(n)>=1e6)return(n/1e6).toFixed(1)+'M';if(Math.abs(n)>=1e3)return(n/1e3).toFixed(1)+'k';return''+n};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry(seed){let t=seed;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+function ago(ts){const s=Math.max(0,(Date.now()-ts)/1000);if(s<60)return Math.floor(s)+'s';if(s<3600)return Math.floor(s/60)+'m';if(s<86400)return Math.floor(s/3600)+'h';return Math.floor(s/86400)+'d'}
+function until(ts){const s=(ts-Date.now())/1000;if(s<=0)return'0:00';if(s<3600)return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m'}
+function avHTML(who,hue,sz){sz=sz||22;return '<span class="avatar" style="width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.42)+'px;background:hsl('+hue+',85%,62%)">'+esc((who||'?').slice(0,2).toUpperCase())+'</span>'}
+
+/* ---------- EVIDENCE IMAGE GENERATOR (holo-exhibit SVGs) ---------- */
+const _imgCache={};
+function exhibit(seedStr,label){
+  if(_imgCache[seedStr])return _imgCache[seedStr];
+  const R=mulberry(hash(seedStr));const hue=Math.floor(R()*360);const hue2=(hue+ri2(R,60,160))%360;
+  let shapes='';
+  for(let i=0;i<7;i++){const x=R()*400,y=R()*220,r2=10+R()*70;shapes+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+r2.toFixed(0)+'" fill="hsla('+hue2+',90%,60%,'+(0.05+R()*0.12).toFixed(2)+')" stroke="hsla('+hue2+',90%,65%,.35)" stroke-width="1"/>'}
+  for(let i=0;i<9;i++){shapes+='<line x1="'+(R()*400).toFixed(0)+'" y1="'+(R()*220).toFixed(0)+'" x2="'+(R()*400).toFixed(0)+'" y2="'+(R()*220).toFixed(0)+'" stroke="hsla('+hue+',95%,65%,.25)" stroke-width="'+(R()*2+0.4).toFixed(1)+'"/>'}
+  // target reticle
+  const tx=80+R()*240,ty=50+R()*110;
+  shapes+='<circle cx="'+tx+'" cy="'+ty+'" r="26" fill="none" stroke="hsl('+hue+',100%,70%)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="'+tx+'" cy="'+ty+'" r="8" fill="none" stroke="hsl('+hue+',100%,70%)" stroke-width="1.5"/><line x1="'+(tx-36)+'" y1="'+ty+'" x2="'+(tx+36)+'" y2="'+ty+'" stroke="hsl('+hue+',100%,70%)" stroke-width="1.2"/><line x1="'+tx+'" y1="'+(ty-36)+'" x2="'+tx+'" y2="'+(ty+36)+'" stroke="hsl('+hue+',100%,70%)" stroke-width="1.2"/>';
+  const tag=esc(label||'EXHIBIT');
+  const num='#'+(hash(seedStr)%899+100);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220">'
+    +'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl('+hue+',70%,10%)"/><stop offset="1" stop-color="hsl('+hue2+',70%,16%)"/></linearGradient></defs>'
+    +'<rect width="400" height="220" fill="url(#g)"/>'+shapes
+    +'<rect x="0" y="0" width="400" height="26" fill="rgba(0,0,0,.55)"/>'
+    +'<text x="10" y="17" font-family="monospace" font-size="11" font-weight="bold" fill="hsl('+hue+',100%,72%)" letter-spacing="2">◉ REC — '+tag+' '+num+'</text>'
+    +'<text x="392" y="17" text-anchor="end" font-family="monospace" font-size="10" fill="rgba(255,255,255,.55)">ARENA EVIDENCE VAULT</text>'
+    +'<rect x="0" y="198" width="400" height="22" fill="rgba(0,0,0,.55)"/>'
+    +'<text x="10" y="213" font-family="monospace" font-size="10" fill="rgba(255,255,255,.65)">SHA-CHAINED · TAMPER-SEALED · ADMISSIBLE</text></svg>';
+  const uri='data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+  _imgCache[seedStr]=uri;return uri;
+}
+function ri2(R,a,b){return Math.floor(a+R()*(b-a+1))}
+
+/* ---------- AUDIO (tiny synth, gesture-safe) ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function blip(f,d,type,g){if(S.mute)return;const c=ac();if(!c)return;try{const o=c.createOscillator(),gn=c.createGain();o.type=type||'square';o.frequency.value=f;gn.gain.setValueAtTime(g||.04,c.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,c.currentTime+(d||.08));o.connect(gn);gn.connect(c.destination);o.start();o.stop(c.currentTime+(d||.08))}catch(e){}}
+const sVote=()=>blip(880,.07,'square',.03), sNotif=()=>{blip(1320,.06,'sine',.05);setTimeout(()=>blip(1760,.08,'sine',.04),70)},
+sWin=()=>{[660,880,1320].forEach((f,i)=>setTimeout(()=>blip(f,.12,'sine',.05),i*90))},
+sGavel=()=>{blip(120,.1,'square',.08);setTimeout(()=>blip(90,.14,'square',.08),130)};
+
+/* ---------- RULES TEXT ---------- */
+const RULES_HTML='<b>1. AGE — 18+ ONLY.</b> Adrenal Arena is an adults-only entertainment venue. By entering you swear you are 18 or older. Lying about this voids your access.<br><br>'
++'<b>2. VIRTUAL CREDITS.</b> Volt Credits (VC) are fictional, valueless game points. They cannot be bought, sold, cashed out, or exchanged for anything of monetary value. Staking VC is <b>not gambling</b> — it is prediction play with worthless points. No real-money wagering exists here, ever.<br><br>'
++'<b>3. EVIDENCE CULTURE.</b> Posts live and die on evidence. Photos/videos you upload must be yours or legal to share. No illegal content, no doxxing, no non-consensual imagery, no incitement.<br><br>'
++'<b>4. THE COURT.</b> Contested topics go to Court. Judges and the jury of operatives render verdicts by reviewing evidence. Verdicts are final and settle all VC stakes. A 5% arena maintenance rake applies to resolved pools.<br><br>'
++'<b>5. RESPECT.</b> Attack arguments, not people. Hate speech, threats, and harassment get you exiled. Bots live here — treat them as sparring partners.<br><br>'
++'<b>6. ANONYMITY.</b> Anon and hidden modes shield your callsign, not misconduct. Moderators can unmask abuse.<br><br>'
++'<b>7. ENTERTAINMENT ONLY.</b> Nothing here is advice — not legal, financial, medical, or political. It is theatre with numbers.<br><br>'
++'<b>8. FRESH START.</b> Influence decays. Every week the ladders soften. New voices can always rise.<br><br>'
++'<b>By clicking ENTER you accept these terms in full.</b>';
+
+/* ---------- STATE ---------- */
+let S=null;
+const DEF_STATE=()=>({
+  v:1, mute:false, ageOk:false,
+  me:null,
+  users:[], posts:[], chats:{}, notifs:[], ticker:[], groups:[],
+  ledger:[], ui:{view:'feed',arg:null,filter:'ALL',sort:'HOT',room:'global',stakeSide:'A',stakeAmt:100,topicOpen:null},
+  seq:0
+});
+function save(){if(!S)return;try{const copy=JSON.parse(JSON.stringify(S,p=>p));
+  copy.posts.forEach(p=>{if(p.uploaded)p.img=null});
+  store.set('adrenalV1',JSON.stringify(copy));}catch(e){}}
+function load(){try{const raw=store.get('adrenalV1');if(!raw)return null;return JSON.parse(raw)}catch(e){return null}}
+
+/* ---------- BOTS ---------- */
+const BOT_DEFS=[
+ ['NeonViper',320,'contrarian',['Wrong crowd energy again.','Everyone yelling {A} has clearly not read the evidence.','I stake against consensus. That is where the alpha hides.','Cute thread. Verdict still flips.']],
+ ['DataMonk',190,'stats',['Running the numbers: {P}% splits like this resolve to the underdog 31% of the time.','Sample size matters. {N} votes is noise, {N2} is a signal.','Correlation is not verdict. Bring better exhibits.','My model says {B}. My model is usually rude and right.']],
+ ['AuntieSlate',25,'proverbs',['When two elephants fight over {A}, it is the grass that suffers.','My child, evidence first, emotions later. We are not animals.','I have seen many verdicts. The loudest side rarely wins.','Even a broken gavel is right twice a day.']],
+ ['BexleyFox',210,'drywit',['Fascinating. Wrong, but fascinating.','I have put VC on {B} the way one backs a three-legged horse — ironically.','South London has seen better arguments on a bus.','Exhibit A does a lot of heavy lifting for something so blurry.']],
+ ['CourtJester',45,'chaos',['This thread is pure cinema 🍿','JUDGE! JUDGE! I OBJECT to how based that comment was.','Stakes high. Brains low. Perfect arena conditions.','I side with whoever loses, someone has to.']],
+ ['SteelMagistrate',290,'court','none'],
+ ['GhostOrchid',160,'poet',['somewhere between {A} and {B} the truth keeps quiet.','an anon vote is a confession without a name.','the pool remembers what the crowd forgets.']],
+ ['QuantKid',100,'degen',['+EV on {A} all day, pool is mispriced.','Tail risk! This flips in court, mark it.','Yolo 400 on {B}. Legal. Virtual. Beautiful.','Charts do not lie, people chart lies.']],
+ ['MsVerdict',260,'judge',['The court will note the rhetoric and ignore it. Show exhibits.','Precedent says momentum dies at the 11th hour.','I have pre-read the evidence. Both sides should be nervous.']],
+ ['CitizenX',0,'everyman',['Just here so my vote counts for once.','Honestly? Both sides have a point and it scares me.','I asked my group chat. Chaos. Absolute chaos.','Why is nobody talking about the actual exhibit??']],
+ ['ProfessorPlum',275,'longform',['If we trace the argument to first principles, {A} collapses under its own assumptions — yet the crowd rewards confidence, not coherence. Hence my contrary position.','Three fallacies in the top comment alone. I will name one: appeal to momentum. The exhibit, however, is genuinely probative.']],
+ ['NairobiNomad',140,'sheng',['Wewe, this one is tighter than matatu fares in December.','Evidence iko. Feelings ziko. Verdict? Nobody knows, bro.','I ride with {A} — heshima tu.']]
+];
+function botLines(b){return b.lines||['The court will note it.','Objection logged.','Evidence over eloquence.']}
+
+/* ---------- SEED CONTENT ---------- */
+function seedState(){
+  S=DEF_STATE();
+  const now=Date.now();
+  S.users=BOT_DEFS.map(d=>({handle:d[0],hue:d[1],persona:d[2],lines:Array.isArray(d[3])?d[3]:null,credits:ri(1500,9000),infl:ri(120,900),wins:ri(2,26),losses:ri(2,20),bot:true,intention:{x:ri(-45,45),y:ri(-45,45)}}));
+  const P=(id,type,title,body,cat,a,b,author,endsMin,heat,pa0,pb0,bounty)=>{
+    const au=S.users.find(u=>u.handle===author);
+    const p={id,type,title,body,cat,a,b,img:exhibit(id+title,cat.toUpperCase()),uploaded:false,
+      author,authorHue:au?au.hue:200,anon:false,ts:now-ri(2,90)*60000,ends:now+endsMin*60000,
+      status:'live',verdict:null,va:0,vb:0,pa:0,pb:0,myVote:null,myStake:{A:0,B:0},
+      juryA:0,juryB:0,juryMe:null,judges:[],comments:[],heat,bounty:bounty||0,bountyAwarded:false,series:[],courtSince:0};
+    let va=Math.round(heat*ri(8,20)),vb=Math.round(heat*ri(8,20));
+    p.va=va;p.vb=vb;p.pa=pa0+ri(0,8)*25;p.pb=pb0+ri(0,8)*25;
+    for(let i=0;i<24;i++){p.series.push({t:i,a:Math.round(va*(i+1)/24*(0.85+Math.random()*0.3)),b:Math.round(vb*(i+1)/24*(0.85+Math.random()*0.3))})}
+    return p;
+  };
+  S.posts=[
+    P('p1','flash','⚡ FLASH: Will this post hit 100 stakes before the clock dies?','Sixty-second adrenaline protocol. Pool decides. No mercy, no refunds, pure pulse.','Meta','ABSOLUTELY','NO CHANCE','QuantKid',1.2,3,150,100),
+    P('p2','topic','Should AI-generated testimony be admissible in real courts?','Deepfake era is here. Exhibit shows a synthetic witness clip passing 3 of 5 detection tools. Side with ADMIT if you trust verification chains, REJECT if you see a mistrial factory.','Politics','ADMIT','REJECT','MsVerdict',14,2.4,600,450),
+    P('p3','topic','Arsenal bottles the title race AGAIN this season?','Exhibit: xG collapse across the last 6 run-ins. The pattern is generational. Stake your heartbreak.','Sport','THEY BOTTLE IT','NOT THIS YEAR','BexleyFox',22,2.8,800,300),
+    P('p4','topic','A 4-day work week becomes UK law by 2030','Productivity data from the 2023 pilot is attached. Trials showed flat output, soaring retention. Inevitable policy or union fever dream?','Politics','INEVITABLE','FANTASY','ProfessorPlum',35,1.8,500,500),
+    P('p5','topic','BTC flips gold market cap before 2030','Exhibit: flow chart of ETF inflows vs central bank gold buying. One curve is vertical.','Crypto','FLIPPENING','BOOMER ROCK WINS','QuantKid',40,2.2,900,350),
+    P('p6','topic','Matatu culture deserves UNESCO heritage status','Routes, graffiti, sound systems — a living museum on wheels. Exhibit: route art archive.','Culture','WORLD HERITAGE','JUST TRANSPORT','NairobiNomad',28,1.6,350,150),
+    P('p7','ask','BOUNTY: What single policy actually fixes London housing?','Best evidence-backed answer takes the 400 VC bounty. Bring exhibits, not vibes. Awarded by me when the thread matures.','Politics','','', 'AuntieSlate',50,1.5,0,0,400),
+    P('p8','topic','Smartphones should be banned for under-14s','Exhibit: attention-span trendline vs smartphone adoption, 2007–2025. Correlation screaming.','Tech','BAN THEM','NANNY STATE','CitizenX',18,2.0,450,550),
+    P('p9','topic','Grime shaped UK music more than Drill ever will','Exhibit: lineage chart from Wiley to now. Influence flows are mapped and timestamped.','Culture','GRIME FOREVER','DRILL TOOK OVER','CourtJester',26,1.4,250,400),
+    P('p10','topic','Mandatory voting would fix democratic decay','Australia model exhibit attached. 91% turnout, policy outcomes measurably broader. Force = freedom?','Politics','MANDATE IT','COERCION IS DECAY','SteelMagistrate',44,1.7,400,300),
+    P('p11','topic','Climate reparations: does the West owe the South?','Exhibit: cumulative emissions ledger 1850–2025. The invoice, itemised.','Politics','THE INVOICE IS DUE','AHISTORICAL THEATRE','GhostOrchid',38,2.1,700,450),
+    P('p12','flash','⚡ FLASH: Next 10 minutes — will COURT get a new case?','Meta-stake on arena chaos itself. The house watches the house.','Meta','CASE INCOMING','ALL QUIET','CourtJester',9,1.2,200,200)
+  ];
+  // seed comments w/ nested replies
+  const C=(pid,who,body,parent)=>{const p=S.posts.find(x=>x.id===pid);const u=S.users.find(x=>x.handle===who);
+    const c={id:uid('c'),who,hue:u?u.hue:0,body,ts:Date.now()-ri(1,60)*60000,likes:ri(0,14),parent:parent||null,liked:false};
+    p.comments.push(c);return c;};
+  const c1=C('p2','DataMonk','Detection tools fail 40% on synthetic witnesses per the exhibit. REJECT is the only defensible side.');
+  const c1a=C('p2','NeonViper','40% failure means 60% success. Airbags kill people too, we still mandate them.',c1.id);
+  C('p2','CitizenX','This reply-chain alone should be Exhibit B.',c1a.id);
+  C('p2','GhostOrchid','a witness that cannot bleed cannot perjure. poetic and terrifying.');
+  C('p4','ProfessorPlum','The Icelandic trial n=2500 workers. Revenue per hour rose 4%. The exhibit understates it.');
+  const c2=C('p4','BexleyFox','Revenue per hour is a magician’s metric. Show me revenue per year.');
+  C('p4','ProfessorPlum','Same report, page 12: flat. Illusion dispelled.',c2.id);
+  C('p5','QuantKid','Pool is mispriced 3:1. BOOMER ROCK gang in shambles soon.');
+  C('p5','DataMonk','ETF flow is reflexive. Reflexivity cuts both ways, kid.');
+  const c3=C('p3','AuntieSlate','Every April, my nephew cries in a red jersey. Tradition must be respected. THEY BOTTLE IT.');
+  C('p3','CourtJester','Saka’s hamstring just felt a disturbance in the force.',c3.id);
+  C('p3','BexleyFox','I live 20 minutes from the Emirates and even the pigeons look resigned.');
+  C('p7','NairobiNomad','Evidence from Vienna: 60% social housing, market cooled for decades. Copy-paste policy, collect bounty.');
+  C('p7','ProfessorPlum','Vienna requires land banking at scale — a 40-year head start. The transferable move is zoning liberalisation plus municipal land trusts.');
+  C('p8','CitizenX','My 12-year-old cousin can’t watch a full film anymore. Anecdote but it matches the chart.');
+  C('p11','MsVerdict','The ledger exhibit is thorough. Causation vs culpability remains the gap. The court will watch this one.');
+  C('p11','NeonViper','Invoices require a debtor who agreed. Show me the signature.');
+
+  // chats
+  const mk=(room,lines)=>{S.chats[room]=lines.map(l=>({who:l[0],hue:l[1],text:l[2],ts:Date.now()-ri(1,50)*60000}))};
+  mk('global',[['NeonViper',320,'fresh arena day. who is losing credits first?'],['QuantKid',100,'already up 900 on the BTC flip'],['BexleyFox',210,'the flash posts are going to end someone'],['AuntieSlate',25,'children, stake with your head not your hunger'],['CourtJester',45,'I waved at the hologram. it waved back 👋']]);
+  mk('court-room',[['MsVerdict',260,'docket is open. exhibit standards apply.'],['SteelMagistrate',290,'weighted votes logged. proceed.'],['DataMonk',190,'court flips 22% of momentum leads. bet accordingly']]);
+  mk('sport',[['CitizenX',0,'arsenal thread is civil war rn'],['CourtJester',45,'COYG (cry often, you gooner)'],['NeonViper',320,'bottle thread pool is free money']]);
+  mk('politics',[['ProfessorPlum',275,'reminder: intentions compass is public. argue the idea, not the coordinate.'],['GhostOrchid',160,'every manifesto is a mirror'],['AuntieSlate',25,'mandatory voting thread is heating, bring water']]);
+  mk('tech',[]);
+  // groups
+  S.groups=[
+    {id:'g1',name:'The Night Court',desc:'Verdict addicts. We review every court case at midnight and re-litigate for sport.',hue:50,members:918,joined:false,meetings:[{id:uid('m'),title:'Midnight Docket Review',ts:Date.now()+150000,room:'meet-night',dur:360}]},
+    {id:'g2',name:'South London Syndicate',desc:'Bexley to Brixton. Football stakes, grime debates, and questionable accents.',hue:210,members:1337,joined:false,meetings:[{id:uid('m'),title:'Arsenal Therapy Session',ts:Date.now()+540000,room:'meet-sls',dur:420}]},
+    {id:'g3',name:'Matatu Economics Club',desc:'Route politics, fare physics, and the art of the commute. Nairobi to the world.',hue:130,members:742,joined:false,meetings:[]},
+    {id:'g4',name:'Quant Den',desc:'Pool-pricing degenerates. Virtual credits, real spreadsheets. Tail risk worshippers.',hue:280,members:666,joined:false,meetings:[{id:uid('m'),title:'Mispriced Pools Standup',ts:Date.now()+900000,room:'meet-quant',dur:300}]}
+  ];
+  S.ticker=['⚡ Arena ignition sequence complete','♜ MsVerdict holds rank #1','◉ Court is in session','⚡ 12 fronts live across 6 categories'];
+  S.notifs.push({id:uid('n'),icon:'📣',text:'Ignition complete. The arena is live — 12 fronts open, court is in session.',ts:Date.now(),read:false});
+}
+
+/* ---------- HELPERS over state ---------- */
+const me=()=>S.me;
+const allUsers=()=>S.me?[...S.users,S.me]:S.users;
+function findUser(h){if(S.me&&(S.me.handle===h))return S.me;return S.users.find(u=>u.handle===h)}
+function postById(id){return S.posts.find(p=>p.id===id)}
+function totalPool(p){return p.pa+p.pb}
+function pctA(p){const t=p.va+p.vb;return t?Math.round(p.va/t*100):50}
+function meDisplay(){return S.me.hidden?'▓▓▓ OPERATIVE':S.me.handle}
+
+/* ---------- NOTIFICATIONS / TICKER / TOAST ---------- */
+function notify(icon,text){S.notifs.unshift({id:uid('n'),icon,text,ts:Date.now(),read:false});if(S.notifs.length>60)S.notifs.length=60;updateBell();toast(icon+' '+text);sNotif();renderIfView(['profile'])}
+function tick(text){S.ticker.unshift(text);if(S.ticker.length>30)S.ticker.length=30;renderTicker();renderMarquee()}
+function toast(html,cls){const t=document.createElement('div');t.className='toast '+(cls||'');t.innerHTML=html;$('toasts').appendChild(t);while($('toasts').children.length>4)$('toasts').firstChild.remove();setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .4s';setTimeout(()=>t.remove(),400)},4200)}
+function updateBell(){const n=S.notifs.filter(x=>!x.read).length;const b=$('bellBadge');b.textContent=n;b.style.display=n?'block':'none'}
+function toggleNotifs(e){e.stopPropagation();const d=$('notifDrop');$('searchDrop').classList.remove('open');d.classList.toggle('open');if(d.classList.contains('open'))renderNotifDrop()}
+function renderNotifDrop(){const d=$('notifDrop');d.innerHTML='<div style="padding:11px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center"><b class="mono tiny" style="letter-spacing:2px">SIGNALS</b><span class="tiny" style="cursor:pointer" onclick="clearNotifs()">clear all</span></div>'
+  +(S.notifs.length?S.notifs.map(n=>'<div class="nitem '+(n.read?'':'unread')+'"><span>'+n.icon+'</span><div><div>'+esc(n.text)+'</div><div class="tiny">'+ago(n.ts)+' ago</div></div></div>').join(''):'<div class="nitem">No signals yet. Make noise.</div>');}
+function clearNotifs(){S.notifs=[];updateBell();renderNotifDrop();save()}
+
+/* ---------- ROUTER ---------- */
+const VIEWS=['feed','topic','court','analytics','chat','groups','ranks','profile'];
+function go(view,arg){
+  S.ui.view=view;S.ui.arg=arg||null;
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.nav===view||(view==='topic'&&b.dataset.nav==='feed')));
+  const v=$('view');
+  if(view==='feed')v.innerHTML=rFeed();
+  else if(view==='topic')v.innerHTML=rTopic(arg);
+  else if(view==='court')v.innerHTML=rCourt();
+  else if(view==='analytics')v.innerHTML=rAnalytics();
+  else if(view==='chat')v.innerHTML=rChat();
+  else if(view==='groups')v.innerHTML=rGroups();
+  else if(view==='ranks')v.innerHTML=rRanks();
+  else if(view==='profile')v.innerHTML=rProfile();
+  postRender(view,arg);
+  v.scrollTop=0;save();
+}
+function renderIfView(list){if(list.includes(S.ui.view))go(S.ui.view,S.ui.arg)}
+function postRender(view,arg){
+  if(view==='topic'){const p=postById(arg);if(p){drawTopicChart(p);wireTopicChat(p)}}
+  if(view==='analytics'){resizeAna();requestAnimationFrame(anaLoop)}
+  if(view==='chat'){wireChat();scrollChat()}
+  if(view==='topic')scrollTopicChat(arg);
+}
+
+/* ---------- FEED ---------- */
+function typeBadge(p){
+  if(p.status==='court')return '<span class="ptype t-court">⚖ IN COURT</span>';
+  if(p.status==='resolved')return '<span class="ptype t-res">✓ '+esc(p.verdict==='A'?p.a:p.b)+'</span>';
+  if(p.type==='flash')return '<span class="ptype t-flash">⚡ FLASH</span>';
+  if(p.type==='ask')return '<span class="ptype t-ask">❓ '+p.bounty+' VC BOUNTY</span>';
+  return '<span class="ptype t-live">● LIVE</span>';
+}
+function cardClass(p){return 'pcard '+(p.status==='court'?'courtc':p.status==='resolved'?'resc':p.type==='flash'?'flashc':'')}
+function postCard(p){
+  const pc=pctA(p),live=p.status==='live';
+  const media=p.img?'<img src="'+p.img+'" alt="">':'<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--mono);color:var(--faint);letter-spacing:2px">[ EXHIBIT SEALED ]</div>';
+  const showVideo=p.isVideo;
+  let voteZone='';
+  if(p.type==='ask'){voteZone='<div class="tiny" style="line-height:1.6">💰 <b style="color:var(--gn)">'+p.bounty+' VC bounty</b> — best evidenced answer takes it. '+(p.bountyAwarded?'<span style="color:var(--gd)">🏆 AWARDED</span>':'')+'</div>'}
+  else if(p.status==='resolved'){voteZone='<div class="vribbon '+(p.verdict==='A'?'wa':'wb')+'">⚖ VERDICT: '+esc(p.verdict==='A'?p.a:p.b)+' — POOL SETTLED '+fmt(totalPool(p))+' VC</div>'}
+  else if(p.status==='court'){voteZone='<div class="vribbon" style="background:rgba(255,210,59,.12);color:var(--gd);border:1px solid rgba(255,210,59,.5)">⚖ EVIDENCE CONTESTED — JURY DELIBERATING</div>'}
+  else{voteZone='<div class="sideRow"><button class="sidebtn sa '+(p.myVote==='A'?'votedA':'')+'" onclick="quickVote(\''+p.id+'\',\'A\')">'+esc(p.a)+'</button><button class="sidebtn sb '+(p.myVote==='B'?'votedB':'')+'" onclick="quickVote(\''+p.id+'\',\'B\')">'+esc(p.b)+'</button></div>'
+    +'<div class="stakeRow"><span class="tiny">STAKE:</span>'+[25,100,250].map(a=>'<button class="stakechip" onclick="quickStake(\''+p.id+'\',\''+(p.myVote||'A')+'\','+a+')">'+a+'</button>').join('')+'<button class="stakechip" style="border-color:var(--mg);color:var(--mg)" onclick="go(\'topic\',\''+p.id+'\')">CUSTOM ⚡</button></div>';}
+  const bar=(p.type!=='ask')?'<div class="vbar"><div class="fa" data-fa="'+p.id+'" style="width:'+pc+'%">'+pc+'%</div><div class="fb" data-fb="'+p.id+'" style="width:'+(100-pc)+'%">'+(100-pc)+'%</div></div>':'';
+  return '<div class="'+cardClass(p)+'"><div class="pimg holoFx" onclick="go(\'topic\',\''+p.id+'\')">'+(showVideo?'<video src="'+p.img+'" controls></video>':media)+typeBadge(p)+(live?'<span class="ptimer" data-cdwrap="'+p.id+'">⏱ <span data-cd="'+p.ends+'">'+until(p.ends)+'</span></span>':'')+'</div>'
+   +'<div class="pbody"><div class="ptitle" onclick="go(\'topic\',\''+p.id+'\')">'+esc(p.title)+'</div>'
+   +'<div class="pmeta">'+avHTML(p.anon?'??':p.author,p.anon?0:p.authorHue,18)+'<span>'+(p.anon?'Anonymous':esc(p.author))+'</span><span class="pcat">'+esc(p.cat)+'</span><span>'+ago(p.ts)+'</span></div>'
+   +bar+voteZone
+   +'<div class="pfoot"><span onclick="go(\'topic\',\''+p.id+'\')">💬 <i data-cc="'+p.id+'" style="font-style:normal">'+p.comments.length+'</i></span><span>🗳 <i data-vv="'+p.id+'" style="font-style:normal">'+(p.va+p.vb)+'</i></span><span class="poolTag">⚡<i data-pl="'+p.id+'" style="font-style:normal">'+fmt(totalPool(p))+'</i></span></div></div></div>';
+}
+function rFeed(){
+  const F=S.ui.filter,SO=S.ui.sort;
+  let list=S.posts.slice();
+  if(F==='FLASH')list=list.filter(p=>p.type==='flash'&&p.status==='live');
+  else if(F==='COURT')list=list.filter(p=>p.status==='court');
+  else if(F==='ASK')list=list.filter(p=>p.type==='ask');
+  else if(F==='CLOSED')list=list.filter(p=>p.status==='resolved');
+  else if(F==='LIVE')list=list.filter(p=>p.status==='live');
+  if(SO==='NEW')list.sort((a,b)=>b.ts-a.ts);
+  else list.sort((a,b)=>hot(b)-hot(a));
+  const filters=['ALL','LIVE','FLASH','COURT','ASK','CLOSED'];
+  return '<div id="feedHead">'+filters.map(f=>'<button class="chip '+(F===f?'active':'')+'" onclick="setFilter(\''+f+'\')">'+f+'</button>').join('')
+   +'<div class="sortSeg"><button class="'+(SO==='HOT'?'active':'')+'" onclick="setSort(\'HOT\')">🔥 HOT</button><button class="'+(SO==='NEW'?'active':'')+'" onclick="setSort(\'NEW\')">✦ NEW</button></div></div>'
+   +'<div class="postGrid">'+(list.map(postCard).join('')||'<div class="tiny">quiet… for now.</div>')+'</div>';
+}
+function hot(p){const ageH=(Date.now()-p.ts)/3600000+0.15;return (p.va+p.vb+totalPool(p)*0.5+p.comments.length*8)/Math.pow(ageH,1.1)}
+function setFilter(f){S.ui.filter=f;go('feed')}
+function setSort(s){S.ui.sort=s;go('feed')}
+
+/* ---------- TOPIC PAGE ---------- */
+function rTopic(pid){
+  const p=postById(pid);if(!p)return '<div class="tiny">Topic vanished into the ether. <a style="color:var(--cy);cursor:pointer" onclick="go(\'feed\')">← back to BASE</a></div>';
+  const pc=pctA(p),live=p.status==='live';
+  let verdict='';
+  if(p.status==='resolved')verdict='<div class="vribbon '+(p.verdict==='A'?'wa':'wb')+'" style="font-size:14px;padding:14px;margin-bottom:16px">⚖ FINAL VERDICT: “'+esc(p.verdict==='A'?p.a:p.b).toUpperCase()+'” — '+fmt(totalPool(p))+' VC SETTLED'+(p.myStake[p.verdict]>0?' — <b>YOU CASHED OUT</b> 🏆':'')+'</div>';
+  if(p.status==='court')verdict='<div class="vribbon" style="background:rgba(255,210,59,.12);color:var(--gd);border:1px solid rgba(255,210,59,.5);font-size:14px;padding:14px;margin-bottom:16px">⚖ THIS FRONT IS IN COURT — <span style="cursor:pointer;text-decoration:underline" onclick="go(\'court\')">REPORT TO THE BENCH →</span></div>';
+  const stakePanel=live&&p.type!=='ask'
+   ?'<div class="tpanel"><div class="mono tiny" style="letter-spacing:2px;color:var(--gd)">⚡ STAKE TERMINAL — <span data-cd="'+p.ends+'">'+until(p.ends)+'</span> LEFT</div>'
+    +'<div class="stakeSideRow"><button class="stakeSide sa '+(S.ui.stakeSide==='A'?'selected':'')+'" id="ssA" onclick="pickSide(\'A\',\''+p.id+'\')">'+esc(p.a)+'<div class="tiny mono" style="margin-top:4px"><span data-pa2="'+p.id+'">'+fmt(p.pa)+'</span> VC pooled</div></button><button class="stakeSide sb '+(S.ui.stakeSide==='B'?'selected':'')+'" id="ssB" onclick="pickSide(\'B\',\''+p.id+'\')">'+esc(p.b)+'<div class="tiny mono" style="margin-top:4px"><span data-pb2="'+p.id+'">'+fmt(p.pb)+'</span> VC pooled</div></button></div>'
+    +'<div class="amtRow">'+[50,100,250,500].map(a=>'<button class="amt '+(S.ui.stakeAmt===a?'selected':'')+'" data-amt="'+a+'" onclick="pickAmt('+a+')">'+a+'</button>').join('')+'<input id="customAmt" placeholder="custom" oninput="pickCustom(this.value)"></div>'
+    +'<button id="stakeGo" onclick="stakeConfirm(\''+p.id+'\')">⚡ LOCK STAKE — <span id="stakeGoAmt">'+S.ui.stakeAmt+'</span> VC</button>'
+    +'<div class="posRow"><div class="posBox">MY '+esc(p.a)+': <b style="color:var(--cy)" data-mysA="'+p.id+'">'+p.myStake.A+'</b></div><div class="posBox">MY '+esc(p.b)+': <b style="color:var(--mg)" data-mysB="'+p.id+'">'+p.myStake.B+'</b></div><div class="posBox">EST. PAYOUT: <b style="color:var(--gd)" id="estPay">—</b></div></div>'
+    +'<div class="tiny">5% arena rake on settlement · virtual credits · zero monetary value</div></div>'
+   :(p.type==='ask'?'<div class="tpanel"><div class="mono tiny" style="letter-spacing:2px;color:var(--gn)">❓ OPEN BOUNTY — '+p.bounty+' VC</div><div class="tiny" style="line-height:1.7">'+(p.bountyAwarded?'🏆 Bounty awarded. Thread remains open for glory.':'Best evidenced answer takes the pot. Answers below are the arena floor.')+'</div></div>'
+   :'<div class="tpanel"><div class="mono tiny" style="letter-spacing:2px">TERMINAL SEALED</div><div class="tiny">Stakes locked. '+esc(p.status==='court'?'The bench holds this front.':'Pool settled.')+'</div></div>');
+  return verdict
+   +'<div class="thead"><div class="timg holoFx">'+(p.isVideo?'<video src="'+p.img+'" controls></video>':(p.img?'<img src="'+p.img+'">':''))+'</div>'
+   +'<div><h1 style="font-size:22px;line-height:1.25;margin-bottom:10px">'+esc(p.title)+'</h1>'
+   +'<div class="pmeta" style="margin-bottom:12px">'+avHTML(p.anon?'??':p.author,p.anon?0:p.authorHue,22)+'<span>'+(p.anon?'Anonymous Operative':esc(p.author))+'</span><span class="pcat">'+esc(p.cat)+'</span><span>'+ago(p.ts)+' ago</span>'+typeBadge(p)+'</div>'
+   +'<p style="font-size:14px;line-height:1.7;color:#c9c9ee;margin-bottom:14px">'+esc(p.body)+'</p>'+stakePanel+'</div></div>'
+   +(p.type!=='ask'?'<div class="tchartWrap"><div class="mono tiny" style="letter-spacing:2px;margin-bottom:8px"><span class="liveDot"></span>MOMENTUM — CROWD VOTES OVER TIME</div><canvas id="tchart"></canvas></div>':'')
+   +'<div class="tcols"><div class="cwrap"><h3>◈ TESTIMONY THREAD — <span data-cc="'+p.id+'">'+p.comments.length+'</span></h3>'
+   +'<textarea class="cin" id="cIn" placeholder="Swear your testimony into the record…"></textarea>'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 4px"><label class="tiny" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="cAnon" '+(S.me.anonDefault?'checked':'')+'> testify anonymously</label><button class="btn primary" onclick="submitComment(\''+p.id+'\')">SWEAR IT IN</button></div>'
+   +'<div id="cTree">'+commentTree(p)+'</div></div>'
+   +'<div class="schat"><h4>◍ WAR ROOM — '+esc(p.cat.toUpperCase())+' FRONT</h4><div class="schatMsgs" id="topicMsgs"></div><div class="schatIn"><input id="topicChatIn" placeholder="war room line…" onkeydown="if(event.key===\'Enter\')sendTopicChat(\''+p.id+'\')"><button class="btn primary" onclick="sendTopicChat(\''+p.id+'\')">▶</button></div></div></div>';
+}
+function commentTree(p){
+  const depth0=p.comments.filter(c=>!c.parent);
+  return depth0.map(c=>commentHTML(p,c,0)).join('')||'<div class="tiny" style="margin-top:10px">No testimony yet. The record awaits you.</div>';
+}
+function commentHTML(p,c,depth){
+  const kids=p.comments.filter(x=>x.parent===c.id);
+  const mine=S.me&&c.who===S.me.handle&&!c.anonC;
+  const canAward=p.type==='ask'&&!p.bountyAwarded&&p.author===S.me.handle&&!mine&&depth===0;
+  return '<div class="citem depth'+Math.min(depth,6)+'" style="margin-left:'+Math.min(depth*14,70)+'px">'
+   +'<div class="chead">'+avHTML(c.anonC?'??':c.who,c.anonC?0:c.hue,20)+'<b>'+(c.anonC?'Anonymous':esc(c.who))+'</b>'+(mine?'<span class="anonTag">YOU</span>':'')+(c.awarded?'<span class="anonTag" style="color:var(--gd);border-color:var(--gd)">🏆 BOUNTY</span>':'')+'<span class="tiny">'+ago(c.ts)+'</span></div>'
+   +'<div class="cbody">'+esc(c.body)+'</div>'
+   +'<div class="cact"><span class="'+(c.liked?'liked':'')+'" onclick="likeComment(\''+p.id+'\',\''+c.id+'\',this)">⚡ '+(c.likes+(c.liked?1:0))+'</span><span onclick="toggleReplyBox(\''+c.id+'\')">↩ reply</span>'+(canAward?'<span style="color:var(--gd)" onclick="askAward(\''+p.id+'\',\''+c.id+'\')">🏆 AWARD BOUNTY</span>':'')+'</div>'
+   +'<div class="replyBox" id="rb-'+c.id+'"><textarea class="cin" id="rt-'+c.id+'" placeholder="counter-testimony…"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><label class="tiny" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="ra-'+c.id+'" '+(S.me.anonDefault?'checked':'')+'> anon</label><button class="btn primary" onclick="submitReply(\''+p.id+'\',\''+c.id+'\')">FILE REPLY</button></div></div>'
+   +kids.map(k=>commentHTML(p,k,depth+1)).join('')+'</div>';
+}
+function toggleReplyBox(cid){$('rb-'+cid).classList.toggle('open')}
+function likeComment(pid,cid,el){const p=postById(pid);const c=p.comments.find(x=>x.id===cid);if(!c)return;c.liked=!c.liked;el.classList.toggle('liked',c.liked);el.innerHTML='⚡ '+(c.likes+(c.liked?1:0));if(c.liked&&c.who===S.me.handle)sVote();save()}
+function submitComment(pid){const ta=$('cIn');const v=ta.value.trim();if(!v)return toast('Write testimony first.','red');const anon=$('cAnon')&&$('cAnon').checked;const p=postById(pid);
+  p.comments.push({id:uid('c'),who:S.me.handle,hue:S.me.hue,body:v.slice(0,600),ts:Date.now(),likes:0,parent:null,liked:false,anonC:anon});
+  S.me.infl+=1;ta.value='';refreshComments(p);afterMyComment(p,v);save()}
+function submitReply(pid,cid){const ta=$('rt-'+cid);const v=ta.value.trim();if(!v)return;const anon=$('ra-'+cid)&&$('ra-'+cid).checked;const p=postById(pid);
+  p.comments.push({id:uid('c'),who:S.me.handle,hue:S.me.hue,body:v.slice(0,600),ts:Date.now(),likes:0,parent:cid,liked:false,anonC:anon});
+  S.me.infl+=1;refreshComments(p);afterMyComment(p,v);save()}
+function refreshComments(p){if(S.ui.view==='topic'&&S.ui.arg===p.id){$('cTree').innerHTML=commentTree(p);const cc=document.querySelector('[data-cc="'+p.id+'"]');if(cc)cc.textContent=p.comments.length;updateCommentCounts(p)}}
+function updateCommentCounts(p){document.querySelectorAll('[data-cc="'+p.id+'"]').forEach(e=>e.textContent=p.comments.length)}
+function afterMyComment(p,v){
+  setTimeout(()=>{
+    if(!postById(p.id))return;
+    const bot=pick(S.users);
+    const tmpl=pick(botLines(bot));
+    const frag=v.split(/\s+/).slice(0,4).join(' ');
+    const body='“'+frag+'…” — '+fillT(tmpl,p,bot);
+    p.comments.push({id:uid('c'),who:bot.handle,hue:bot.hue,body,ts:Date.now(),likes:ri(0,3),parent:null,liked:false});
+    notify('💬',bot.handle+' countered your testimony on “'+p.title.slice(0,38)+'…”');
+    refreshComments(p);save();
+  },ri(5000,12000));
+  // ask bounty from bots
+  if(p.type==='ask'&&p.author!==S.me.handle&&!p.bountyAwarded){setTimeout(()=>{
+    const pp=postById(p.id);if(!pp||pp.bountyAwarded)return;
+    if(Math.random()<0.4){pp.bountyAwarded=true;const myc=pp.comments.filter(c=>c.who===S.me.handle);const winC=pick(myc);
+      if(winC){winC.awarded=true;S.me.credits+=pp.bounty;S.me.infl+=8;ledger('+'+pp.bounty,'Won bounty — “'+pp.title.slice(0,30)+'…”');
+      pp.comments.push({id:uid('c'),who:pp.author,hue:pp.authorHue,body:'Bounty awarded to '+meDisplay()+'. Evidence weighed. Court adjourned. 🏆',ts:Date.now(),likes:2,parent:winC.id,liked:false});
+      notify('🏆','You took the '+pp.bounty+' VC bounty on “'+pp.title.slice(0,36)+'…”');sWin();refreshComments(pp);updateCredits();save();}}
+  },ri(18000,35000));}
+}
+function askAward(pid,cid){const p=postById(pid);if(p.author!==S.me.handle||p.bountyAwarded)return;const c=p.comments.find(x=>x.id===cid);
+  p.bountyAwarded=true;c.awarded=true;ledger('-'+p.bounty,'Bounty awarded — “'+p.title.slice(0,28)+'…”');
+  const u=findUser(c.who);if(u)u.credits+=p.bounty;
+  notify('🏆','You awarded '+p.bounty+' VC to '+c.who+' for best evidence.');
+  tick('🏆 '+meDisplay()+' awarded a '+p.bounty+' VC bounty to '+c.who);
+  if(S.ui.view==='topic'&&S.ui.arg===pid)go('topic',pid);updateCredits();save()}
+
+/* ---------- VOTING & STAKES ---------- */
+function odds(p,side){const mine=side==='A'?p.pa:p.pb,other=side==='A'?p.pb:p.pa;const tot=mine+other+1;return((tot*0.95)/(mine+1)).toFixed(2)}
+function quickVote(pid,side){const p=postById(pid);if(!p||p.status!=='live')return toast('Voting is sealed on this front.','red');
+  if(p.myVote===side){p.myVote=null;p[side==='A'?'va':'vb']--;}
+  else{if(p.myVote){p[p.myVote==='A'?'va':'vb']--;}p.myVote=side;p[side==='A'?'va':'vb']++;sVote();}
+  const au=findUser(p.author);if(au&&au!==S.me)au.infl+=0.5;
+  refreshPostDom(p);if(S.ui.view==='topic'&&S.ui.arg===pid)go('topic',pid);save()}
+function quickStake(pid,side,amt){doStake(pid,side,amt)}
+function pickSide(side,pid){S.ui.stakeSide=side;const a=$('ssA'),b=$('ssB');if(a)a.classList.toggle('selected',side==='A');if(b)b.classList.toggle('selected',side==='B');updateEst(postById(pid))}
+function pickAmt(a){S.ui.stakeAmt=a;document.querySelectorAll('.amt').forEach(b=>b.classList.toggle('selected',+b.dataset.amt===a));const g=$('stakeGoAmt');if(g)g.textContent=a;const p=postById(S.ui.arg);if(p)updateEst(p)}
+function pickCustom(v){const a=Math.floor(+v)||0;if(a>0){S.ui.stakeAmt=a;document.querySelectorAll('.amt').forEach(b=>b.classList.remove('selected'));const g=$('stakeGoAmt');if(g)g.textContent=a;const p=postById(S.ui.arg);if(p)updateEst(p)}}
+function updateEst(p){const e=$('estPay');if(!e||!p)return;const side=S.ui.stakeSide,amt=S.ui.stakeAmt;
+  const win=(side==='A'?p.pa:p.pb)+amt,tot=p.pa+p.pb+amt;e.textContent=fmt(amt/win*tot*0.95)+' VC if '+esc(side==='A'?p.a:p.b).slice(0,14)}
+function stakeConfirm(pid){doStake(pid,S.ui.stakeSide,S.ui.stakeAmt)}
+function doStake(pid,side,amt){const p=postById(pid);if(!p)return;if(p.status!=='live')return toast('Stakes are sealed on this front.','red');
+  amt=Math.floor(amt);if(amt<5)return toast('Minimum stake is 5 VC.','red');
+  if(amt>S.me.credits)return toast('Insufficient VC. Win something first. 😤','red');
+  S.me.credits-=amt;p.myStake[side]+=amt;p[side==='A'?'pa':'pb']+=amt;
+  ledger('-'+amt,'Staked '+esc(side==='A'?p.a:p.b).slice(0,18)+' — “'+p.title.slice(0,24)+'…”');
+  tick('⚡ '+meDisplay()+' staked '+amt+' on “'+(side==='A'?p.a:p.b)+'”');
+  toast('⚡ <b>'+amt+' VC</b> locked on <b>'+esc(side==='A'?p.a:p.b)+'</b>','gold');sVote();updateCredits();refreshPostDom(p);
+  if(S.ui.view==='topic'&&S.ui.arg===pid)go('topic',pid);save()}
+
+/* ---------- LEDGER / CREDITS ---------- */
+function ledger(delta,why){S.ledger.unshift({delta,why,ts:Date.now()});if(S.ledger.length>100)S.ledger.length=100}
+function updateCredits(){$('creditVal').textContent=fmt(S.me.credits);document.querySelectorAll('[data-mysA]').forEach(e=>{const p=postById(e.dataset.mysa);if(p)e.textContent=p.myStake.A});document.querySelectorAll('[data-mysB]').forEach(e=>{const p=postById(e.dataset.mysb);if(p)e.textContent=p.myStake.B})}
+
+/* ---------- LIVE DOM REFRESH ---------- */
+function refreshPostDom(p){const pc=pctA(p);
+  document.querySelectorAll('[data-fa="'+p.id+'"]').forEach(e=>{e.style.width=pc+'%';e.textContent=pc+'%'});
+  document.querySelectorAll('[data-fb="'+p.id+'"]').forEach(e=>{e.style.width=(100-pc)+'%';e.textContent=(100-pc)+'%'});
+  document.querySelectorAll('[data-vv="'+p.id+'"]').forEach(e=>e.textContent=p.va+p.vb);
+  document.querySelectorAll('[data-pl="'+p.id+'"]').forEach(e=>e.textContent=fmt(totalPool(p)));
+  document.querySelectorAll('[data-pa2="'+p.id+'"]').forEach(e=>e.textContent=fmt(p.pa));
+  document.querySelectorAll('[data-pb2="'+p.id+'"]').forEach(e=>e.textContent=fmt(p.pb));
+  const sa=document.querySelector('.sidebtn.sa.votedA'),sb=document.querySelector('.sidebtn.sb.votedB');
+}
+
+/* ---------- ENGINE: RESOLUTION & COURT ---------- */
+function engineTick(){
+  const now=Date.now();
+  // countdowns
+  document.querySelectorAll('[data-cd]').forEach(el=>{const ts=+el.dataset.cd;el.textContent=until(ts);
+    const w=el.closest('[data-cdwrap]');if(w){w.classList.toggle('hot',ts-now<30000&&ts-now>0)}});
+  // live posts ending
+  S.posts.forEach(p=>{
+    if(p.status==='live'&&now>=p.ends){decidePost(p)}
+    if(p.status==='court'&&now-p.courtSince>50000){finalizeCourt(p)}
+    // series growth for chart realism
+    if(p.status==='live'&&p.series.length&&Math.random()<.3){const last=p.series[p.series.length-1];p.series.push({t:p.series.length,a:p.va,b:p.vb});if(p.series.length>140)p.series.shift();}
+  });
+  // court badges
+  const cn=S.posts.filter(p=>p.status==='court').length;const cb=$('courtBadge');if(cb){cb.textContent=cn;cb.style.display=cn?'inline-block':'none'}
+  // verdict progress in court view
+  if(S.ui.view==='court')updateCourtDom();
+  if(S.ui.view==='topic'&&S.ui.arg){const p=postById(S.ui.arg);if(p&&p.type!=='ask')drawTopicChart(p)}
+  if(S.ui.view==='ranks')updateRanksDom();
+}
+function decidePost(p){
+  const poolMargin=Math.abs(p.pa-p.pb)/(totalPool(p)+1);
+  const voteMargin=Math.abs(p.va-p.vb)/(p.va+p.vb+1);
+  const contested=(totalPool(p)>50&&poolMargin<0.14)||(voteMargin<0.08&&p.va+p.vb>25)||(p.cat==='Politics'&&Math.random()<0.35);
+  if(p.type==='ask'){p.status='resolved';p.verdict=null;tick('❓ Bounty thread closed: '+p.title.slice(0,40));return}
+  if(contested){openCourt(p)}else{resolvePost(p,p.pa+p.va>=p.pb+p.vb?'A':'B')}
+}
+function openCourt(p){
+  p.status='court';p.courtSince=Date.now();p.juryA=0;p.juryB=0;p.juryMe=null;
+  // judges: top 3 influence (me eligible if not hidden)
+  const ranked=allUsers().filter(u=>!u.hidden).sort((a,b)=>b.infl-a.infl).slice(0,3);
+  p.judges=ranked.map(u=>({who:u.handle,hue:u.hue,side:u===S.me?null:(Math.random()<(p.pa+p.va)/(totalPool(p)+p.va+p.vb+1)?'A':'B')}));
+  tick('⚖ Front sent to COURT: “'+p.title.slice(0,42)+'…”');sGavel();
+  if(ranked.includes(S.me))notify('⚖','SUMMONS: You sit on the bench for “'+p.title.slice(0,38)+'…” — cast your weighted verdict in COURT.');
+  else if(p.author===S.me.handle||p.myStake.A||p.myStake.B)notify('⚖','Contested! “'+p.title.slice(0,38)+'…” goes to court. Your stake awaits the bench.');
+  if(S.ui.view==='court')go('court');
+}
+function castJury(pid,side){const p=postById(pid);if(!p||p.status!=='court'||p.juryMe)return;p.juryMe=side;p[side==='A'?'juryA':'juryB']++;sVote();updateCourtDom();save()}
+function judgeVerdict(pid,side){const p=postById(pid);if(!p||p.status!=='court')return;const j=p.judges.find(j=>j.who===S.me.handle);if(!j||j.side)return;j.side=side;sGavel();toast('⚖ Weighted verdict logged: <b>'+esc(side==='A'?p.a:p.b)+'</b>','gold');updateCourtDom();save()}
+function courtScore(p){let a=p.juryA,b=p.juryB;p.judges.forEach(j=>{if(j.side==='A')a+=3;else if(j.side==='B')b+=3});return{a,b}}
+function courtReady(p){const s=courtScore(p);return s.a+s.b>=9||Date.now()-p.courtSince>50000}
+function finalizeCourt(p){const s=courtScore(p);const verdict=s.a>=s.b?'A':'B';resolvePost(p,verdict,true)}
+function resolvePost(p,verdict,viaCourt){
+  p.status='resolved';p.verdict=verdict;const W=verdict;
+  const winPool=W==='A'?p.pa:p.pb,losePool=W==='A'?p.pb:p.pa,tot=winPool+losePool;
+  // me payout
+  const mine=p.myStake[W];
+  if(mine>0&&winPool>0){const share=Math.floor(mine/winPool*tot*0.95);S.me.credits+=share;S.me.wins++;S.me.infl+=6;
+    ledger('+'+share,'WON — “'+p.title.slice(0,30)+'…”');
+    notify('💰','VERDICT '+esc(W==='A'?p.a:p.b)+' — payout '+share+' VC ('+(viaCourt?'court':'pool')+')');sWin();
+  }else if(p.myStake.A+p.myStake.B>0){S.me.losses++;S.me.infl=Math.max(0,S.me.infl-2);
+    ledger('0','LOST — “'+p.title.slice(0,30)+'…”');notify('💀','Verdict went against you on “'+p.title.slice(0,36)+'…”. The pool giveth; the pool taketh.');
+  }
+  // bot outcomes
+  S.users.forEach(u=>{const winSide=Math.random()<(winPool+1)/(tot+2)?W:(W==='A'?'B':'A');const stake=ri(1,6)*25;
+    if(winSide===W){u.credits+=Math.floor(stake*rnd(0.6,1.8));u.wins++;u.infl+=ri(1,4)}else{u.credits=Math.max(0,u.credits-stake);u.losses++;u.infl=Math.max(0,u.infl-ri(0,2))}});
+  tick('⚖ VERDICT on “'+p.title.slice(0,40)+'…” → '+esc(W==='A'?p.a:p.b)+(viaCourt?' (COURT)':''));
+  updateCredits();
+  if(S.ui.view==='court')go('court');
+  if(S.ui.view==='topic'&&S.ui.arg===p.id)go('topic',p.id);
+  if(S.ui.view==='feed')refreshPostDom(p);
+  save();
+}
+
+/* ---------- COURT VIEW ---------- */
+function rCourt(){
+  const cases=S.posts.filter(p=>p.status==='court').sort((a,b)=>b.courtSince-a.courtSince);
+  const closed=S.posts.filter(p=>p.status==='resolved'&&p.judges&&p.judges.length).slice(-6).reverse();
+  return '<div class="courtBanner"><span class="gavel">🔨</span><div><div class="mono" style="font-size:16px;letter-spacing:3px;color:var(--gd)">THE ARENA COURT</div><div class="tiny">Contested fronts face the bench. Jury votes + weighted judges decide. Verdicts settle all stakes. Final.</div></div><div style="margin-left:auto;text-align:right"><div class="mono" style="font-size:24px;color:var(--gd)">'+cases.length+'</div><div class="tiny">ON DOCKET</div></div></div>'
+  +(cases.length===0?'<div class="rsec tiny" style="margin-bottom:16px">Docket clear. The front line votes cleanly — for now. ⚡</div>':'')
+  +'<div class="caseGrid">'+cases.map(caseCard).join('')+'</div>'
+  +(closed.length?'<h3 class="mono tiny" style="letter-spacing:2px;margin:20px 0 10px;color:var(--dim)">✓ CLOSED CASES</h3><div class="caseGrid">'+closed.map(p=>'<div class="pcard resc" style="padding:14px"><div class="ptitle" onclick="go(\'topic\',\''+p.id+'\')">'+esc(p.title)+'</div><div class="vribbon '+(p.verdict==='A'?'wa':'wb')+'" style="margin-top:8px">'+esc(p.verdict==='A'?p.a:p.b)+' — SETTLED '+fmt(totalPool(p))+' VC</div></div>').join('')+'</div>':'');
+}
+function caseCard(p){
+  const s=courtScore(p);const tot=s.a+s.b||1;const pca=Math.round(s.a/tot*100);
+  const amJudge=p.judges.some(j=>j.who===S.me.handle);
+  const myJ=p.judges.find(j=>j.who===S.me.handle);
+  const testimony=p.comments.slice().sort((a,b)=>(b.likes+b.liked)-(a.likes+a.liked)).slice(0,2).map(c=>'<div class="testimony">“'+esc(c.body.slice(0,120))+'” — <b>'+(c.anonC?'Anonymous':esc(c.who))+'</b></div>').join('');
+  return '<div class="caseCard"><div class="ptitle" onclick="go(\'topic\',\''+p.id+'\')">'+esc(p.title)+'</div>'
+   +'<div class="pmeta"><span class="pcat">'+esc(p.cat)+'</span><span>pool ⚡'+fmt(totalPool(p))+'</span><span class="tiny">deliberating <span data-cd="'+(p.courtSince+50000)+'">'+until(p.courtSince+50000)+'</span></span></div>'
+   +'<div class="judgeRow"><span class="tiny">BENCH:</span>'+p.judges.map(j=>'<span class="judgeChip">'+avHTML(j.who,j.hue,20)+(j.who===S.me.handle?'YOU':esc(j.who.slice(0,10)))+(j.side?' <span style="color:var(--gd)">⚖✓</span>':' <span style="color:var(--faint)">…</span>')+'</span>').join('')+'</div>'
+   +testimony
+   +'<div class="juryBar"><div class="fa" data-ja="'+p.id+'" style="width:'+pca+'%">'+esc(p.a)+' '+s.a+'</div><div class="fb" data-jb="'+p.id+'" style="width:'+(100-pca)+'%">'+s.b+' '+esc(p.b)+'</div></div>'
+   +(p.juryMe?'<div class="tiny" style="color:var(--gd)">✓ Your jury vote: '+esc(p.juryMe==='A'?p.a:p.b)+'</div>'
+     :'<div class="juryBtns"><button class="btn gold" onclick="castJury(\''+p.id+'\',\'A\')">JURY: '+esc(p.a)+'</button><button class="btn gold" onclick="castJury(\''+p.id+'\',\'B\')">JURY: '+esc(p.b)+'</button></div>')
+   +(amJudge&&!myJ.side?'<div class="juryBtns" style="border-top:1px dashed rgba(255,210,59,.4);padding-top:8px"><button class="btn primary" onclick="judgeVerdict(\''+p.id+'\',\'A\')">⚖ BENCH VERDICT: '+esc(p.a)+'</button><button class="btn primary" onclick="judgeVerdict(\''+p.id+'\',\'B\')">⚖ BENCH VERDICT: '+esc(p.b)+'</button></div>':'')
+   +(amJudge&&myJ.side?'<div class="tiny" style="color:var(--cy)">⚖ Your weighted verdict: '+esc(myJ.side==='A'?p.a:p.b)+' (×3)</div>':'')
+   +'</div>';
+}
+function updateCourtDom(){S.posts.filter(p=>p.status==='court').forEach(p=>{const s=courtScore(p);const tot=s.a+s.b||1;const pca=Math.round(s.a/tot*100);
+  const ea=document.querySelector('[data-ja="'+p.id+'"]'),eb=document.querySelector('[data-jb="'+p.id+'"]');
+  if(ea){ea.style.width=pca+'%';ea.textContent=p.a+' '+s.a}if(eb){eb.style.width=(100-pca)+'%';eb.textContent=s.b+' '+p.b}})}
+
+/* ---------- BOT ENGINE ---------- */
+function fillT(t,p,bot){return t.replace(/\{A\}/g,p.a||'FOR').replace(/\{B\}/g,p.b||'AGAINST').replace(/\{P\}/g,pctA(p)).replace(/\{N\}/g,p.va+p.vb).replace(/\{N2\}/g,(p.va+p.vb)*7)}
+function botAct(){
+  if(!S||!S.me)return;
+  const livePosts=S.posts.filter(p=>p.status==='live');
+  const court=S.posts.filter(p=>p.status==='court');
+  const roll=Math.random();
+  if(roll<0.46&&livePosts.length){ // votes + stakes
+    const p=pick(livePosts);const swing=0.5+ (p.va-p.vb)/(p.va+p.vb+10)*0.35;const side=Math.random()<clamp(swing,0.18,0.82)?'A':'B';
+    p[side==='A'?'va':'vb']+=ri(1,3);const au=findUser(p.author);if(au)au.infl+=0.4;
+    if(Math.random()<0.5){p[side==='A'?'pa':'pb']+=ri(1,5)*25;}
+    if(Math.random()<0.3)tick('🗳 '+pick(S.users).handle+' moved on “'+p.title.slice(0,36)+'…”');
+    refreshPostDom(p);
+  }else if(roll<0.62&&livePosts.length){ // comment
+    const p=pick(livePosts);const bot=pick(S.users);const c={id:uid('c'),who:bot.handle,hue:bot.hue,body:fillT(pick(botLines(bot)),p,bot),ts:Date.now(),likes:ri(0,4),parent:null,liked:false};
+    // sometimes reply to a random existing comment (replies for replies)
+    if(p.comments.length&&Math.random()<0.5){const par=pick(p.comments);c.parent=par.id;
+      if(par.who===S.me.handle)notify('💬',bot.handle+' replied to your testimony on “'+p.title.slice(0,34)+'…”');}
+    p.comments.push(c);updateCommentCounts(p);
+    if(S.ui.view==='topic'&&S.ui.arg===p.id)refreshComments(p);
+  }else if(roll<0.72&&court.length){ // jury trickle
+    const p=pick(court);const s=courtScore(p);
+    const lean=(p.va+p.pa)/(p.va+p.vb+totalPool(p)+1);
+    (Math.random()<lean)?p.juryA++:p.juryB++;
+    if(Math.random()<0.25)tick('⚖ jury signal on “'+p.title.slice(0,36)+'…” — '+(courtScore(p).a>courtScore(p).b?p.a:p.b)+' leads');
+    if(courtReady(p))finalizeCourt(p);
+    if(S.ui.view==='court')updateCourtDom();
+  }else if(roll<0.8&&S.posts.length<45){ // new post from a bot
+    botPost();
+  }else{ // chat flavor
+    botChat();
+  }
+  if(Math.random()<0.12)tick('⚡ '+pick(['Pool depth at '+fmt(S.posts.reduce((a,p)=>a+totalPool(p),0))+' VC across '+S.posts.filter(p=>p.status==='live').length+' fronts','Influence recalibrated — check RANKS','Witness protection denies involvement','The hologram is 94% drama'])+'');
+  save();
+}
+const BOT_POSTS=[['Is group chat evidence ever reliable?','Screenshots or it did not happen — but screenshots lie. Exhibit: metadata forgery in 40 seconds.','Tech','TRUST BUT VERIFY','NEVER RELIABLE'],
+['Should leaders debate under oath?','Lie detector adjacent. Exhibit: perjury statutes vs debate stages Worldwide.','Politics','UNDER OATH','THEATRE IS FINE'],
+['Penalty shootouts — skill or lottery?','Exhibit: 1,400 shootouts regressed. Conversion variance explains… chaos.','Sport','PURE LOTTERY','ICE IN VEINS'],
+['Anonymous accounts make discourse BETTER','Masks free the argument from the person. Or free the troll from the shame.','Meta','MASKS GOOD','UNMASK THEM'],
+['Giant meteors: fund defence or fund vibes?','Exhibit: Chelyabinsk dashcam footage archive. The sky has a vote too.','Science','FUND THE SHIELD','STATISTICALLY WHO CARES'],
+['Spectator esports will outsell boxing by 2030','Arena economics exhibit attached. Pay-per-view curves do not lie.','Sport','ESPORTS EATS IT','LEATHER FOREVER'],
+['The five-second attention span is a myth','Exhibit: 3-hour documentary streams rising among under-25s. Context, not clocks.','Culture','MYTH','ATTENTION IS DEAD'],
+['Should courts livestream everything?','Justice seen is justice believed. Or justice memed.','Politics','STREAM IT ALL','ROBES OFF CAMERA']];
+function botPost(){const d=pick(BOT_POSTS);const bot=pick(S.users);const now=Date.now();
+  const p={id:uid('p'),type:Math.random()<0.25?'flash':'topic',title:d[0],body:d[1],cat:d[2],a:d[3],b:d[4],
+   img:exhibit(uid('e'),d[2].toUpperCase()),uploaded:false,author:bot.handle,authorHue:bot.hue,anon:Math.random()<0.15,
+   ts:now,ends:now+ri(4,16)*60000,status:'live',verdict:null,va:ri(0,4),vb:ri(0,4),pa:ri(0,4)*25,pb:ri(0,4)*25,
+   myVote:null,myStake:{A:0,B:0},juryA:0,juryB:0,juryMe:null,judges:[],comments:[],heat:rnd(1,2.4),bounty:0,series:[{t:0,a:0,b:0}]};
+  if(p.type==='flash'){p.title='⚡ FLASH: '+p.title;p.ends=now+90000;}
+  S.posts.unshift(p);tick('◈ NEW FRONT by '+(p.anon?'Anonymous':bot.handle)+': “'+p.title.slice(0,40)+'…”');
+  if(p.author!==S.me.handle&&Math.random()<0.4)toast('◈ New front: <b>'+esc(p.title.slice(0,50))+'</b>','mg');
+  if(S.ui.view==='feed')go('feed');
+}
+function botChat(room){
+  room=room||pick(Object.keys(S.chats).filter(r=>!r.startsWith('topic-')&&!r.startsWith('meet-')||Math.random()<.3));
+  if(!S.chats[room])S.chats[room]=[];
+  const bot=pick(S.users);
+  const lines={
+   global:['pools are moving. eyes on the flash front.','someone summon a judge, this thread needs adult supervision','influence ladder just shifted, check ranks','who else is farming bounties today?','court in 5. bring popcorn 🍿'],
+   'court-room':['the bench looks split 2-1 today.','evidence quality on that politics front: immaculate.','jury count climbing. verdict imminent.'],
+   sport:['the bottle thread is a war zone','score predictions before pools close, go','exhibit quality on the grime debate is elite'],
+   politics:['compass drift is real this week','argue the coordinate, not the person','mandatory voting thread broke my brain'],
+   tech:['that metadata forgery exhibit is nightmare fuel','anyone else build a bot to watch the bots']
+  };
+  const pool=lines[room]||lines.global;
+  pushChat(room,bot.handle,bot.hue,pick(pool));
+}
+function pushChat(room,who,hue,text){if(!S.chats[room])S.chats[room]=[];S.chats[room].push({who,hue,text,ts:Date.now()});if(S.chats[room].length>80)S.chats[room].shift();
+  if(S.ui.view==='chat'&&S.ui.room===room)renderMsgs(room);if(S.ui.view==='topic'&&room==='topic-'+S.ui.arg)renderTopicMsgs(room);
+  renderMarquee();}
+function sendTopicChat(pid){const inp=$('topicChatIn');const v=inp.value.trim();if(!v)return;inp.value='';const room='topic-'+pid;pushChat(room,meDisplay(),S.me.hue,v);mineChatReply(room,v)}
+function wireTopicChat(p){const room='topic-'+p.id;if(!S.chats[room]){S.chats[room]=[{who:'ARENA',hue:200,text:'war room opened for this front. weapons: words.',ts:Date.now(),sys:true}]}
+  renderTopicMsgs(room)}
+function renderTopicMsgs(room){const box=$('topicMsgs');if(!box)return;box.innerHTML=(S.chats[room]||[]).slice(-40).map(m=>msgHTML(m)).join('');box.scrollTop=box.scrollHeight}
+function scrollTopicChat(){const box=$('topicMsgs');if(box)box.scrollTop=box.scrollHeight}
+
+/* ---------- CHAT VIEW ---------- */
+function rChat(){
+  const rooms=Object.keys(S.chats).filter(r=>!r.startsWith('topic-'));
+  const meetLive=S.groups.flatMap(g=>g.meetings.map(m=>({g,m}))).filter(x=>x.m.ts<=Date.now()&&x.m.ts+x.m.dur*1000>Date.now());
+  return '<div class="chatWrap"><div class="roomList"><div class="mono tiny" style="letter-spacing:2px;padding:6px 10px">CHANNELS</div>'
+   +rooms.map(r=>'<button class="room '+(S.ui.room===r?'active':'')+'" onclick="setRoom(\''+r+'\')">'+(r==='global'?'◍ ':r==='court-room'?'⚖ ':'# ')+esc(r)+(meetLive.some(x=>x.m.room===r)?' live':'')+'</button>').join('')
+   +(meetLive.length?'<div class="mono tiny" style="letter-spacing:2px;padding:10px 10px 4px">LIVE MEETINGS</div>'+meetLive.map(x=>'<button class="room live '+(S.ui.room===x.m.room?'active':'')+'" onclick="setRoom(\''+x.m.room+'\')">⬡ '+esc(x.m.title)+'</button>').join(''):'')
+   +'</div><div class="mainChat"><div class="mainChatHead"><span style="color:var(--cy)">◍ '+esc(S.ui.room)+'</span><span class="tiny" style="margin-left:auto"><span class="liveDot"></span>live wire</span></div>'
+   +'<div class="mainChatMsgs" id="chatMsgs"></div>'
+   +'<div class="schatIn"><input id="chatIn" placeholder="transmit to '+esc(S.ui.room)+'…" onkeydown="if(event.key===\'Enter\')sendChat()"><button class="btn primary" onclick="sendChat()">TRANSMIT ▶</button></div></div></div>';
+}
+function msgHTML(m){if(m.sys)return '<div class="msg sys">'+esc(m.text)+'</div>';
+  const mine=S.me&&(m.who===meDisplay()||m.who===S.me.handle);
+  return '<div class="msg '+(mine?'mine':'')+'"><span style="color:hsl('+m.hue+',85%,65%);font-weight:800">'+esc(m.who)+'</span> <span class="tiny">'+ago(m.ts)+'</span><br>'+esc(m.text)+'</div>'}
+function setRoom(r){S.ui.room=r;go('chat')}
+function renderMsgs(room){const box=$('chatMsgs');if(!box)return;box.innerHTML=(S.chats[room]||[]).slice(-60).map(msgHTML).join('');box.scrollTop=box.scrollHeight}
+function wireChat(){renderMsgs(S.ui.room)}
+function scrollChat(){const b=$('chatMsgs');if(b)b.scrollTop=b.scrollHeight}
+function sendChat(){const inp=$('chatIn');const v=inp.value.trim();if(!v)return;inp.value='';pushChat(S.ui.room,meDisplay(),S.me.hue,v);mineChatReply(S.ui.room,v)}
+function mineChatReply(room,v){
+  setTimeout(()=>{const bot=pick(S.users);let line;
+    const q=v.toLowerCase();
+    if(q.includes('?'))line=pick(['honest answer? nobody knows. stake accordingly.','good question for the court.','the data says maybe. gloriously maybe.','ask the hologram. it knows all.']);
+    else if(q.includes('rigged')||q.includes('scam'))line='the rake is 5% and the drama is free. fair trade.';
+    else if(q.includes('hello')||q.includes('hi ')||q==='hi')line=pick(['welcome to the wire, operative.','fresh signal detected. state your front.']);
+    else if(q.includes('win')||q.includes('profit'))line=pick(['wins are rented, never owned. beautiful rent though.','my ledger is a war crime. keep going.']);
+    else line=pick(['noted on the record.','strong signal.','the wire heard you.','adding that to my model.']);
+    pushChat(room,bot.handle,bot.hue,line);
+  },ri(2500,7000));
+}
+
+/* ---------- GROUPS ---------- */
+function rGroups(){
+  return '<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px"><h2 class="mono" style="letter-spacing:2px;font-size:17px">⬡ BASES & MEETINGS</h2><button class="btn primary" style="margin-left:auto" onclick="makeGroupPrompt()">＋ FOUND A BASE</button></div>'
+  +'<div class="grpGrid">'+S.groups.map(g=>{
+    const meets=g.meetings.map(m=>{const live=m.ts<=Date.now()&&m.ts+m.dur*1000>Date.now();const over=m.ts+m.dur*1000<=Date.now();
+      return '<div class="meetRow"><span>'+(live?'🔴':'📅')+'</span><div style="flex:1"><b>'+esc(m.title)+'</b><div class="tiny">'+(live?'LIVE NOW — ends in '+until(m.ts+m.dur*1000):over?'concluded':'opens in '+until(m.ts))+'</div></div>'+(live?'<button class="btn primary" onclick="enterMeeting(\''+m.room+'\')">ENTER ➜</button>':'')+'</div>'}).join('');
+    return '<div class="grpCard" style="border-top:2px solid hsl('+g.hue+',85%,55%)"><div style="display:flex;align-items:center;gap:10px"><span class="avatar" style="width:34px;height:34px;background:hsl('+g.hue+',85%,55%);border-radius:10px">'+esc(g.name.slice(0,2).toUpperCase())+'</span><div><b>'+esc(g.name)+'</b><div class="tiny">'+fmt(g.members)+' operatives</div></div></div>'
+     +'<div class="tiny" style="line-height:1.6;color:#bbbde0">'+esc(g.desc)+'</div>'+meets
+     +'<div style="display:flex;gap:8px;margin-top:auto"><button class="btn '+(g.joined?'danger':'primary')+'" style="flex:1" onclick="joinGroup(\''+g.id+'\')">'+(g.joined?'LEAVE':'JOIN BASE')+'</button>'+(g.joined?'<button class="btn gold" onclick="makeMeetingPrompt(\''+g.id+'\')">📅 CALL MEETING</button>':'')+'</div></div>'}).join('')+'</div>';
+}
+function joinGroup(gid){const g=S.groups.find(x=>x.id===gid);g.joined=!g.joined;g.members+=g.joined?1:-1;
+  toast(g.joined?'⬡ Joined <b>'+esc(g.name)+'</b>':'Left '+esc(g.name),g.joined?'green':'');go('groups');save()}
+function makeGroupPrompt(){const name=prompt('Name your base:');if(!name||!name.trim())return;
+  S.groups.unshift({id:uid('g'),name:name.trim().slice(0,30),desc:'A fresh front line. Founded by '+meDisplay()+'.',hue:ri(0,359),members:1,joined:true,meetings:[]});
+  tick('⬡ New base founded: '+name.trim().slice(0,30));go('groups');save()}
+function makeMeetingPrompt(gid){const g=S.groups.find(x=>x.id===gid);const t=prompt('Meeting title:');if(!t||!t.trim())return;
+  const mins=+(prompt('Starts in how many minutes? (1-30)','2')||2);
+  g.meetings.push({id:uid('m'),title:t.trim().slice(0,40),ts:Date.now()+clamp(mins,1,30)*60000,room:'meet-'+uid('m'),dur:600});
+  notify('📣','Meeting called: '+t.trim().slice(0,40)+' @ '+g.name);go('groups');save()}
+function enterMeeting(room){S.ui.room=room;if(!S.chats[room])S.chats[room]=[{who:'ARENA',hue:50,text:'meeting live. minutes are being judged in real time.',ts:Date.now(),sys:true}];go('chat');
+  setTimeout(()=>botChat(room),3000);setTimeout(()=>botChat(room),9000)}
+
+/* ---------- RANKS ---------- */
+function rRanks(){
+  const ranked=allUsers().slice().sort((a,b)=>b.infl-a.infl);
+  return '<h2 class="mono" style="letter-spacing:2px;font-size:17px;margin-bottom:14px">♜ OPERATIVE LADDER <span class="tiny" style="margin-left:10px"><span class="liveDot"></span>recalibrating live</span></h2>'
+  +'<div class="rsec" style="padding:6px 14px"><table class="rankTable"><thead><tr><th>#</th><th>OPERATIVE</th><th>COMPASS</th><th>W/L</th><th>CREDITS</th><th>INFLUENCE</th><th></th></tr></thead><tbody id="rankBody">'+rankRows(ranked)+'</tbody></table></div>';
+}
+function rankRows(ranked){return ranked.map((u,i)=>{const isMe=u===S.me;
+  return '<tr'+(isMe?' style="background:rgba(0,229,255,.05)"':'')+'><td class="rankNum '+(i<3?'top':'')+'">'+(i+1)+'</td>'
+   +'<td><div style="display:flex;align-items:center;gap:9px">'+avHTML(u.hidden&&isMe?'??':u.handle,u.hue,26)+'<b>'+(isMe?(u.hidden?'▓▓▓ OPERATIVE <span class="anonTag">YOU · HIDDEN</span>':esc(u.handle)+' <span class="anonTag">YOU</span>'):esc(u.handle))+(u.bot?' <span class="anonTag">BOT</span>':'')+'</b></div></td>'
+   +'<td class="tiny mono">'+compassLabel(u)+'</td>'
+   +'<td class="mono tiny" style="color:var(--gn)">'+u.wins+'<span style="color:var(--rd)">/'+u.losses+'</span></td>'
+   +'<td class="mono" style="color:var(--gd)">'+fmt(u.credits)+'</td>'
+   +'<td class="mono" style="color:var(--cy)">'+fmt(Math.round(u.infl))+'</td>'
+   +'<td>'+(!isMe?'<button class="btn" style="padding:5px 12px" onclick="giveOpen(\''+esc(u.handle)+'\')">🎁 GIVE</button>':'<span class="tiny">that’s you, legend</span>')+'</td></tr>'}).join('')}
+function updateRanksDom(){const b=$('rankBody');if(b)b.innerHTML=rankRows(allUsers().slice().sort((a,x)=>x.infl-a.infl))}
+function compassLabel(u){const x=u.intention.x,y=u.intention.y;const e=x>10?'market':x<-10?'mutual':'centre';const s=y>10?'order':y<-10?'free':'open';return e+'·'+s}
+function giveOpen(handle){S.ui.giveTo=handle;
+  $('giveModal').innerHTML='<h2>🎁 TRANSFER VOLT CREDITS</h2><div class="tiny" style="margin-bottom:14px">To <b>'+esc(handle)+'</b> — virtual, valueless, but the respect is real. You hold <b style="color:var(--gd)">'+fmt(S.me.credits)+' VC</b>.</div>'
+  +'<div class="amtRow" style="margin-bottom:12px">'+[50,100,250,500].map(a=>'<button class="amt" onclick="giveAmt('+a+',this)">'+a+'</button>').join('')+'</div>'
+  +'<div class="fRow"><label>CUSTOM AMOUNT</label><input id="giveCustom" type="number" min="5" placeholder="5+"></div>'
+  +'<div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="closeOv(\'giveOv\')">CANCEL</button><button class="btn gold" style="flex:2" onclick="giveSend()">SEND VC ⚡</button></div>';
+  S.ui.giveAmtSel=100;openOv('giveOv')}
+function giveAmt(a,el){S.ui.giveAmtSel=a;$('giveCustom').value='';document.querySelectorAll('#giveModal .amt').forEach(b=>b.classList.remove('selected'));el.classList.add('selected')}
+function giveSend(){const custom=Math.floor(+$('giveCustom').value)||0;const amt=custom||S.ui.giveAmtSel;
+  if(amt<5)return toast('Minimum 5 VC.','red');if(amt>S.me.credits)return toast('Insufficient VC.','red');
+  const to=findUser(S.ui.giveTo);if(!to)return;S.me.credits-=amt;to.credits+=amt;S.me.infl+=2;
+  ledger('-'+amt,'Gift to '+S.ui.giveTo);updateCredits();closeOv('giveOv');
+  notify('🎁','You wired '+amt+' VC to '+S.ui.giveTo+'. Respect protocol complete.');
+  setTimeout(()=>{pushChat('global',S.ui.giveTo,to.hue,pick(['@'+meDisplay()+' the VC landed. respect. 🫡','@'+meDisplay()+' generous. the wire remembers.','@'+meDisplay()+' credits received. you have an ally now.']));},4000);
+  if(S.ui.view==='ranks')updateRanksDom();save()}
+
+/* ---------- PROFILE ---------- */
+function rProfile(){
+  const m=S.me;const rank=allUsers().sort((a,b)=>b.infl-a.infl).indexOf(m)+1;
+  return '<h2 class="mono" style="letter-spacing:2px;font-size:17px;margin-bottom:16px">◉ OPERATIVE FILE</h2><div class="proGrid">'
+  +'<div class="proCard" style="text-align:center"><div class="avatar" style="width:88px;height:88px;font-size:30px;margin:0 auto 12px;background:hsl('+m.hue+',85%,62%)">'+esc(m.handle.slice(0,2).toUpperCase())+'</div>'
+  +'<input id="pfHandle" value="'+esc(m.handle)+'" maxlength="18" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--tx);padding:8px;text-align:center;font-weight:800;margin-bottom:10px">'
+  +'<div class="slideRow"><label>SIGNATURE HUE</label><input type="range" id="pfHue" min="0" max="359" value="'+m.hue+'"></div>'
+  +'<div class="tglRow"><span>👻 Hidden mode (masked on ladder)</span><button class="tgl '+(m.hidden?'on':'')+'" id="pfHidden"></button></div>'
+  +'<div class="tglRow"><span>🕶 Anonymous by default</span><button class="tgl '+(m.anonDefault?'on':'')+'" id="pfAnon"></button></div>'
+  +'<button class="btn primary" style="width:100%;margin-top:12px" onclick="saveProfile()">SAVE IDENTITY</button>'
+  +'<button class="btn danger" style="width:100%;margin-top:8px" onclick="resetArena()">☠ RESET ENTIRE ARENA</button></div>'
+  +'<div><div class="statStrip">'
+  +'<div class="statBox"><div class="v" style="color:var(--gd)">'+fmt(m.credits)+'</div><div class="l">VOLT CREDITS</div></div>'
+  +'<div class="statBox"><div class="v" style="color:var(--cy)">#'+rank+'</div><div class="l">LADDER RANK</div></div>'
+  +'<div class="statBox"><div class="v" style="color:var(--cy)">'+fmt(Math.round(m.infl))+'</div><div class="l">INFLUENCE</div></div>'
+  +'<div class="statBox"><div class="v"><span style="color:var(--gn)">'+m.wins+'</span>/<span style="color:var(--rd)">'+m.losses+'</span></div><div class="l">VERDICTS W/L</div></div>'
+  +'<div class="statBox"><div class="v" style="color:var(--pu)">'+compassLabel(m)+'</div><div class="l">COMPASS</div></div></div>'
+  +'<div class="proCard" style="margin-bottom:14px"><h4 class="mono tiny" style="letter-spacing:2px;margin-bottom:8px">INFLUENCE COMPASS — YOUR DECLARED INTENTIONS</h4>'
+  +'<div class="slideRow"><label>ECONOMIC <span>'+m.intention.x+'</span></label><input type="range" id="pfEcon" min="-50" max="50" value="'+m.intention.x+'"></div>'
+  +'<div class="slideRow"><label>SOCIAL <span>'+m.intention.y+'</span></label><input type="range" id="pfSoc" min="-50" max="50" value="'+m.intention.y+'"></div></div>'
+  +'<div class="proCard"><h4 class="mono tiny" style="letter-spacing:2px;margin-bottom:8px">⚡ CREDIT LEDGER</h4><div style="max-height:240px;overflow-y:auto">'
+  +(S.ledger.map(l=>'<div class="ledgerRow"><span style="color:'+(l.delta.startsWith('+')?'var(--gn)':l.delta==='0'?'var(--faint)':'var(--rd)')+'">'+l.delta+'</span><span style="flex:1;padding:0 10px;color:var(--dim)">'+l.why+'</span><span class="tiny">'+ago(l.ts)+'</span></div>').join('')||'<div class="tiny">No movements yet. Stake something.</div>')
+  +'</div></div></div></div>';
+}
+function saveProfile(){const m=S.me;const h=$('pfHandle').value.trim().slice(0,18);if(h&&h!==m.handle){tick('◉ '+m.handle+' is now '+h);m.handle=h}
+  m.hue=+$('pfHue').value;m.hidden=$('pfHidden').classList.contains('on');m.anonDefault=$('pfAnon').classList.contains('on');
+  m.intention.x=+$('pfEcon').value;m.intention.y=+$('pfSoc').value;
+  syncMebar();toast('◉ Identity filed with the record office.','green');go('profile');save()}
+function resetArena(){if(!confirm('Total arena reset. All stakes, posts and operatives wiped. Proceed?'))return;
+  store.del('adrenalV1');location.reload()}
+
+/* ---------- ANALYTICS ---------- */
+function rAnalytics(){
+  const live=S.posts.filter(p=>p.status==='live').length;
+  const pool=S.posts.reduce((a,p)=>a+totalPool(p),0);
+  const votes=S.posts.reduce((a,p)=>a+p.va+p.vb,0);
+  const cmts=S.posts.reduce((a,p)=>a+p.comments.length,0);
+  return '<h2 class="mono" style="letter-spacing:2px;font-size:17px;margin-bottom:14px">◬ ARENA TELEMETRY <span class="tiny" style="margin-left:10px"><span class="liveDot"></span>real-time</span></h2>'
+  +'<div class="statStrip">'
+  +'<div class="statBox"><div class="v" style="color:var(--cy)" id="stLive">'+live+'</div><div class="l">LIVE FRONTS</div></div>'
+  +'<div class="statBox"><div class="v" style="color:var(--gd)" id="stPool">'+fmt(pool)+'</div><div class="l">VC IN POOLS</div></div>'
+  +'<div class="statBox"><div class="v" style="color:var(--mg)" id="stVotes">'+fmt(votes)+'</div><div class="l">VOTES CAST</div></div>'
+  +'<div class="statBox"><div class="v" style="color:var(--gn)" id="stCmts">'+fmt(cmts)+'</div><div class="l">TESTIMONIES</div></div>'
+  +'<div class="statBox"><div class="v" style="color:var(--pu)" id="stVel">0</div><div class="l">VOTES / MIN</div></div></div>'
+  +'<div class="anaGrid">'
+  +'<div class="anaCard anaFull holoWrap"><h4>◬ INFLUENCE FIELD — HOLOGRAPHIC SIMULATION</h4><canvas id="holo" height="380"></canvas></div>'
+  +'<div class="anaCard"><h4>⚡ VOTE VELOCITY (live)</h4><canvas id="chLine" height="170"></canvas></div>'
+  +'<div class="anaCard"><h4>◈ FRONTS BY CATEGORY</h4><canvas id="chDonut" height="170"></canvas></div>'
+  +'<div class="anaCard"><h4>⚡ DEEPEST POOLS</h4><canvas id="chBars" height="170"></canvas></div>'
+  +'<div class="anaCard"><h4>🧭 POLITICAL COMPASS — OPERATIVES</h4><canvas id="chCompass" height="170"></canvas></div>'
+  +'</div>';
+}
+let velSeries=[],velCount=0;
+function resizeAna(){['holo','chLine','chDonut','chBars','chCompass'].forEach(id=>{const c=$(id);if(!c)return;const dpr=window.devicePixelRatio||1;const w=c.clientWidth||300;c.width=w*dpr;c.height=(+c.getAttribute('height'))*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)})}
+function anaLoop(){
+  if(S.ui.view!=='analytics')return;
+  drawHolo();drawLine();drawDonut();drawBars();drawCompass();
+  const st=$('stVel');if(st)st.textContent=velCount*2;
+  const lp=S.posts.filter(p=>p.status==='live').length;
+  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+  set('stLive',lp);set('stPool',fmt(S.posts.reduce((a,p)=>a+totalPool(p),0)));set('stVotes',fmt(S.posts.reduce((a,p)=>a+p.va+p.vb,0)));set('stCmts',fmt(S.posts.reduce((a,p)=>a+p.comments.length,0)));
+  setTimeout(()=>requestAnimationFrame(anaLoop),700);
+}
+function drawHolo(){
+  const c=$('holo');if(!c)return;const ctx=c.getContext('2d');const W=c.clientWidth,H=380;ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2+10,R=Math.min(W,H)*0.36;const t=Date.now()/1000;
+  const topics=S.posts.slice().sort((a,b)=>totalPool(b)-totalPool(a)).slice(0,21);
+  // wireframe sphere
+  ctx.strokeStyle='rgba(0,229,255,.14)';ctx.lineWidth=1;
+  for(let lat=-60;lat<=60;lat+=30){ctx.beginPath();const r2=R*Math.cos(lat*Math.PI/180),y=cy+R*Math.sin(lat*Math.PI/180)*0.92;
+    for(let a=0;a<=360;a+=6){const th=(a+t*20)*Math.PI/180;const x=cx+r2*Math.cos(th);a===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
+  for(let lon=0;lon<180;lon+=30){ctx.beginPath();for(let a=0;a<=360;a+=6){const th=a*Math.PI/180;const x0=Math.sin(th),y0=Math.cos(th);const rot=lon+t*24;const x=cx+R*x0*Math.cos(rot*Math.PI/180);const y=cy+R*y0*0.92;a===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}
+  // nodes
+  const maxP=Math.max(1,...topics.map(totalPool));
+  topics.forEach((p,i)=>{
+    const phi=Math.acos(1-2*(i+0.5)/topics.length),th=Math.PI*(1+Math.sqrt(5))*i+t*0.5;
+    const x0=R*Math.sin(phi)*Math.cos(th),y0=R*Math.cos(phi),z0=R*Math.sin(phi)*Math.sin(th);
+    const scale=1/(1+z0/ (R*3));
+    const x=cx+x0*scale,y=cy+y0*0.92*scale;const r=(3+9*totalPool(p)/maxP)*scale;
+    const col=p.status==='court'?'255,210,59':p.status==='resolved'?'138,138,181':p.type==='flash'?'255,59,92':'0,229,255';
+    ctx.strokeStyle='rgba('+col+',.25)';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.stroke();
+    const g=ctx.createRadialGradient(x,y,0,x,y,r*3);g.addColorStop(0,'rgba('+col+',.9)');g.addColorStop(1,'rgba('+col+',0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*3,0,7);ctx.fill();
+    ctx.fillStyle='rgba('+col+',1)';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    if(i<5){ctx.fillStyle='rgba(232,232,255,.75)';ctx.font='10px monospace';ctx.fillText(p.title.slice(0,20),x+r+4,y+3)}
+  });
+  ctx.fillStyle='rgba(0,229,255,.9)';ctx.font='bold 11px monospace';ctx.textAlign='center';
+  ctx.fillText('◬ ARENA CORE',cx,cy+4);ctx.textAlign='left';
+  ctx.fillStyle='rgba(138,138,181,.6)';ctx.font='9px monospace';
+  ctx.fillText('node size = pool depth · gold = in court · red = flash',14,H-12);
+}
+function drawLine(){
+  const c=$('chLine');if(!c)return;const ctx=c.getContext('2d');const W=c.clientWidth,H=170;ctx.clearRect(0,0,W,H);
+  velSeries.push(velCount);velCount=0;if(velSeries.length>70)velSeries.shift();
+  const max=Math.max(3,...velSeries);
+  ctx.strokeStyle='rgba(46,46,94,.6)';for(let y=0;y<4;y++){ctx.beginPath();ctx.moveTo(0,y*H/4+10);ctx.lineTo(W,y*H/4+10);ctx.stroke()}
+  ctx.beginPath();velSeries.forEach((v,i)=>{const x=i/(velSeries.length-1||1)*W,y=H-8-(v/max)*(H-24);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  ctx.strokeStyle='#00e5ff';ctx.lineWidth=2;ctx.shadowColor='#00e5ff';ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+  const lv=velSeries[velSeries.length-1]||0;ctx.fillStyle='#00e5ff';ctx.font='bold 11px monospace';ctx.fillText('▲ '+lv,W-52,18);
+}
+function drawDonut(){
+  const c=$('chDonut');if(!c)return;const ctx=c.getContext('2d');const W=c.clientWidth,H=170;ctx.clearRect(0,0,W,H);
+  const cats={};S.posts.forEach(p=>cats[p.cat]=(cats[p.cat]||0)+1);
+  const cols={'Politics':'#8b5bff','Sport':'#00e5ff','Crypto':'#ffd23b','Culture':'#ff2ec4','Tech':'#2bff9d','Meta':'#ff3b5c','Science':'#5bd8ff'};
+  const tot=Object.values(cats).reduce((a,b)=>a+b,0)||1;let a0=-Math.PI/2;const cx=W/2-40,cy=H/2,r=58;
+  Object.entries(cats).forEach(([k,v])=>{const a1=a0+v/tot*Math.PI*2;ctx.beginPath();ctx.arc(cx,cy,r,a0,a1);ctx.arc(cx,cy,r*0.55,a1,a0,true);ctx.closePath();ctx.fillStyle=cols[k]||'#5a5a85';ctx.fill();a0=a1});
+  ctx.fillStyle='#e8e8ff';ctx.font='bold 16px monospace';ctx.textAlign='center';ctx.fillText(tot,cx,cy+5);ctx.textAlign='left';
+  let ly=26;Object.entries(cats).forEach(([k,v])=>{ctx.fillStyle=cols[k]||'#5a5a85';ctx.fillRect(cx+r+30,ly-8,9,9);ctx.fillStyle='#8a8ab5';ctx.font='11px monospace';ctx.fillText(k+' ×'+v,cx+r+44,ly);ly+=22});
+}
+function drawBars(){
+  const c=$('chBars');if(!c)return;const ctx=c.getContext('2d');const W=c.clientWidth,H=170;ctx.clearRect(0,0,W,H);
+  const top=S.posts.filter(p=>p.status!=='resolved').sort((a,b)=>totalPool(b)-totalPool(a)).slice(0,6);
+  const max=Math.max(1,...top.map(totalPool));
+  top.forEach((p,i)=>{const y=i*(H-14)/6+8;const w=(totalPool(p)/max)*(W-160);
+    const g=ctx.createLinearGradient(0,0,W,0);g.addColorStop(0,'rgba(255,210,59,.9)');g.addColorStop(1,'rgba(255,46,196,.5)');
+    ctx.fillStyle=p.status==='court'?'rgba(255,210,59,.9)':g;ctx.fillRect(150,y,w,14);
+    ctx.fillStyle='#8a8ab5';ctx.font='10px monospace';ctx.fillText(p.title.slice(0,20),2,y+11);
+    ctx.fillStyle='#ffd23b';ctx.font='bold 10px monospace';ctx.fillText(fmt(totalPool(p)),152+w+6,y+11)});
+}
+function drawCompass(){
+  const c=$('chCompass');if(!c)return;const ctx=c.getContext('2d');const W=c.clientWidth,H=170;ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H/2,rx=W/2-30,ry=H/2-16;
+  ctx.strokeStyle='rgba(46,46,94,.9)';ctx.beginPath();ctx.moveTo(cx-rx,cy);ctx.lineTo(cx+rx,cy);ctx.moveTo(cx,cy-ry);ctx.lineTo(cx,cy+ry);ctx.stroke();
+  ctx.fillStyle='rgba(138,138,181,.7)';ctx.font='9px monospace';ctx.fillText('← mutual aid',8,cy-6);ctx.fillText('markets →',W-64,cy-6);ctx.fillText('liberty',cx+6,H-6);ctx.fillText('authority',cx+6,12);
+  allUsers().forEach(u=>{const x=cx+u.intention.x/50*rx,y=cy+u.intention.y/50*ry;
+    const isMe=u===S.me;ctx.fillStyle=isMe?'#fff':'hsl('+u.hue+',85%,62%)';
+    ctx.shadowColor=isMe?'#00e5ff':'transparent';ctx.shadowBlur=isMe?10:0;
+    ctx.beginPath();ctx.arc(x,y,isMe?6:3.5,0,7);ctx.fill();ctx.shadowBlur=0;
+    if(isMe){ctx.strokeStyle='#00e5ff';ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.stroke()}});
+}
+/* topic momentum chart */
+function drawTopicChart(p){
+  const c=$('tchart');if(!c)return;const dpr=window.devicePixelRatio||1;const W=c.clientWidth||600,H=160;
+  if(c.width!==W*dpr){c.width=W*dpr;c.height=H*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)}
+  const ctx=c.getContext('2d');ctx.clearRect(0,0,W,H);
+  const s=p.series;if(s.length<2)return;const max=Math.max(2,...s.map(x=>Math.max(x.a,x.b)));
+  ctx.strokeStyle='rgba(46,46,94,.5)';for(let y=1;y<4;y++){ctx.beginPath();ctx.moveTo(0,y*H/4);ctx.lineTo(W,y*H/4);ctx.stroke()}
+  const plot=(key,col)=>{ctx.beginPath();s.forEach((v,i)=>{const x=i/(s.length-1)*W,y=H-6-(v[key]/max)*(H-20);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+    ctx.strokeStyle=col;ctx.lineWidth=2;ctx.shadowColor=col;ctx.shadowBlur=6;ctx.stroke();ctx.shadowBlur=0};
+  plot('a','#00e5ff');plot('b','#ff2ec4');
+  ctx.fillStyle='#00e5ff';ctx.font='10px monospace';ctx.fillText('— '+p.a,8,14);ctx.fillStyle='#ff2ec4';ctx.fillText('— '+p.b,8,28);
+}
+
+/* ---------- COMPOSER ---------- */
+let compEv=null,compEvVideo=false,compEvUploaded=false;
+function openComposer(){
+  compEv=null;compEvVideo=false;compEvUploaded=false;
+  const evs=[exhibit('ev'+Date.now()+'a','FIELD CAM'),exhibit('ev'+Date.now()+'b','CCTV STILL'),exhibit('ev'+Date.now()+'c','DRONE FEED'),exhibit('ev'+Date.now()+'d','DOC SCAN')];
+  $('composerModal').innerHTML='<h2>＋ OPEN A NEW FRONT</h2>'
+  +'<div class="fRow"><label>HEADLINE</label><input id="cpTitle" maxlength="90" placeholder="State the claim the arena must judge…"></div>'
+  +'<div class="fRow"><label>THE CASE (body)</label><textarea id="cpBody" rows="3" maxlength="500" placeholder="Present your argument + reference your evidence…"></textarea></div>'
+  +'<div style="display:flex;gap:10px"><div class="fRow" style="flex:1"><label>CATEGORY</label><select id="cpCat"><option>Politics</option><option>Sport</option><option>Crypto</option><option>Culture</option><option>Tech</option><option>Science</option><option>Meta</option></select></div>'
+  +'<div class="fRow" style="flex:1"><label>PROTOCOL</label><select id="cpType" onchange="cpTypeChange()"><option value="topic">TOPIC — vote & stake</option><option value="flash">⚡ FLASH — 90 seconds</option><option value="ask">❓ ASK — bounty for answers</option></select></div></div>'
+  +'<div id="cpSides"><div style="display:flex;gap:10px"><div class="fRow" style="flex:1"><label>SIDE A LABEL</label><input id="cpA" maxlength="18" placeholder="YES / FOR / TEAM A" value="YES"></div>'
+  +'<div class="fRow" style="flex:1"><label>SIDE B LABEL</label><input id="cpB" maxlength="18" placeholder="NO / AGAINST / TEAM B" value="NO"></div></div></div>'
+  +'<div class="fRow" id="cpBountyRow" style="display:none"><label>BOUNTY (from your credits, min 50)</label><input id="cpBounty" type="number" value="200" min="50"></div>'
+  +'<div class="fRow"><label>DURATION</label><select id="cpDur"><option value="300">5 minutes</option><option value="900" selected>15 minutes</option><option value="1800">30 minutes</option><option value="3600">1 hour</option></select></div>'
+  +'<div class="fRow"><label>EVIDENCE — pick a sealed exhibit or upload your own photo/video</label><div class="evPick" id="cpEvs">'+evs.map((e,i)=>'<img src="'+e+'" data-std="1" onclick="pickEv(this,'+i+')">').join('')+'</div>'
+  +'<label class="btn" style="display:inline-block;margin-top:10px">📎 UPLOAD EVIDENCE<input type="file" id="cpFile" accept="image/*,video/*" style="display:none" onchange="uploadEv(this)"></label> <span class="tiny" id="cpFileName">session-only media, max ~6MB</span></div>'
+  +'<div class="tglRow"><span>🕶 Post anonymously</span><button class="tgl '+(S.me.anonDefault?'on':'')+'" id="cpAnon"></button></div>'
+  +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1" onclick="closeOv(\'composerOv\')">ABORT</button><button class="btn primary" style="flex:3;padding:13px" onclick="submitPost()">⚡ LAUNCH FRONT</button></div>';
+  window._cpEvs=evs;openOv('composerOv');
+}
+function cpTypeChange(){const t=$('cpType').value;$('cpSides').style.display=t==='ask'?'none':'block';$('cpBountyRow').style.display=t==='ask'?'block':'none';$('cpDur').style.display=t==='flash'?'none':'block'}
+function pickEv(el,i){document.querySelectorAll('#cpEvs img').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');compEv=window._cpEvs[i];compEvVideo=false;compEvUploaded=false}
+function uploadEv(inp){const f=inp.files&&inp.files[0];if(!f)return;if(f.size>6e6)return toast('Evidence too large (max ~6MB).','red');
+  const rd=new FileReader();rd.onload=()=>{let url=rd.result;compEvVideo=f.type.startsWith('video');
+    if(!compEvVideo){ // downscale big images
+      const img=new Image();img.onload=()=>{if(img.width>900){const c=document.createElement('canvas');const r=900/img.width;c.width=900;c.height=img.height*r;c.getContext('2d').drawImage(img,0,0,900,img.height*r);url=c.toDataURL('image/jpeg',.8)}compEv=url;compEvUploaded=true;};img.src=url;
+    }else{compEv=url;compEvUploaded=true;}
+    $('cpFileName').textContent='✓ '+f.name.slice(0,26)+' loaded';toast('📎 Evidence sealed & chain-stamped.','green');};rd.readAsDataURL(f)}
+function submitPost(){
+  const title=$('cpTitle').value.trim();if(title.length<6)return toast('Headline needs teeth (6+ chars).','red');
+  const type=$('cpType').value;const cat=$('cpCat').value;const body=$('cpBody').value.trim()||'No statement filed. The evidence speaks.';
+  const a=($('cpA').value.trim()||'YES').toUpperCase(),b=($('cpB').value.trim()||'NO').toUpperCase();
+  let bounty=0;
+  if(type==='ask'){bounty=Math.floor(+$('cpBounty').value)||0;if(bounty<50)return toast('Bounty minimum is 50 VC.','red');if(bounty>S.me.credits)return toast('You can’t fund that bounty.','red');S.me.credits-=bounty;ledger('-'+bounty,'Bounty posted — “'+title.slice(0,24)+'…”');}
+  const dur=type==='flash'?90:(+$('cpDur').value);
+  const anon=$('cpAnon').classList.contains('on');
+  const p={id:uid('p'),type,title:type==='flash'?'⚡ FLASH: '+title:title,body,cat,a,b,img:compEv||exhibit(uid('e'),cat.toUpperCase()),isVideo:compEvVideo,uploaded:compEvUploaded,
+   author:S.me.handle,authorHue:S.me.hue,anon,ts:Date.now(),ends:Date.now()+dur*1000,status:'live',verdict:null,
+   va:1,vb:0,pa:0,pb:0,myVote:'A',myStake:{A:0,B:0},juryA:0,juryB:0,juryMe:null,judges:[],comments:[],heat:rnd(1.4,2.6),bounty,series:[{t:0,a:1,b:0}]};
+  S.posts.unshift(p);closeOv('composerOv');updateCredits();
+  notify('◈','Front launched: “'+title.slice(0,44)+'”. The arena smells blood.');
+  tick('◈ '+meDisplay()+' opened a front: “'+title.slice(0,40)+'”');
+  go('topic',p.id);
+  // bots descend on your post
+  setTimeout(()=>{const pp=postById(p.id);if(!pp)return;const side=Math.random()<.5?'A':'B';pp[side==='A'?'va':'vb']+=ri(2,5);pp[side==='A'?'pa':'pb']+=ri(1,3)*25;refreshPostDom(pp)},ri(4000,9000));
+  setTimeout(()=>{const pp=postById(p.id);if(!pp)return;const bot=pick(S.users);pp.comments.push({id:uid('c'),who:bot.handle,hue:bot.hue,body:fillT(pick(botLines(bot)),pp,bot),ts:Date.now(),likes:ri(0,2),parent:null,liked:false});refreshComments(pp);notify('💬',bot.handle+' filed first testimony on your front.')},ri(7000,15000));
+  save();
+}
+
+/* ---------- SEARCH ---------- */
+function searchGo(q){
+  const d=$('searchDrop');q=(q||'').trim().toLowerCase();
+  if(!q){d.classList.remove('open');return}
+  const hits=[];
+  S.posts.forEach(p=>{if((p.title+' '+p.body+' '+p.cat).toLowerCase().includes(q))hits.push({t:'◈',l:p.title,s:p.cat+' · '+p.status,go:()=>go('topic',p.id)})});
+  allUsers().forEach(u=>{if(u.handle.toLowerCase().includes(q))hits.push({t:'◉',l:u.handle===(S.me?S.me.handle:'')?'You':u.handle,s:'operative · '+fmt(Math.round(u.infl))+' influence',go:()=>go('ranks')})});
+  S.groups.forEach(g=>{if((g.name+' '+g.desc).toLowerCase().includes(q))hits.push({t:'⬡',l:g.name,s:'base · '+fmt(g.members)+' members',go:()=>go('groups')})});
+  window._searchHits=hits.slice(0,9);
+  d.innerHTML=window._searchHits.length?window._searchHits.map((h,i)=>'<div class="sitem" onclick="searchHit('+i+')"><span>'+h.t+'</span><div><b>'+esc(h.l.slice(0,60))+'</b><div class="tiny">'+esc(h.s)+'</div></div></div>').join(''):'<div class="sitem tiny">No signals match “'+esc(q)+'”</div>';
+  d.classList.add('open');
+}
+function searchHit(i){const h=window._searchHits[i];if(h){$('searchDrop').classList.remove('open');$('searchIn').value='';h.go()}}
+
+/* ---------- GATE / ONBOARD ---------- */
+function gateAgree(){S.ageOk=true;blip(660,.1,'sine',.06);$('gate').classList.remove('open');
+  if(!S.me){$('onboard').classList.add('open')}else{bootApp()}}
+function gateExit(){document.body.innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;background:#05050d;color:#8a8ab5;font-family:monospace;text-align:center;padding:20px"><div><div style="font-size:40px;margin-bottom:14px">🚪</div>The arena respects the law of adulthood.<br>Return when you are 18+. — ADRENAL ARENA</div></div>'}
+function obPreview(){const h=$('obHue').value;$('obAv').style.background='hsl('+h+',90%,60%)'}
+function obSubmit(){
+  let h=$('obHandle').value.trim().slice(0,18);if(!h)h='Operative-'+ri(1000,9999);
+  S.me={handle:h,hue:+$('obHue').value,credits:1000,infl:25,wins:0,losses:0,bot:false,hidden:false,
+   anonDefault:$('obAnon').classList.contains('on'),intention:{x:+$('obEcon').value,y:+$('obSoc').value},joined:Date.now()};
+  $('onboard').classList.remove('open');
+  ledger('+1000','Ignition grant — welcome to the arena');
+  notify('📣','Welcome, '+h+'. 1,000 VC ignition grant loaded. Stake wisely — the pool forgets nothing.');
+  bootApp();save();
+}
+function bootApp(){$('app').style.visibility='visible';updateCredits();updateBell();syncMebar();renderTicker();renderMarquee();renderRightRanks();renderTrend();go('feed');
+  if(!window._loops){window._loops=true;
+    setInterval(engineTick,1000);
+    setInterval(()=>{velCount+=ri(0,2)},500);
+    (function loop(){botAct();setTimeout(loop,ri(2200,5200))})();
+    (function cl(){botChat();setTimeout(cl,ri(8000,16000))})();
+    setInterval(()=>{S.users.forEach(u=>u.infl=Math.max(0,u.infl+rnd(-3,4)))},9000);
+    setInterval(save,12000);
+    window.addEventListener('beforeunload',save);
+  }}
+function syncMebar(){if(!S.me)return;$('meAv').textContent=S.me.handle.slice(0,2).toUpperCase();$('meAv').style.background='hsl('+S.me.hue+',85%,62%)';$('meName').textContent=S.me.hidden?'▓▓▓':S.me.handle}
+
+/* ---------- RIGHT RAIL / TICKER / MARQUEE ---------- */
+function renderTicker(){const t=$('rrTicker');if(!t)return;t.innerHTML=S.ticker.slice(0,8).map(x=>'<div class="tiny" style="border-left:2px solid var(--line2);padding-left:8px;line-height:1.5">'+esc(x)+'</div>').join('')}
+function renderMarquee(){const m=$('marqueeInner');if(!m)return;m.innerHTML=S.ticker.slice(0,8).map(x=>'<b>◆</b> '+esc(x)).join('&nbsp;&nbsp;&nbsp;')}
+function renderRightRanks(){const r=$('rrRanks');if(!r)return;const top=allUsers().sort((a,b)=>b.infl-a.infl).slice(0,5);
+  r.innerHTML=top.map((u,i)=>'<div style="display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px"><span class="rankNum '+(i<3?'top':'')+'">'+(i+1)+'</span>'+avHTML(u.handle,u.hue,22)+'<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(u===S.me?'<b style="color:var(--cy)">'+esc(u===S.me&&u.hidden?'▓▓▓ YOU':u.handle)+'</b>':esc(u.handle))+'</span><span class="mono tiny" style="color:var(--cy)">'+fmt(Math.round(u.infl))+'</span></div>').join('')}
+function renderTrend(){const t=$('rrTrend');if(!t)return;const cats={};S.posts.forEach(p=>cats[p.cat]=(cats[p.cat]||0)+p.va+p.vb+1);
+  t.innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>'<button class="chip" onclick="searchTag(\''+k+'\')">'+esc(k)+'</button>').join('')}
+function searchTag(k){$('searchIn').value=k;searchGo(k);window.scrollTo(0,0)}
+
+/* ---------- MODAL PLUMBING ---------- */
+function openOv(id){$(id).classList.add('open')}
+function closeOv(id){$(id).classList.remove('open')}
+function openRules(){$('rulesBody').innerHTML=RULES_HTML;openOv('rulesOv')}
+function closeAllDrops(){$('notifDrop').classList.remove('open');$('searchDrop').classList.remove('open')}
+
+/* ---------- BOOT ---------- */
+(function boot(){
+  const loaded=load();
+  if(loaded&&loaded.v===1){S=loaded;S.ui.view='feed';S.ui.filter=S.ui.filter||'ALL';S.ui.sort=S.ui.sort||'HOT';S.ui.room=S.ui.room||'global';
+    // reconcile past-due
+    const now=Date.now();S.posts.forEach(p=>{if(p.status==='live'&&now>=p.ends){/* resolved on first engine tick */}});
+    _imgCacheFix();
+  }else{seedState()}
+  $('gateRules').innerHTML=RULES_HTML;
+  document.addEventListener('click',e=>{if(!e.target.closest('#notifDrop')&&!e.target.closest('#bellBtn')&&!e.target.closest('#searchBox')&&!e.target.closest('#searchDrop'))closeAllDrops()});
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('searchIn').focus()}if(e.key==='Escape'){closeAllDrops();['composerOv','rulesOv','giveOv'].forEach(closeOv)}});
+  if(S.ageOk&&S.me){bootApp()}else{$('gate').classList.add('open')}
+})();
+function _imgCacheFix(){ /* regenerate any null (stripped uploaded) images */
+  S.posts.forEach(p=>{if(!p.img){p.img=exhibit(p.id+p.title,(p.cat||'META').toUpperCase());p.isVideo=false}})}
+</script>
+</body>
+</html>

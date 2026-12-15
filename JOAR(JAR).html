@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#05060f">
+<title>Jesus On Air — Radio of the Living Word</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   JESUS ON AIR — visual radio
+   ============================================================ */
+:root{
+  --gold:#f7c948;
+  --gold-2:#ffb347;
+  --violet:#7b5cff;
+  --cyan:#4fd1ff;
+  --ink:#05060f;
+  --txt:#eef1ff;
+  --dim:#98a1c6;
+  --line:rgba(255,255,255,.10);
+  --glass:rgba(14,17,34,.62);
+  --tab-h:64px;
+  --serif:'Cinzel', 'Times New Roman', serif;
+  --sans:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1200px 700px at 50% -10%, rgba(123,92,255,.20), transparent 60%),
+    radial-gradient(900px 600px at 100% 110%, rgba(79,209,255,.12), transparent 60%),
+    radial-gradient(800px 500px at 0% 90%, rgba(247,201,72,.10), transparent 60%),
+    #05060f;
+  color:var(--txt);
+  font-family:var(--sans);
+  overflow:hidden;
+  overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* ---------- background layers ---------- */
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;}
+.aurora{
+  position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(70px);opacity:.55;
+  background:
+    radial-gradient(closest-side, rgba(123,92,255,.35), transparent 70%) 20% 30%/45% 45% no-repeat,
+    radial-gradient(closest-side, rgba(79,209,255,.22), transparent 70%) 78% 22%/40% 40% no-repeat,
+    radial-gradient(closest-side, rgba(247,201,72,.20), transparent 70%) 55% 88%/55% 45% no-repeat;
+  animation:auroraDrift 26s ease-in-out infinite alternate;
+}
+@keyframes auroraDrift{
+  0%{transform:translate3d(0,0,0) scale(1) rotate(0deg);}
+  50%{transform:translate3d(2%, -2%, 0) scale(1.08) rotate(4deg);}
+  100%{transform:translate3d(-2%, 2%, 0) scale(1.03) rotate(-3deg);}
+}
+.grain{
+  position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.6'/></svg>");
+}
+.vignette{
+  position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0,0,0,.55) 100%);
+}
+
+/* ---------- header ---------- */
+.hud{
+  position:fixed;top:0;left:0;right:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(10px + env(safe-area-inset-top)) 18px 10px;
+  background:linear-gradient(180deg, rgba(5,6,15,.92) 0%, rgba(5,6,15,.55) 60%, transparent 100%);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .mark{
+  width:32px;height:32px;border-radius:11px;display:grid;place-items:center;
+  font-size:15px;color:#1a1200;
+  background:linear-gradient(145deg,#ffe89a,var(--gold) 45%,#c98b12);
+  box-shadow:0 0 22px rgba(247,201,72,.55), inset 0 1px 0 rgba(255,255,255,.7);
+  animation:markPulse 4s ease-in-out infinite;
+}
+@keyframes markPulse{0%,100%{box-shadow:0 0 18px rgba(247,201,72,.45), inset 0 1px 0 rgba(255,255,255,.7);}50%{box-shadow:0 0 34px rgba(247,201,72,.85), inset 0 1px 0 rgba(255,255,255,.9);}}
+.wordmark{
+  font-family:var(--serif);font-weight:800;font-size:13px;letter-spacing:.16em;line-height:1.05;
+  display:flex;flex-direction:column;
+}
+.wordmark em{
+  font-style:normal;font-size:9px;letter-spacing:.36em;color:var(--gold);
+  font-family:var(--sans);font-weight:700;
+}
+.onair{
+  display:flex;align-items:center;gap:7px;
+  font-size:9px;font-weight:800;letter-spacing:.14em;
+  padding:7px 11px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--dim);white-space:nowrap;
+}
+.onair .dot{
+  width:7px;height:7px;border-radius:50%;background:#5b6488;transition:.4s;
+}
+.onair.live .dot{background:#ff4d6d;box-shadow:0 0 0 0 rgba(255,77,109,.8);animation:livePulse 1.6s infinite;}
+.onair.live{color:#ffdbe3;border-color:rgba(255,77,109,.4);background:rgba(255,77,109,.10);}
+@keyframes livePulse{
+  0%{box-shadow:0 0 0 0 rgba(255,77,109,.75);}
+  70%{box-shadow:0 0 0 11px rgba(255,77,109,0);}
+  100%{box-shadow:0 0 0 0 rgba(255,77,109,0);}
+}
+
+/* ---------- deck / swipe ---------- */
+#deck{
+  position:fixed;inset:0;z-index:3;overflow:hidden;touch-action:pan-y;
+}
+#track{
+  display:flex;height:100%;width:100%;
+  will-change:transform;
+  transition:transform .52s cubic-bezier(.22,.95,.25,1);
+}
+#track.dragging{transition:none;}
+.panel{
+  flex:0 0 100%;height:100%;overflow-y:auto;overflow-x:hidden;
+  padding:calc(72px + env(safe-area-inset-top)) 18px calc(var(--tab-h) + 42px + env(safe-area-inset-bottom));
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.panel::-webkit-scrollbar{display:none;}
+.panel > *{max-width:620px;margin-left:auto;margin-right:auto;}
+
+/* ---------- shared bits ---------- */
+.card{
+  background:linear-gradient(160deg, rgba(255,255,255,.065), rgba(255,255,255,.02));
+  border:1px solid var(--line);
+  border-radius:22px;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 18px 50px -20px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.07);
+}
+.h2{
+  font-family:var(--serif);font-size:24px;font-weight:800;letter-spacing:.02em;
+  margin:4px 0 16px;line-height:1.15;
+}
+.h2 span{
+  display:block;font-family:var(--sans);font-size:10px;font-weight:700;
+  letter-spacing:.28em;color:var(--gold);margin-top:6px;text-transform:uppercase;
+}
+.btn{
+  font-family:var(--sans);font-weight:800;font-size:13px;letter-spacing:.06em;
+  border:none;border-radius:16px;padding:14px 20px;cursor:pointer;color:#1a1200;
+  background:linear-gradient(145deg,#ffe89a,var(--gold) 50%,#d69a15);
+  box-shadow:0 10px 30px -8px rgba(247,201,72,.7), inset 0 1px 0 rgba(255,255,255,.75);
+  transition:transform .18s ease, box-shadow .25s ease, filter .2s;
+}
+.btn:active{transform:scale(.96);box-shadow:0 4px 14px -6px rgba(247,201,72,.8);}
+.btn.ghost{
+  background:rgba(255,255,255,.06);color:var(--txt);
+  border:1px solid var(--line);box-shadow:none;
+}
+.btn.ghost:active{background:rgba(255,255,255,.12);}
+
+/* ---------- HERO / 3D CROSS ---------- */
+.hero{
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  padding:8px 0 6px;text-align:center;
+}
+.cross-scene{
+  position:relative;width:220px;height:230px;
+  display:grid;place-items:center;
+  perspective:900px;
+  margin-bottom:6px;
+}
+.halo{
+  position:absolute;width:210px;height:210px;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(247,201,72,.42), rgba(247,201,72,.10) 55%, transparent 72%);
+  filter:blur(14px);animation:haloBreath 5.5s ease-in-out infinite;
+}
+@keyframes haloBreath{
+  0%,100%{transform:scale(.92);opacity:.6;}
+  50%{transform:scale(1.10);opacity:1;}
+}
+.ring{
+  position:absolute;border-radius:50%;border:1px solid rgba(247,201,72,.28);
+  width:190px;height:190px;transform:rotateX(74deg);
+  animation:ringSpin 12s linear infinite;
+}
+.ring.r2{width:150px;height:150px;border-color:rgba(123,92,255,.35);animation-duration:8s;animation-direction:reverse;}
+@keyframes ringSpin{from{transform:rotateX(74deg) rotateZ(0);}to{transform:rotateX(74deg) rotateZ(360deg);}}
+
+.cross{
+  position:relative;width:36px;height:160px;
+  transform-style:preserve-3d;
+  animation:crossSpin 16s linear infinite;
+  transform:rotateX(-14deg) rotateY(0deg);
+  filter:drop-shadow(0 0 18px rgba(247,201,72,.55));
+}
+@keyframes crossSpin{
+  from{transform:rotateX(-14deg) rotateY(0deg);}
+  to{transform:rotateX(-14deg) rotateY(360deg);}
+}
+.bar{position:absolute;transform-style:preserve-3d;}
+.bar.v{left:0;top:0;width:36px;height:160px;}
+.bar.h{left:50%;top:38px;width:120px;height:36px;margin-left:-60px;}
+.f{
+  position:absolute;left:50%;top:50%;transform-style:preserve-3d;
+  background:linear-gradient(180deg,#fff3c4,var(--gold) 40%,#b8790c 100%);
+  box-shadow:inset 0 0 14px rgba(255,255,255,.35);
+}
+/* vertical bar faces */
+.bar.v .f{width:36px;height:160px;margin-left:-18px;margin-top:-80px;}
+.bar.v .f.front{transform:translateZ(18px);background:linear-gradient(180deg,#fff6d0,#f7c948 45%,#c08a10);}
+.bar.v .f.back{transform:rotateY(180deg) translateZ(18px);background:linear-gradient(180deg,#e9b83a,#a8720a);}
+.bar.v .f.right{transform:rotateY(90deg) translateZ(18px);background:linear-gradient(180deg,#d8a72c,#8a5c07);}
+.bar.v .f.left{transform:rotateY(-90deg) translateZ(18px);background:linear-gradient(180deg,#c99a24,#6f4a05);}
+.bar.v .f.top,.bar.v .f.bottom{
+  width:36px;height:36px;margin-left:-18px;margin-top:-18px;
+  background:radial-gradient(circle,#fff3c4,#e0ae2e);
+}
+.bar.v .f.top{transform:rotateX(-90deg) translateZ(80px);}
+.bar.v .f.bottom{transform:rotateX(90deg) translateZ(80px);}
+/* horizontal bar faces */
+.bar.h .f{width:120px;height:36px;margin-left:-60px;margin-top:-18px;}
+.bar.h .f.front{transform:translateZ(18px);background:linear-gradient(180deg,#fff6d0,#f7c948 45%,#c08a10);}
+.bar.h .f.back{transform:rotateY(180deg) translateZ(18px);background:linear-gradient(180deg,#e9b83a,#a8720a);}
+.bar.h .f.right{width:36px;height:36px;margin-left:-18px;margin-top:-18px;transform:rotateY(90deg) translateZ(60px);background:linear-gradient(180deg,#d8a72c,#8a5c07);}
+.bar.h .f.left{width:36px;height:36px;margin-left:-18px;margin-top:-18px;transform:rotateY(-90deg) translateZ(60px);background:linear-gradient(180deg,#c99a24,#6f4a05);}
+.bar.h .f.top{height:36px;transform:rotateX(-90deg) translateZ(18px);background:linear-gradient(90deg,#e9b83a,#fff3c4,#e9b83a);}
+.bar.h .f.bottom{height:36px;transform:rotateX(90deg) translateZ(18px);background:linear-gradient(90deg,#a8720a,#d8a72c,#a8720a);}
+
+.title{
+  font-family:var(--serif);font-weight:800;font-size:clamp(30px,9vw,46px);
+  letter-spacing:.06em;margin:6px 0 0;line-height:.98;
+  background:linear-gradient(180deg,#fffdf4,#ffe9a8 42%,var(--gold) 68%,#b57c0d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 26px rgba(247,201,72,.35));
+}
+.title span{
+  display:block;font-size:.42em;letter-spacing:.42em;
+  background:linear-gradient(90deg,var(--cyan),var(--violet),var(--gold));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin-top:8px;padding-left:.42em;
+}
+.sub{
+  color:var(--dim);font-size:12.5px;line-height:1.6;margin:14px 0 0;max-width:320px;
+}
+
+/* ---------- player ---------- */
+.player{margin-top:22px;padding:16px 16px 14px;position:relative;overflow:hidden;}
+.viz{width:100%;height:62px;display:block;border-radius:14px;}
+.nowplay{display:flex;align-items:center;gap:12px;margin-top:12px;}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px;width:26px;flex:0 0 auto;}
+.eq i{
+  display:block;width:4px;border-radius:2px;background:linear-gradient(180deg,var(--gold),var(--gold-2));
+  height:20%;animation:eqB 1s ease-in-out infinite;
+}
+.eq i:nth-child(2){animation-delay:.18s;background:linear-gradient(180deg,var(--cyan),var(--violet));}
+.eq i:nth-child(3){animation-delay:.36s;}
+@keyframes eqB{0%,100%{height:20%;}50%{height:100%;}}
+.player.paused .eq i{animation-play-state:paused;height:22%;}
+.nowplay strong{display:block;font-size:13.5px;font-weight:700;letter-spacing:.01em;}
+.nowplay span{display:block;font-size:10.5px;color:var(--dim);margin-top:3px;letter-spacing:.04em;}
+.controls{display:flex;align-items:center;gap:14px;margin-top:14px;}
+.play{
+  width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;flex:0 0 auto;
+  display:grid;place-items:center;font-size:19px;color:#1a1200;padding-left:3px;
+  background:linear-gradient(145deg,#ffe89a,var(--gold) 50%,#d69a15);
+  box-shadow:0 0 0 0 rgba(247,201,72,.6), 0 14px 34px -12px rgba(247,201,72,.9), inset 0 1px 0 rgba(255,255,255,.8);
+  transition:transform .2s cubic-bezier(.3,1.6,.5,1);
+}
+.play:active{transform:scale(.92);}
+.play.playing{animation:playRing 2.4s ease-out infinite;padding-left:0;}
+@keyframes playRing{
+  0%{box-shadow:0 0 0 0 rgba(247,201,72,.55), 0 14px 34px -12px rgba(247,201,72,.9), inset 0 1px 0 rgba(255,255,255,.8);}
+  100%{box-shadow:0 0 0 24px rgba(247,201,72,0), 0 14px 34px -12px rgba(247,201,72,.9), inset 0 1px 0 rgba(255,255,255,.8);}
+}
+.vol{flex:1;display:flex;align-items:center;gap:10px;}
+.vol input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold) 0%,var(--gold) 70%,rgba(255,255,255,.14) 70%);
+  outline:none;cursor:pointer;
+}
+.vol input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#fff6d4;box-shadow:0 0 14px rgba(247,201,72,.9);border:2px solid var(--gold);
+}
+.vol input[type=range]::-moz-range-thumb{
+  width:16px;height:16px;border-radius:50%;background:#fff6d4;border:2px solid var(--gold);
+}
+
+/* ---------- chips ---------- */
+.chips{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap;justify-content:center;}
+.chip{
+  border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--txt);
+  font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.03em;
+  padding:10px 14px;border-radius:999px;cursor:pointer;
+  transition:transform .16s ease, background .25s, border-color .25s;
+}
+.chip:active{transform:scale(.94);}
+.chip.on{background:rgba(247,201,72,.16);border-color:rgba(247,201,72,.5);color:#ffe9a8;}
+
+/* ---------- ticker ---------- */
+.ticker{margin-top:16px;padding:12px 0;overflow:hidden;position:relative;}
+.ticker::before,.ticker::after{
+  content:'';position:absolute;top:0;bottom:0;width:36px;z-index:2;pointer-events:none;
+}
+.ticker::before{left:0;background:linear-gradient(90deg,#0a0c1a,transparent);}
+.ticker::after{right:0;background:linear-gradient(270deg,#0a0c1a,transparent);}
+.ticker-track{
+  display:flex;gap:44px;white-space:nowrap;width:max-content;
+  animation:marquee 46s linear infinite;
+  font-size:12px;color:#cfd6f5;letter-spacing:.02em;
+}
+.ticker-track b{color:var(--gold);font-weight:800;letter-spacing:.12em;font-size:10px;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ---------- WORD tab ---------- */
+.flipcard{perspective:1400px;height:296px;margin-bottom:16px;}
+.flip-inner{
+  position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .85s cubic-bezier(.2,.9,.2,1);
+}
+.flipcard.flipped .flip-inner{transform:rotateY(180deg);}
+.face{
+  position:absolute;inset:0;border-radius:24px;padding:24px 22px;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+  border:1px solid var(--line);
+  background:linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.02));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 24px 60px -26px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.08);
+  cursor:pointer;overflow:hidden;
+}
+.face::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 20% 0%, rgba(247,201,72,.14), transparent 60%);
+}
+.face.back{
+  transform:rotateY(180deg);
+  background:linear-gradient(160deg, rgba(123,92,255,.20), rgba(79,209,255,.07));
+}
+.ref{
+  font-family:var(--sans);font-size:10px;font-weight:800;letter-spacing:.28em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:14px;
+}
+.verse{
+  font-family:var(--serif);font-size:17.5px;line-height:1.62;margin:0;
+  color:#f2f5ff;font-weight:600;
+}
+.hint{
+  margin-top:auto;padding-top:16px;font-size:10px;letter-spacing:.18em;
+  color:var(--dim);text-transform:uppercase;font-weight:700;
+}
+.amen{
+  margin-top:18px;align-self:flex-start;
+  border:1px solid rgba(247,201,72,.5);background:rgba(247,201,72,.14);
+  color:#ffe9a8;font-family:var(--sans);font-weight:800;font-size:11.5px;
+  letter-spacing:.12em;padding:11px 16px;border-radius:14px;cursor:pointer;
+}
+.amen:active{transform:scale(.95);}
+
+.verse-strip{
+  display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;margin:0 -2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.verse-strip::-webkit-scrollbar{display:none;}
+.vchip{
+  flex:0 0 auto;padding:11px 15px;border-radius:14px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.045);
+  color:var(--dim);font-size:11.5px;font-weight:700;letter-spacing:.05em;
+  transition:.22s;font-family:var(--sans);
+}
+.vchip.on{background:rgba(247,201,72,.15);border-color:rgba(247,201,72,.55);color:#ffe9a8;}
+.vchip:active{transform:scale(.94);}
+
+.row{display:flex;gap:10px;margin-top:4px;}
+.row .btn{flex:1;}
+
+/* ---------- PRAYER ---------- */
+.prayer-form{padding:16px;display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.prayer-form input,.prayer-form textarea{
+  width:100%;background:rgba(0,0,0,.32);border:1px solid var(--line);
+  border-radius:14px;padding:13px 14px;color:var(--txt);font-family:var(--sans);
+  font-size:13px;outline:none;resize:none;transition:.25s;
+}
+.prayer-form textarea{min-height:80px;line-height:1.5;}
+.prayer-form input:focus,.prayer-form textarea:focus{
+  border-color:rgba(247,201,72,.55);box-shadow:0 0 0 3px rgba(247,201,72,.12);
+}
+.prayer-form input::placeholder,.prayer-form textarea::placeholder{color:#6c7599;}
+
+.wall{display:grid;gap:11px;}
+.prayer{
+  padding:15px 16px;border-radius:18px;position:relative;overflow:hidden;
+  border:1px solid var(--line);
+  background:linear-gradient(150deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  animation:riseIn .5s cubic-bezier(.2,.9,.25,1) both;
+}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}
+.prayer .who{
+  font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--gold);
+  text-transform:uppercase;display:flex;align-items:center;gap:8px;
+}
+.flame{
+  width:9px;height:14px;border-radius:50% 50% 40% 40%;
+  background:radial-gradient(circle at 50% 70%, #fff3c4, #ffb347 55%, #ff6b2c 100%);
+  box-shadow:0 0 12px rgba(255,150,60,.9);
+  animation:flick 1.4s ease-in-out infinite;
+  flex:0 0 auto;
+}
+@keyframes flick{
+  0%,100%{transform:scaleY(1) translateY(0);opacity:.95;}
+  50%{transform:scaleY(1.18) translateY(-2px);opacity:1;}
+}
+.prayer p{margin:9px 0 0;font-size:13px;line-height:1.55;color:#dfe4fb;}
+.prayer .when{margin-top:9px;font-size:9.5px;letter-spacing:.14em;color:#5f688c;text-transform:uppercase;}
+.empty{
+  text-align:center;color:var(--dim);font-size:12px;padding:26px 10px;line-height:1.7;
+}
+
+/* ---------- RADIO / stations ---------- */
+.station{
+  display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:18px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);
+  cursor:pointer;margin-bottom:10px;transition:.25s;position:relative;overflow:hidden;
+}
+.station:active{transform:scale(.985);}
+.station.on{
+  border-color:rgba(247,201,72,.55);
+  background:linear-gradient(120deg, rgba(247,201,72,.16), rgba(123,92,255,.10));
+  box-shadow:0 0 30px -8px rgba(247,201,72,.45);
+}
+.station .ico{
+  width:42px;height:42px;border-radius:14px;flex:0 0 auto;display:grid;place-items:center;
+  font-size:17px;background:rgba(255,255,255,.07);border:1px solid var(--line);
+}
+.station.on .ico{background:rgba(247,201,72,.20);border-color:rgba(247,201,72,.4);}
+.station .meta{flex:1;min-width:0;}
+.station .meta b{display:block;font-size:13px;font-weight:700;letter-spacing:.01em;}
+.station .meta small{display:block;font-size:10.5px;color:var(--dim);margin-top:4px;line-height:1.45;}
+.station .live-tag{
+  font-size:8.5px;font-weight:800;letter-spacing:.16em;color:#ffdbe3;
+  border:1px solid rgba(255,77,109,.45);background:rgba(255,77,109,.14);
+  padding:4px 8px;border-radius:999px;flex:0 0 auto;
+}
+
+/* ---------- ABOUT ---------- */
+.about-card{padding:22px;margin-bottom:14px;}
+.about-card p{font-size:13px;line-height:1.75;color:#c9d0ee;margin:0 0 12px;}
+.about-card p:last-child{margin-bottom:0;}
+.about-card .gold{color:var(--gold);font-weight:700;}
+.big-verse{
+  font-family:var(--serif);font-size:16px;line-height:1.7;color:#f2f5ff;
+  padding:20px;border-radius:20px;border:1px solid rgba(247,201,72,.28);
+  background:linear-gradient(150deg, rgba(247,201,72,.11), rgba(255,255,255,.02));
+  margin-bottom:14px;
+}
+.big-verse small{display:block;margin-top:12px;font-family:var(--sans);font-size:9.5px;letter-spacing:.24em;color:var(--gold);font-weight:800;}
+
+/* ---------- tabs ---------- */
+.tabs{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(12px + env(safe-area-inset-bottom));
+  width:min(560px, calc(100% - 24px));height:var(--tab-h);
+  display:grid;grid-template-columns:repeat(5,1fr);
+  background:rgba(10,12,26,.78);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--line);border-radius:22px;z-index:35;
+  box-shadow:0 22px 60px -20px rgba(0,0,0,1), inset 0 1px 0 rgba(255,255,255,.07);
+  overflow:hidden;
+}
+.tabs .pill{
+  position:absolute;top:6px;left:6px;
+  width:calc((100% - 12px)/5);height:calc(100% - 12px);
+  border-radius:16px;
+  background:linear-gradient(180deg, rgba(247,201,72,.24), rgba(247,201,72,.05));
+  border:1px solid rgba(247,201,72,.38);
+  box-shadow:inset 0 0 24px rgba(247,201,72,.22), 0 8px 24px -10px rgba(247,201,72,.6);
+  transition:transform .45s cubic-bezier(.22,.95,.25,1);
+  pointer-events:none;
+}
+.tabs button{
+  position:relative;z-index:1;background:none;border:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:#6d7699;font-family:var(--sans);font-size:8.8px;font-weight:800;letter-spacing:.12em;
+  transition:color .3s;
+  padding:0;
+}
+.tabs button .ic{font-size:16px;line-height:1;transition:transform .35s cubic-bezier(.3,1.5,.5,1);}
+.tabs button.on{color:#ffe9a8;}
+.tabs button.on .ic{transform:translateY(-1px) scale(1.14);}
+
+/* ---------- focus mode ---------- */
+.focus{
+  position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:28px;
+  background:radial-gradient(circle at 50% 45%, rgba(30,22,60,.92), rgba(3,4,10,.97));
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  opacity:0;pointer-events:none;transition:opacity .5s ease;
+}
+.focus.on{opacity:1;pointer-events:auto;}
+.focus-inner{max-width:560px;text-align:center;transform:scale(.94);transition:transform .6s cubic-bezier(.2,.9,.25,1);}
+.focus.on .focus-inner{transform:scale(1);}
+.f-verse{
+  font-family:var(--serif);font-size:clamp(20px,5.2vw,30px);line-height:1.55;
+  color:#fff;margin:0 0 22px;font-weight:600;
+  text-shadow:0 0 44px rgba(247,201,72,.35);
+}
+.f-ref{
+  display:block;font-family:var(--sans);font-size:11px;font-weight:800;
+  letter-spacing:.3em;color:var(--gold);text-transform:uppercase;
+}
+.focus small{display:block;margin-top:34px;font-size:10px;letter-spacing:.22em;color:#5f688c;text-transform:uppercase;}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(var(--tab-h) + 30px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 22px);z-index:70;
+  background:rgba(20,24,46,.96);border:1px solid rgba(247,201,72,.4);
+  color:#ffe9a8;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+  padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;
+  transition:.4s cubic-bezier(.2,.9,.25,1);max-width:88vw;text-align:center;
+  box-shadow:0 20px 50px -18px rgba(0,0,0,1);
+}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="sky"></canvas>
+<div class="aurora"></div>
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<header class="hud">
+  <div class="brand">
+    <span class="mark">✝</span>
+    <span class="wordmark">JESUS<em>ON AIR</em></span>
+  </div>
+  <div class="onair" id="hudPill"><span class="dot"></span><span id="hudState">WORD MODE</span></div>
+</header>
+
+<main id="deck">
+  <div id="track">
+
+    <!-- ============ LIVE ============ -->
+    <section class="panel" id="p-live">
+      <div class="hero">
+        <div class="cross-scene">
+          <div class="halo"></div>
+          <div class="ring"></div>
+          <div class="ring r2"></div>
+          <div class="cross" id="cross3d">
+            <div class="bar v">
+              <div class="f front"></div><div class="f back"></div>
+              <div class="f right"></div><div class="f left"></div>
+              <div class="f top"></div><div class="f bottom"></div>
+            </div>
+            <div class="bar h">
+              <div class="f front"></div><div class="f back"></div>
+              <div class="f right"></div><div class="f left"></div>
+              <div class="f top"></div><div class="f bottom"></div>
+            </div>
+          </div>
+        </div>
+        <h1 class="title">JESUS<span>ON AIR</span></h1>
+        <p class="sub">The Word, alive — worship, prayer &amp; scripture streaming straight to your heart.</p>
+      </div>
+
+      <div class="card player paused" id="playerCard">
+        <canvas class="viz" id="viz"></canvas>
+        <div class="nowplay">
+          <div class="eq"><i></i><i></i><i></i></div>
+          <div style="min-width:0">
+            <strong id="trackTitle">Throne Room Worship</strong>
+            <span id="trackSub">Live pad · generated on your device</span>
+          </div>
+        </div>
+        <div class="controls">
+          <button class="play" id="playBtn" aria-label="Play">▶</button>
+          <div class="vol"><input type="range" id="vol" min="0" max="100" value="72" aria-label="Volume"></div>
+        </div>
+      </div>
+
+      <div class="chips">
+        <button class="chip on" data-mood="worship">🎶 Worship</button>
+        <button class="chip" data-mood="still">🌊 Still Waters</button>
+        <button class="chip" data-mood="deep">🕯️ Deep Prayer</button>
+        <button class="chip" data-mood="read">📖 Read Aloud</button>
+      </div>
+
+      <div class="card ticker">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+    </section>
+
+    <!-- ============ WORD ============ -->
+    <section class="panel" id="p-word">
+      <h2 class="h2">The Word<span>alive &amp; active</span></h2>
+
+      <div class="flipcard" id="flipCard">
+        <div class="flip-inner">
+          <div class="face front">
+            <span class="ref" id="vRef">John 3:16</span>
+            <p class="verse" id="vText">Loading…</p>
+            <span class="hint">tap to reflect</span>
+          </div>
+          <div class="face back">
+            <span class="ref">Reflection</span>
+            <p class="verse" id="vThink">…</p>
+            <button class="amen" id="amenBtn">Amen 🙏</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="verse-strip" id="verseStrip"></div>
+
+      <div class="row">
+        <button class="btn ghost" id="focusBtn">⛶ Focus Mode</button>
+        <button class="btn ghost" id="readBtn">🔊 Read Aloud</button>
+      </div>
+    </section>
+
+    <!-- ============ PRAYER ============ -->
+    <section class="panel" id="p-prayer">
+      <h2 class="h2">Prayer Wall<span>light a candle</span></h2>
+
+      <form class="card prayer-form" id="prayerForm">
+        <input id="prayerName" placeholder="Your name (optional)" maxlength="24" autocomplete="off">
+        <textarea id="prayerText" placeholder="What's on your heart? He is listening…" maxlength="160" required></textarea>
+        <button class="btn" type="submit">🕯️ Light a candle</button>
+      </form>
+
+      <div class="wall" id="wall"></div>
+    </section>
+
+    <!-- ============ RADIO ============ -->
+    <section class="panel" id="p-radio">
+      <h2 class="h2">Stations<span>choose your atmosphere</span></h2>
+      <div id="stationList"></div>
+
+      <form class="card prayer-form" id="addStation" style="margin-top:16px">
+        <input id="stName" placeholder="Station name" maxlength="30" autocomplete="off">
+        <input id="stUrl" placeholder="https://your-stream-url.mp3" autocomplete="off">
+        <button class="btn ghost" type="submit">＋ Add online stream</button>
+      </form>
+
+      <div class="about-card card">
+        <p><span class="gold">Offline first.</span> Everything on this page — worship pad, scripture, prayer wall, reflections — is generated right here on your device. No internet? No problem. The Word still goes out.</p>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="panel" id="p-about">
+      <h2 class="h2">Why On Air<span>the mission</span></h2>
+
+      <div class="big-verse">
+        “And this gospel of the kingdom shall be preached in all the world for a witness unto all nations; and then shall the end come.”
+        <small>Matthew 24:14</small>
+      </div>
+
+      <div class="card about-card">
+        <p><span class="gold">Jesus On Air</span> exists for one reason: to keep the name of Jesus lifted and the Word of God in front of your eyes and ears — in a world that scrolls past everything.</p>
+        <p>No noise for noise's sake. Every animation, every sound, every verse points to Him. Worship when you wake. Scripture when you're anxious. Prayer when you're broken. Focus when you need silence.</p>
+        <p>It works <span class="gold">offline</span> because the gospel doesn't need a signal — and <span class="gold">online</span> so you can add your own church stream and share it with someone who needs hope today.</p>
+      </div>
+
+      <div class="card about-card">
+        <p style="font-size:11px;letter-spacing:.14em;color:#7c85ab;text-transform:uppercase;font-weight:800;margin:0">Scripture text · King James Version (public domain)</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<nav class="tabs" id="tabs">
+  <div class="pill" id="pill"></div>
+  <button class="on" data-i="0"><span class="ic">📡</span>LIVE</button>
+  <button data-i="1"><span class="ic">📖</span>WORD</button>
+  <button data-i="2"><span class="ic">🙏</span>PRAYER</button>
+  <button data-i="3"><span class="ic">🎚️</span>RADIO</button>
+  <button data-i="4"><span class="ic">✝️</span>ABOUT</button>
+</nav>
+
+<div class="focus" id="focus">
+  <div class="focus-inner">
+    <p class="f-verse" id="fVerse"></p>
+    <span class="f-ref" id="fRef"></span>
+    <small>tap anywhere to return</small>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   JESUS ON AIR — engine
+   ============================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- DATA ---------------- */
+const VERSES = [
+  { ref:'John 3:16',
+    text:'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.',
+    think:'Love moved first. Before you prayed, before you believed, before you were born — He gave. You are not an afterthought; you are the reason for the cross.' },
+  { ref:'Psalm 23:1',
+    text:'The LORD is my shepherd; I shall not want.',
+    think:'One sentence, infinite peace. If He leads, you lack nothing that matters. Rest today in the Shepherd, not in the outcome.' },
+  { ref:'Philippians 4:13',
+    text:'I can do all things through Christ which strengtheneth me.',
+    think:'Not "I can do all things" — but "through Christ." The strength is not yours to manufacture. It is His to supply, moment by moment.' },
+  { ref:'Jeremiah 29:11',
+    text:'For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.',
+    think:'Even in exile, God had a plan. Your current chapter is not the end of the story — He is writing an expected end.' },
+  { ref:'Isaiah 41:10',
+    text:'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee.',
+    think:'Five promises in one verse. Count them. Then let fear lose its grip — it was never fighting an equal.' },
+  { ref:'Romans 8:28',
+    text:'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.',
+    think:'"All things" — not just the good ones. The delay, the loss, the closed door. He is weaving what you cannot yet see.' },
+  { ref:'Proverbs 3:5',
+    text:'Trust in the LORD with all thine heart; and lean not unto thine own understanding.',
+    think:'Your understanding is a lamp; His wisdom is the sun. You were never asked to figure it all out — only to trust.' },
+  { ref:'Joshua 1:9',
+    text:'Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.',
+    think:'Courage is not the absence of fear — it is the presence of God. And He says: wherever you go, I go.' },
+  { ref:'Matthew 11:28',
+    text:'Come unto me, all ye that labour and are heavy laden, and I will give you rest.',
+    think:'The invitation is not to the strong. It is to the tired. Come as you are — He will not send you away.' },
+  { ref:'Psalm 46:10',
+    text:'Be still, and know that I am God.',
+    think:'Stillness is an act of faith. Stop striving for sixty seconds and let the truth settle: He is God, and you are held.' },
+  { ref:'1 John 4:8',
+    text:'He that loveth not knoweth not God; for God is love.',
+    think:'God is not merely loving — He is love itself. Every true love you have ever felt is a shadow of Him.' },
+  { ref:'Revelation 3:20',
+    text:'Behold, I stand at the door, and knock: if any man hear my voice, and open the door, I will come in to him, and will sup with him, and he with me.',
+    think:'He is still knocking. Not barging in — knocking. The handle is on your side of the door.' }
+];
+
+const MOODS = {
+  worship: { label:'Throne Room Worship', sub:'Live pad · generated on your device',
+             chords: [[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]],
+             cutoff: 1250, bell:[1700,4000], icon:'🎶' },
+  still:   { label:'Still Waters', sub:'Soft ambient · rest for your soul',
+             chords: [[45,52,57,60],[41,48,53,57],[43,50,55,58],[38,45,50,53]],
+             cutoff: 820, bell:[3000,6200], icon:'🌊' },
+  deep:    { label:'Deep Prayer', sub:'Low drone · a room for intercession',
+             chords: [[38,45,50,53],[36,43,48,52],[41,48,53,57],[43,50,55,58]],
+             cutoff: 520, bell:[4200,8000], icon:'🕯️' },
+  read:    { label:'Scripture Reader', sub:'The Word, spoken aloud',
+             chords: [[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]],
+             cutoff: 700, bell:[4000,8000], icon:'📖' }
+};
+
+/* ---------------- TOAST ---------------- */
+let toastT;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('on'), 2600);
+}
+
+/* ============================================================
+   SKY CANVAS
+   ============================================================ */
+const sky = $('#sky');
+const sctx = sky.getContext('2d');
+let SW = 0, SH = 0, DPR = 1;
+let stars = [];
+
+function sizeSky(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  SW = sky.width  = Math.floor(innerWidth  * DPR);
+  SH = sky.height = Math.floor(innerHeight * DPR);
+  sky.style.width  = innerWidth + 'px';
+  sky.style.height = innerHeight + 'px';
+  buildStars();
+}
+function buildStars(){
+  const count = Math.min(150, Math.floor((innerWidth * innerHeight) / 12000));
+  stars = [];
+  for (let i = 0; i < count; i++){
+    stars.push({
+      x: Math.random() * SW,
+      y: Math.random() * SH,
+      r: (Math.random() * 1.5 + .35) * DPR,
+      vy: -(Math.random() * .18 + .04) * DPR,
+      vx: (Math.random() - .5) * .06 * DPR,
+      a: Math.random() * .7 + .18,
+      tw: Math.random() * Math.PI * 2,
+      tws: Math.random() * .022 + .006,
+      hue: Math.random() < .16 ? 'gold' : (Math.random() < .3 ? 'cyan' : 'white')
+    });
+  }
+}
+function drawSky(){
+  sctx.clearRect(0, 0, SW, SH);
+  for (let i = 0; i < stars.length; i++){
+    const s = stars[i];
+    s.y += s.vy; s.x += s.vx; s.tw += s.tws;
+    if (s.y < -8) { s.y = SH + 8; s.x = Math.random() * SW; }
+    if (s.x < -8) s.x = SW + 8;
+    if (s.x > SW + 8) s.x = -8;
+    const alpha = s.a * (0.55 + 0.45 * Math.sin(s.tw));
+    let col = '255,255,255';
+    if (s.hue === 'gold') col = '247,201,72';
+    if (s.hue === 'cyan') col = '79,209,255';
+    sctx.beginPath();
+    sctx.fillStyle = 'rgba(' + col + ',' + alpha.toFixed(3) + ')';
+    sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    sctx.fill();
+  }
+}
+
+/* ============================================================
+   AUDIO ENGINE (generated worship pad)
+   ============================================================ */
+const Engine = (function(){
+  let ctx = null, master = null, analyser = null, filter = null;
+  let voices = [], started = false, playing = false;
+  let bellTimer = null, chordTimer = null, ci = 0;
+  let mood = 'worship';
+  let vol = 0.72;
+  const freqData = new Uint8Array(128);
+
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function impulse(dur, decay){
+    const rate = ctx.sampleRate, len = Math.floor(rate * dur);
+    const buf = ctx.createBuffer(2, len, rate);
+    for (let c = 0; c < 2; c++){
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++){
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      }
+    }
+    return buf;
+  }
+
+  function build(){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+
+    master = ctx.createGain();
+    master.gain.value = 0;
+
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.82;
+
+    master.connect(analyser);
+    analyser.connect(ctx.destination);
+
+    // reverb
+    const conv = ctx.createConvolver();
+    conv.buffer = impulse(2.8, 2.6);
+    const wet = ctx.createGain(); wet.gain.value = 0.55;
+    conv.connect(wet); wet.connect(master);
+
+    const bus = ctx.createGain(); bus.gain.value = 0.9;
+    bus.connect(master);
+    const send = ctx.createGain(); send.gain.value = 0.45;
+    bus.connect(send); send.connect(conv);
+
+    filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = MOODS[mood].cutoff;
+    filter.Q.value = 0.7;
+    filter.connect(bus);
+
+    // slow filter LFO
+    const flfo = ctx.createOscillator();
+    flfo.frequency.value = 0.045;
+    const fgain = ctx.createGain();
+    fgain.gain.value = 380;
+    flfo.connect(fgain); fgain.connect(filter.frequency);
+    flfo.start();
+
+    // pad voices
+    voices = [];
+    for (let i = 0; i < 4; i++){
+      const g = ctx.createGain();
+      g.gain.value = 0.055;
+      g.connect(filter);
+
+      const o1 = ctx.createOscillator();
+      o1.type = 'triangle'; o1.detune.value = -7;
+      const o2 = ctx.createOscillator();
+      o2.type = 'sawtooth'; o2.detune.value = 7;
+
+      const mix = ctx.createGain();
+      mix.gain.value = 0.5;
+      o1.connect(mix); o2.connect(mix); mix.connect(g);
+
+      o1.start(); o2.start();
+      voices.push({ g: g, o1: o1, o2: o2 });
+    }
+
+    // air / breath noise
+    const nlen = Math.floor(ctx.sampleRate * 3);
+    const nbuf = ctx.createBuffer(1, nlen, ctx.sampleRate);
+    const nd = nbuf.getChannelData(0);
+    for (let i = 0; i < nlen; i++) nd[i] = (Math.random() * 2 - 1) * 0.35;
+    const noise = ctx.createBufferSource();
+    noise.buffer = nbuf; noise.loop = true;
+    const nf = ctx.createBiquadFilter();
+    nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = 0.6;
+    const ng = ctx.createGain(); ng.gain.value = 0.02;
+    noise.connect(nf); nf.connect(ng); ng.connect(bus);
+    noise.start();
+
+    applyChord(0, ctx.currentTime + 0.1);
+    started = true;
+    return true;
+  }
+
+  function applyChord(i, t){
+    const list = MOODS[mood].chords;
+    ci = ((i % list.length) + list.length) % list.length;
+    const notes = list[ci];
+    voices.forEach((v, k) => {
+      const f = mtof(notes[k]);
+      v.o1.frequency.setTargetAtTime(f, t, 0.7);
+      v.o2.frequency.setTargetAtTime(f, t, 0.7);
+    });
+  }
+
+  function bell(){
+    if (!playing || !ctx) return;
+    const notes = MOODS[mood].chords[ci];
+    const midi = notes[Math.floor(Math.random() * notes.length)] + 12;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = mtof(midi);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.10, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+    o.connect(g);
+    g.connect(master);
+    o.start(t); o.stop(t + 2.7);
+
+    const r = MOODS[mood].bell;
+    bellTimer = setTimeout(bell, r[0] + Math.random() * (r[1] - r[0]));
+  }
+
+  function startTimers(){
+    clearInterval(chordTimer); clearTimeout(bellTimer);
+    chordTimer = setInterval(() => {
+      if (!ctx || !playing) return;
+      applyChord(ci + 1, ctx.currentTime + 0.05);
+    }, 8200);
+    bellTimer = setTimeout(bell, 1400);
+  }
+  function stopTimers(){
+    clearInterval(chordTimer); clearTimeout(bellTimer);
+    chordTimer = null; bellTimer = null;
+  }
+
+  const api = {
+    get playing(){ return playing; },
+    get analyser(){ return analyser; },
+    get data(){ return freqData; },
+    get mood(){ return mood; },
+
+    async play(){
+      if (!started){ if (!build()) { toast('Audio not supported here'); return false; } }
+      if (ctx.state === 'suspended') await ctx.resume();
+      playing = true;
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.linearRampToValueAtTime(vol * 0.9, t + 1.2);
+      startTimers();
+      return true;
+    },
+    pause(){
+      if (!ctx) return;
+      playing = false;
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setValueAtTime(master.gain.value, t);
+      master.gain.linearRampToValueAtTime(0, t + 0.7);
+      stopTimers();
+    },
+    setVolume(v){
+      vol = Math.max(0, Math.min(1, v));
+      if (ctx && playing){
+        master.gain.setTargetAtTime(vol * 0.9, ctx.currentTime, 0.08);
+      }
+    },
+    setMood(m){
+      if (!MOODS[m]) return;
+      mood = m;
+      if (ctx){
+        filter.frequency.setTargetAtTime(MOODS[m].cutoff, ctx.currentTime, 0.8);
+        applyChord(0, ctx.currentTime + 0.05);
+        if (playing) { stopTimers(); startTimers(); }
+      }
+    }
+  };
+  return api;
+})();
+
+/* ============================================================
+   VISUALIZER
+   ============================================================ */
+const viz = $('#viz');
+const vctx = viz.getContext('2d');
+let vw = 0, vh = 0;
+
+function sizeViz(){
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  const r = viz.getBoundingClientRect();
+  vw = viz.width  = Math.max(1, Math.floor(r.width * d));
+  vh = viz.height = Math.max(1, Math.floor(r.height * d));
+}
+let vizPhase = 0;
+
+function drawViz(){
+  vizPhase += 0.02;
+  vctx.clearRect(0, 0, vw, vh);
+
+  const analyser = Engine.analyser;
+  const N = 34;
+  let values = new Array(N).fill(0);
+
+  if (analyser && Engine.playing){
+    const data = Engine.data;
+    analyser.getByteFrequencyData(data);
+    const usable = Math.floor(data.length * 0.72);
+    for (let i = 0; i < N; i++){
+      const idx = Math.floor(Math.pow(i / N, 1.25) * usable);
+      values[i] = data[idx] / 255;
+    }
+  } else {
+    for (let i = 0; i < N; i++){
+      values[i] = 0.07 + 0.05 * Math.sin(vizPhase + i * 0.42) * Math.cos(vizPhase * 0.7 + i * 0.2);
+    }
+  }
+
+  const gap = vw / N;
+  const bw = Math.max(2, gap * 0.55);
+  const grad = vctx.createLinearGradient(0, 0, vw, 0);
+  grad.addColorStop(0,   'rgba(247,201,72,0.95)');
+  grad.addColorStop(0.45,'rgba(255,179,71,0.95)');
+  grad.addColorStop(0.75,'rgba(123,92,255,0.95)');
+  grad.addColorStop(1,   'rgba(79,209,255,0.95)');
+
+  vctx.fillStyle = grad;
+  vctx.shadowBlur = 14;
+  vctx.shadowColor = 'rgba(247,201,72,0.5)';
+
+  for (let i = 0; i < N; i++){
+    const v = Math.max(0.03, values[i]);
+    const h = v * vh * 0.94;
+    const x = i * gap + (gap - bw) / 2;
+    const y = vh - h;
+    const r = Math.min(bw / 2, 4 * (vw / 300));
+    vctx.beginPath();
+    if (vctx.roundRect) vctx.roundRect(x, y, bw, h, r);
+    else vctx.rect(x, y, bw, h);
+    vctx.fill();
+  }
+  vctx.shadowBlur = 0;
+}
+
+/* ============================================================
+   MASTER RENDER LOOP
+   ============================================================ */
+let lastSky = 0;
+function loop(t){
+  requestAnimationFrame(loop);
+  if (t - lastSky > 32){ drawSky(); lastSky = t; }
+  drawViz();
+}
+
+/* ============================================================
+   TABS + SWIPE
+   ============================================================ */
+const deck = $('#deck');
+const track = $('#track');
+const tabsEl = $('#tabs');
+const pill = $('#pill');
+const tabBtns = $$('#tabs button');
+const panels = $$('.panel');
+
+let idx = 0;
+const COUNT = panels.length;
+let dragging = false, startX = 0, startY = 0, dx = 0, axis = null, suppressClick = false;
+let startTime = 0;
+
+function deckWidth(){ return deck.clientWidth; }
+
+function applyTransform(px, animate){
+  track.classList.toggle('dragging', !animate);
+  track.style.transform = 'translate3d(' + px + 'px,0,0)';
+}
+function snap(animate){
+  applyTransform(-idx * deckWidth(), animate !== false);
+}
+function goTo(i, animate){
+  idx = Math.max(0, Math.min(COUNT - 1, i));
+  tabBtns.forEach((b, k) => b.classList.toggle('on', k === idx));
+  pill.style.transform = 'translateX(' + (idx * 100) + '%)';
+  applyTransform(-idx * deckWidth(), animate !== false);
+  const p = panels[idx];
+  if (p) p.scrollTop = 0;
+}
+
+deck.addEventListener('pointerdown', e => {
+  if (e.target.closest('input, textarea, select, .no-swipe')) return;
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  dragging = true; axis = null; dx = 0;
+  startX = e.clientX; startY = e.clientY;
+  startTime = performance.now();
+  track.classList.add('dragging');
+});
+
+deck.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const mx = e.clientX - startX;
+  const my = e.clientY - startY;
+  if (!axis){
+    if (Math.abs(mx) > 9 || Math.abs(my) > 9){
+      axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+    }
+  }
+  if (axis !== 'x') return;
+
+  dx = mx;
+  // edge resistance
+  if ((idx === 0 && dx > 0) || (idx === COUNT - 1 && dx < 0)) dx *= 0.32;
+
+  track.style.transform = 'translate3d(' + (-idx * deckWidth() + dx) + 'px,0,0)';
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
+
+function endDrag(){
+  if (!dragging) return;
+  dragging = false;
+  track.classList.remove('dragging');
+  if (axis !== 'x'){ snap(true); return; }
+
+  const dt = Math.max(1, performance.now() - startTime);
+  const velocity = Math.abs(dx) / dt;
+  const threshold = deckWidth() * 0.18;
+
+  let next = idx;
+  if (Math.abs(dx) > threshold || velocity > 0.55){
+    next = dx < 0 ? idx + 1 : idx - 1;
+  }
+  if (Math.abs(dx) > 6) suppressClick = true;
+  goTo(next, true);
+  dx = 0;
+}
+deck.addEventListener('pointerup', endDrag);
+deck.addEventListener('pointercancel', endDrag);
+deck.addEventListener('pointerleave', e => { if (dragging && e.pointerType === 'mouse') endDrag(); });
+
+deck.addEventListener('click', e => {
+  if (suppressClick){
+    e.stopPropagation();
+    e.preventDefault();
+    suppressClick = false;
+  }
+}, true);
+
+tabBtns.forEach(b => {
+  b.addEventListener('click', () => goTo(parseInt(b.dataset.i, 10), true));
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goTo(idx + 1, true);
+  if (e.key === 'ArrowLeft')  goTo(idx - 1, true);
+  if (e.key === 'Escape') $('#focus').classList.remove('on');
+});
+
+let resizeT;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(() => {
+    sizeSky(); sizeViz();
+    track.classList.add('dragging');
+    snap(false);
+    requestAnimationFrame(() => track.classList.remove('dragging'));
+  }, 120);
+});
+
+/* ============================================================
+   PLAYER UI
+   ============================================================ */
+const playBtn = $('#playBtn');
+const playerCard = $('#playerCard');
+const trackTitle = $('#trackTitle');
+const trackSub = $('#trackSub');
+const hudPill = $('#hudPill');
+const hudState = $('#hudState');
+const volInput = $('#vol');
+
+function setPlayingUI(on){
+  playBtn.classList.toggle('playing', on);
+  playerCard.classList.toggle('paused', !on);
+  playBtn.textContent = on ? '❚❚' : '▶';
+  hudPill.classList.toggle('live', on);
+  hudState.textContent = on ? 'ON AIR' : 'WORD MODE';
+}
+
+async function togglePlay(){
+  if (Engine.playing){
+    Engine.pause();
+    stopReader();
+    setPlayingUI(false);
+  } else {
+    const ok = await Engine.play();
+    if (ok) setPlayingUI(true);
+  }
+}
+playBtn.addEventListener('click', togglePlay);
+
+volInput.addEventListener('input', () => {
+  const v = parseInt(volInput.value, 10) / 100;
+  Engine.setVolume(v);
+  volInput.style.background =
+    'linear-gradient(90deg,var(--gold) 0%,var(--gold) ' + (v * 100) + '%,rgba(255,255,255,.14) ' + (v * 100) + '%)';
+});
+
+/* mood chips */
+$$('.chip[data-mood]').forEach(chip => {
+  chip.addEventListener('click', async () => {
+    const m = chip.dataset.mood;
+    $$('.chip[data-mood]').forEach(c => c.classList.toggle('on', c === chip));
+
+    if (m === 'read'){
+      Engine.setMood('read');
+      trackTitle.textContent = MOODS.read.label;
+      trackSub.textContent = MOODS.read.sub;
+      if (!Engine.playing){ const ok = await Engine.play(); if (ok) setPlayingUI(true); }
+      startReader();
+      return;
+    }
+    stopReader();
+    Engine.setMood(m);
+    trackTitle.textContent = MOODS[m].label;
+    trackSub.textContent = MOODS[m].sub;
+    if (!Engine.playing){ const ok = await Engine.play(); if (ok) setPlayingUI(true); }
+  });
+});
+
+/* ============================================================
+   SCRIPTURE READER (speechSynthesis)
+   ============================================================ */
+let readerOn = false, readerIdx = 0;
+
+function startReader(){
+  if (!('speechSynthesis' in window)){ toast('Read-aloud not supported'); return; }
+  stopReader();
+  readerOn = true;
+  readerIdx = 0;
+  speakNext();
+}
+function speakNext(){
+  if (!readerOn) return;
+  const v = VERSES[readerIdx % VERSES.length];
+  const u = new SpeechSynthesisUtterance(v.text);
+  u.rate = 0.88;
+  u.pitch = 1.0;
+  u.volume = 1;
+  u.onend = () => {
+    readerIdx++;
+    setTimeout(speakNext, 1400);
+  };
+  window.speechSynthesis.speak(u);
+  readerIdx = readerIdx; // keep
+}
+function stopReader(){
+  readerOn = false;
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+/* ============================================================
+   TICKER
+   ============================================================ */
+(function buildTicker(){
+  const t = $('#tickerTrack');
+  const chunk = VERSES.slice(0, 6).map(v =>
+    '<span><b>✝ ' + v.ref + '</b> &nbsp;' + v.text + '</span>'
+  ).join('');
+  t.innerHTML = chunk + chunk;
+})();
+
+/* ============================================================
+   WORD TAB
+   ============================================================ */
+const flipCard = $('#flipCard');
+const vRef = $('#vRef'), vText = $('#vText'), vThink = $('#vThink');
+const verseStrip = $('#verseStrip');
+const focusEl = $('#focus');
+let currentVerse = 0;
+
+function renderVerse(i, flipBack){
+  currentVerse = i;
+  const v = VERSES[i];
+  vRef.textContent = v.ref;
+  vText.textContent = '\u201C' + v.text + '\u201D';
+  vThink.textContent = v.think;
+  if (flipBack !== false) flipCard.classList.remove('flipped');
+  $$('.vchip', verseStrip).forEach((c, k) => c.classList.toggle('on', k === i));
+}
+
+VERSES.forEach((v, i) => {
+  const b = document.createElement('button');
+  b.className = 'vchip' + (i === 0 ? ' on' : '');
+  b.textContent = v.ref;
+  b.addEventListener('click', () => renderVerse(i));
+  verseStrip.appendChild(b);
+});
+
+flipCard.addEventListener('click', e => {
+  if (e.target.closest('.amen')) return;
+  flipCard.classList.toggle('flipped');
+});
+
+$('#amenBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  flipCard.classList.remove('flipped');
+  toast('Amen. Let it be so. 🙏');
+});
+
+$('#focusBtn').addEventListener('click', () => {
+  const v = VERSES[currentVerse];
+  $('#fVerse').textContent = '\u201C' + v.text + '\u201D';
+  $('#fRef').textContent = v.ref;
+  focusEl.classList.add('on');
+});
+focusEl.addEventListener('click', () => focusEl.classList.remove('on'));
+
+$('#readBtn').addEventListener('click', () => {
+  if (!('speechSynthesis' in window)){ toast('Read-aloud not supported'); return; }
+  window.speechSynthesis.cancel();
+  const v = VERSES[currentVerse];
+  const u = new SpeechSynthesisUtterance(v.text);
+  u.rate = 0.88;
+  window.speechSynthesis.speak(u);
+  toast('Reading ' + v.ref);
+});
+
+renderVerse(0, false);
+
+/* ============================================================
+   PRAYER WALL
+   ============================================================ */
+const wall = $('#wall');
+const prayerForm = $('#prayerForm');
+const STORE_KEY = 'joa.prayers.v1';
+let prayers = [];
+
+function loadPrayers(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    prayers = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(prayers)) prayers = [];
+  } catch(e){ prayers = []; }
+}
+function savePrayers(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(prayers.slice(0, 60))); } catch(e){}
+}
+function timeAgo(ts){
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  return Math.floor(s / 86400) + 'd ago';
+}
+function renderWall(){
+  wall.innerHTML = '';
+  if (!prayers.length){
+    const d = document.createElement('div');
+    d.className = 'empty';
+    d.innerHTML = 'No candles lit yet.<br>Be the first to bring something before Him.';
+    wall.appendChild(d);
+    return;
+  }
+  prayers.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'prayer';
+    const who = document.createElement('div');
+    who.className = 'who';
+    const flame = document.createElement('span');
+    flame.className = 'flame';
+    who.appendChild(flame);
+    who.appendChild(document.createTextNode(p.name || 'Anonymous'));
+    const body = document.createElement('p');
+    body.textContent = p.text;
+    const when = document.createElement('div');
+    when.className = 'when';
+    when.textContent = timeAgo(p.t);
+    el.appendChild(who); el.appendChild(body); el.appendChild(when);
+    wall.appendChild(el);
+  });
+}
+
+prayerForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const nameEl = $('#prayerName');
+  const textEl = $('#prayerText');
+  const text = textEl.value.trim();
+  if (!text){ textEl.focus(); return; }
+  prayers.unshift({
+    name: (nameEl.value.trim() || 'Anonymous').slice(0, 24),
+    text: text.slice(0, 160),
+    t: Date.now()
+  });
+  savePrayers();
+  renderWall();
+  textEl.value = '';
+  nameEl.value = '';
+  textEl.blur();
+  toast('Candle lit. He hears. 🕯️');
+  if (!Engine.playing) togglePlay();
+});
+
+/* ============================================================
+   STATIONS
+   ============================================================ */
+const stationList = $('#stationList');
+const ST_KEY = 'joa.stations.v1';
+let customStations = [];
+const builtinStations = [
+  { id:'worship', icon:'🎶', name:'Throne Room Worship', note:'Built-in pad · works offline', mood:'worship' },
+  { id:'still',   icon:'🌊', name:'Still Waters',        note:'Soft ambient · rest', mood:'still' },
+  { id:'deep',    icon:'🕯️', name:'Deep Prayer',        note:'Low drone · intercession', mood:'deep' },
+  { id:'read',    icon:'📖', name:'Scripture Reader',    note:'The Word spoken aloud', mood:'read' }
+];
+
+const streamAudio = new Audio();
+streamAudio.preload = 'none';
+let activeStation = 'worship';
+
+function loadStations(){
+  try {
+    const raw = localStorage.getItem(ST_KEY);
+    customStations = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(customStations)) customStations = [];
+  } catch(e){ customStations = []; }
+}
+function saveStations(){
+  try { localStorage.setItem(ST_KEY, JSON.stringify(customStations)); } catch(e){}
+}
+
+function renderStations(){
+  stationList.innerHTML = '';
+
+  builtinStations.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'station' + (activeStation === s.id ? ' on' : '');
+    el.innerHTML =
+      '<div class="ico">' + s.icon + '</div>' +
+      '<div class="meta"><b>' + s.name + '</b><small>' + s.note + '</small></div>' +
+      (activeStation === s.id ? '<span class="live-tag">ON</span>' : '');
+    el.addEventListener('click', () => selectBuiltin(s));
+    stationList.appendChild(el);
+  });
+
+  customStations.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'station' + (activeStation === 'custom-' + i ? ' on' : '');
+    el.innerHTML =
+      '<div class="ico">📡</div>' +
+      '<div class="meta"><b>' + escapeHtml(s.name) + '</b><small>Online stream · tap to tune in</small></div>' +
+      (activeStation === 'custom-' + i ? '<span class="live-tag">LIVE</span>' : '');
+    el.addEventListener('click', () => selectCustom(i));
+    stationList.appendChild(el);
+  });
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c];
+  });
+}
+
+async function selectBuiltin(s){
+  stopStream();
+  activeStation = s.id;
+  renderStations();
+  Engine.setMood(s.mood);
+  trackTitle.textContent = MOODS[s.mood].label;
+  trackSub.textContent = MOODS[s.mood].sub;
+  $$('.chip[data-mood]').forEach(c => c.classList.toggle('on', c.dataset.mood === s.mood));
+
+  if (s.mood === 'read'){
+    if (!Engine.playing){ const ok = await Engine.play(); if (ok) setPlayingUI(true); }
+    startReader();
+  } else {
+    stopReader();
+    if (!Engine.playing){ const ok = await Engine.play(); if (ok) setPlayingUI(true); }
+  }
+  toast(s.name + ' · on air');
+}
+
+function selectCustom(i){
+  const s = customStations[i];
+  if (!s) return;
+  Engine.pause();
+  stopReader();
+  setPlayingUI(false);
+  activeStation = 'custom-' + i;
+  renderStations();
+
+  streamAudio.src = s.url;
+  streamAudio.volume = parseInt(volInput.value, 10) / 100;
+
+  streamAudio.play().then(() => {
+    setPlayingUI(true);
+    trackTitle.textContent = s.name;
+    trackSub.textContent = 'Online stream · live';
+    toast('Tuned in to ' + s.name);
+  }).catch(() => {
+    toast('Stream unreachable — back to Word Mode');
+    activeStation = 'worship';
+    renderStations();
+    selectBuiltin(builtinStations[0]);
+  });
+}
+
+function stopStream(){
+  try {
+    streamAudio.pause();
+    streamAudio.removeAttribute('src');
+    streamAudio.load();
+  } catch(e){}
+}
+streamAudio.addEventListener('error', () => {
+  if (activeStation.indexOf('custom-') === 0){
+    toast('Stream offline — returning to Word Mode');
+    activeStation = 'worship';
+    renderStations();
+    selectBuiltin(builtinStations[0]);
+  }
+});
+
+$('#addStation').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('#stName').value.trim();
+  const u = $('#stUrl').value.trim();
+  if (!n || !u){ toast('Name and URL required'); return; }
+  if (!/^https?:\/\//i.test(u)){ toast('URL must start with http:// or https://'); return; }
+  customStations.unshift({ name: n.slice(0, 30), url: u });
+  saveStations();
+  renderStations();
+  $('#stName').value = '';
+  $('#stUrl').value = '';
+  toast('Station added 📡');
+});
+
+/* ============================================================
+   CROSS PARALLAX (pointer)
+   ============================================================ */
+const cross = $('#cross3d');
+if (cross && !REDUCED){
+  let tx = 0, ty = 0, cx = 0, cy = 0;
+  window.addEventListener('pointermove', e => {
+    tx = (e.clientX / innerWidth - 0.5) * 26;
+    ty = (e.clientY / innerHeight - 0.5) * 18;
+  }, { passive: true });
+
+  (function parallax(){
+    requestAnimationFrame(parallax);
+    cx += (tx - cx) * 0.06;
+    cy += (ty - cy) * 0.06;
+    cross.style.marginLeft = cx.toFixed(2) + 'px';
+    cross.style.marginTop  = cy.toFixed(2) + 'px';
+  })();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  sizeSky();
+  sizeViz();
+  loadPrayers(); renderWall();
+  loadStations(); renderStations();
+  goTo(0, false);
+  requestAnimationFrame(loop);
+  volInput.style.background =
+    'linear-gradient(90deg,var(--gold) 0%,var(--gold) 72%,rgba(255,255,255,.14) 72%)';
+}
+
+window.addEventListener('load', () => {
+  init();
+  setTimeout(() => {
+    sizeViz();
+    track.classList.add('dragging');
+    snap(false);
+    requestAnimationFrame(() => track.classList.remove('dragging'));
+  }, 60);
+});
+
+// pause audio when tab hidden
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){
+    if ('speechSynthesis' in window) window.speechSynthesis.pause();
+  } else {
+    if ('speechSynthesis' in window && readerOn) window.speechSynthesis.resume();
+    sizeViz();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1020">
+<meta name="description" content="Citadel.Co — The Startup. A disciplined trading community: covenant, journal, risk standards, open post-mortems. Discipline, not signals.">
+<title>Citadel.Co — The Startup · Discipline, not signals.</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23102428%22/><text x=%2250%22 y=%2272%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22%23f4c96b%22 font-family=%22Georgia,serif%22 font-weight=%22bold%22>C</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   CITADEL.Co — THE STARTUP · single-file build
+   Gold #f4c96b on ink #0f1020 · steel/cyan accent #7cf5d8 + #6a8dff
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#06060c; --bg2:#0a0a12; --ink:#0f1020; --ink2:#14152a;
+  --card:#10111f; --card2:#16172a; --card3:#1c1d33;
+  --line:#22233a; --line2:#2e2f4d;
+  --text:#e9eaf2; --text2:#8f97b8; --text3:#5d6484;
+  --gold:#f4c96b; --gold2:#ffe28a; --golddeep:#c98f25;
+  --steel:#7cf5d8; --blue:#6a8dff;
+  --green:#5ddfa7; --pink:#ff6fa8;
+  --r1:6px; --r2:10px; --r3:14px; --r4:20px; --rpill:999px;
+  --t1:.6rem; --t2:.68rem; --t3:.78rem; --t4:.88rem; --t5:1rem; --t6:1.15rem; --t7:1.4rem;
+  --m-fast:150ms cubic-bezier(.4,0,.2,1); --m-std:280ms cubic-bezier(.4,0,.2,1); --m-slow:400ms cubic-bezier(.4,0,.2,1);
+  --f:'Inter','Segoe UI',system-ui,sans-serif;
+  --fd:'Orbitron','Inter',sans-serif;
+  --fm:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:
+    radial-gradient(1200px 700px at 82% -12%, rgba(244,201,107,.09), transparent 55%),
+    radial-gradient(900px 600px at -12% 108%, rgba(106,141,255,.10), transparent 55%),
+    var(--ink);
+  color:var(--text); font-family:var(--f); font-size:15px; -webkit-font-smoothing:antialiased; min-height:100vh;
+}
+::selection{background:rgba(244,201,107,.35);color:#fff}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px;border-radius:4px}
+button{font-family:inherit}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* ── buttons ─────────────────────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--card2);color:var(--text);border-radius:var(--r2);padding:11px 18px;font-size:.86rem;font-weight:600;cursor:pointer;transition:var(--m-fast);text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--steel);color:#c9fff0}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(180deg,#ffe28a 0%,#f4c96b 45%,#c98f25 100%)!important;color:#2a1a05!important;border-color:transparent;font-weight:800;box-shadow:0 10px 26px -10px rgba(244,201,107,.5)}
+.btn-primary:hover{filter:brightness(1.06);color:#2a1a05!important}
+.btn-ghost{background:rgba(255,255,255,.04)}
+.btn-sm{padding:8px 13px;font-size:.78rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+
+/* ── cards / chips / pills / fields ───────────────────────────────────── */
+.card{background:linear-gradient(180deg,var(--card) 0%,#0d0e1d 100%);border:1px solid var(--line);border-radius:var(--r4);padding:20px;margin-bottom:16px;box-shadow:0 18px 44px -22px rgba(0,0,0,.6)}
+.card-title{font-family:var(--fd);font-size:.72rem;letter-spacing:2px;color:var(--gold);display:flex;align-items:center;gap:9px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line);text-transform:uppercase;font-weight:700}
+.card-title i{font-size:.85rem}
+.card-title .meta{margin-left:auto;font-size:var(--t1);color:var(--text3);letter-spacing:1px;font-family:var(--fm);text-transform:none;font-weight:400}
+.pill{padding:7px 15px;border-radius:var(--rpill);background:var(--card2);border:1px solid var(--line);color:var(--text2);font-size:var(--t2);font-weight:700;cursor:pointer;transition:var(--m-fast)}
+.pill:hover{border-color:var(--steel);color:var(--steel)}
+.pill.on{background:rgba(124,245,216,.12);border-color:var(--steel);color:var(--steel)}
+.fw-note{font-size:.72rem;line-height:1.5;color:var(--text3)}
+.empty{text-align:center;padding:44px 24px;color:var(--text3)}
+.empty .ico{width:64px;height:64px;border-radius:18px;background:var(--card2);display:grid;place-items:center;margin:0 auto 14px;border:1px solid var(--line)}
+.empty .ico i{font-size:1.5rem;color:var(--text3)}
+.empty h3{font-size:1rem;color:var(--text);margin:0 0 6px;font-family:var(--fd);letter-spacing:.06em}
+.empty p{font-size:var(--t3);line-height:1.6;max-width:340px;margin:0 auto}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:var(--t2);font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:1.2px}
+.field input[type=text],.field input[type=number],.field input[type=date],.field textarea,.field select,.field input[type=range]{width:100%;padding:11px 14px;background:#0a0b18;border:1px solid var(--line);border-radius:var(--r2);color:var(--text);font-size:.92rem;font-family:var(--f);transition:var(--m-fast)}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px rgba(124,245,216,.12)}
+.field textarea{resize:vertical;min-height:80px}
+.field input[type=range]{padding:0;accent-color:var(--gold)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.field-row{grid-template-columns:1fr}}
+.pulse-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.pulse-stat{background:linear-gradient(180deg,rgba(24,24,42,.75),rgba(16,16,32,.85));border:1px solid var(--line);border-radius:var(--r3);padding:15px;position:relative;overflow:hidden}
+.pulse-stat::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+.pulse-stat[data-mood="pink"]::before{background:var(--pink)}
+.pulse-stat[data-mood="green"]::before{background:var(--green)}
+.pulse-stat[data-mood="gold"]::before{background:var(--gold)}
+.pulse-stat[data-mood="cyan"]::before{background:var(--steel)}
+.pulse-stat .lbl{font-size:var(--t1);color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:5px}
+.pulse-stat .val{font-family:var(--fd);font-size:1.35rem;font-weight:800;letter-spacing:-.3px;color:#fff3c4}
+.pulse-stat[data-mood="pink"] .val{color:#ffc2d4}
+.pulse-stat[data-mood="green"] .val{color:#a9f0cd}
+.pulse-stat .sub{font-size:var(--t1);color:var(--text3);margin-top:4px;font-family:var(--fm)}
+
+/* ── top bar ─────────────────────────────────────────────────────────── */
+.ct-topbar{position:sticky;top:0;z-index:200;background:rgba(15,16,32,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(244,201,107,.22)}
+.ct-topbar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.ct-brand{display:flex;align-items:center;gap:12px;min-width:0;text-decoration:none;color:inherit;cursor:pointer;background:none;border:0;text-align:left;padding:0}
+.ct-brand-crest{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:linear-gradient(145deg,#ffe28a,#f4c96b 45%,#9a6a1e);box-shadow:0 8px 20px -6px rgba(244,201,107,.55),inset 0 1px 0 rgba(255,255,255,.6);border:1px solid rgba(255,240,200,.75)}
+.ct-brand-crest i{color:#2a1a05;font-size:1.15rem}
+.ct-brand-txt{min-width:0}
+.ct-brand-name{font:800 .98rem var(--fd);letter-spacing:.04em;color:#fff3c4;white-space:nowrap}
+.ct-brand-name em{font-style:normal;color:var(--steel);font-size:.72em;letter-spacing:.2em}
+.ct-brand-sub{font-size:.56rem;color:var(--text3);letter-spacing:.26em;text-transform:uppercase;font-family:var(--fm)}
+.ct-top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ct-pill-x{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:var(--rpill);padding:7px 13px;font:700 .68rem var(--fm);color:#ffe4a4;letter-spacing:.05em;white-space:nowrap}
+.ct-pill-x i{color:var(--gold)}
+.ct-pill-x.blue{color:#c4d4ff;border-color:rgba(106,141,255,.4)}
+.ct-pill-x.blue i{color:var(--blue)}
+.ct-pill-x.steel{color:#c9fff0;border-color:rgba(124,245,216,.4)}
+.ct-pill-x.steel i{color:var(--steel)}
+@media(max-width:640px){.ct-brand-sub{display:none}.ct-pill-x.hide-sm{display:none}}
+
+/* ── tab bar ─────────────────────────────────────────────────────────── */
+.ct-tabbar{position:sticky;top:63px;z-index:190;background:rgba(15,16,32,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.ct-tabbar-inner{max-width:1180px;margin:0 auto;padding:8px 14px;overflow-x:auto;scrollbar-width:none}
+.ct-tabbar-inner::-webkit-scrollbar{display:none}
+@media(max-width:640px){.ct-tabbar{top:60px}}
+
+/* ── room wrapper ─────────────────────────────────────────────────────── */
+.ct-canvas{max-width:1180px;margin:0 auto;padding:18px 16px 8px}
+.ct-footbar{border-top:1px solid var(--line);padding:16px;text-align:center;color:var(--text3);font-size:.66rem;line-height:1.7;font-family:var(--fm)}
+.ct-footbar b{color:#ffe4a4;letter-spacing:.12em}
+
+/* ── toasts ───────────────────────────────────────────────────────────── */
+#toasts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;width:min(460px,92vw)}
+.toast{display:flex;align-items:center;gap:11px;background:#171831;border:1px solid rgba(124,245,216,.35);color:#c9fff0;border-radius:var(--r3);padding:11px 15px;font-size:.82rem;line-height:1.45;box-shadow:0 16px 40px rgba(0,0,0,.55);animation:ctToastIn .28s cubic-bezier(.2,.9,.3,1) both}
+.toast i{color:var(--steel)}
+.toast.error{border-color:rgba(255,111,168,.45);color:#ffc9da}
+.toast.error i{color:var(--pink)}
+.toast.out{opacity:0;transform:translateY(8px)}
+@keyframes ctToastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ── sheets (bottom sheet modal) ─────────────────────────────────────── */
+.ct-sheet-layer{position:fixed;inset:0;z-index:9400;display:none}
+.ct-sheet-layer.open{display:block}
+.ct-scrim{position:absolute;inset:0;background:rgba(4,5,10,.7);backdrop-filter:blur(3px)}
+.ct-sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(720px,100%);max-height:92vh;overflow-y:auto;background:#10111f;border:1px solid var(--line2);border-radius:20px 20px 0 0;box-shadow:0 -20px 60px -20px rgba(0,0,0,.75);animation:ctSheetIn .26s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ctSheetIn{from{transform:translate(-50%,26px);opacity:.6}to{transform:translate(-50%,0);opacity:1}}
+.ct-sheet-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(#10111f 70%,rgba(16,17,31,0));border-bottom:1px solid var(--line)}
+.ct-sheet-head h2{margin:0;font-size:.9rem;font-weight:800;color:#ffe4a4;letter-spacing:.04em}
+.ct-sheet-body{padding:16px}
+.ct-sheet-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:14px 16px;background:linear-gradient(rgba(16,17,31,0),#10111f 45%);border-top:1px solid var(--line);flex-wrap:wrap}
+.ct-sheet-close{margin-left:auto;background:none;border:1px solid var(--line2);color:var(--text2);width:32px;height:32px;border-radius:999px;cursor:pointer;font-size:1rem;line-height:1}
+.ct-sheet-close:hover{color:var(--text);border-color:var(--steel)}
+
+/* ── components ── */
+/* ── room scaffold ─────────────────────────────────────────────────────── */
+.ct-room { max-width: 1180px; margin: 0 auto; padding: 18px 4px 46px; }
+.ct-head { display: flex; align-items: center; gap: 16px; margin: 6px 0 18px; flex-wrap: wrap; }
+.ct-crest { flex: 0 0 auto; width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #ffe28a 0%, #f4c96b 42%, #9a6a1e 100%);
+  box-shadow: 0 14px 34px -8px rgba(244, 201, 107, .45), inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -3px 8px rgba(90, 55, 10, .55);
+  border: 1px solid rgba(255, 240, 200, .8); }
+.ct-crest i { font-size: 2rem; color: #2a1a05; text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+.ct-crest.ct-crest-sm { width: 52px; height: 52px; border-radius: 16px; }
+.ct-crest.ct-crest-sm i { font-size: 1.35rem; }
+.ct-head-txt { min-width: 0; }
+.ct-eyebrow { font: 700 var(--t1) var(--fm); letter-spacing: .18em; text-transform: uppercase; color: #7cf5d8; margin-bottom: 4px; }
+.ct-eyebrow em { font-style: normal; color: var(--text3); }
+.ct-title { margin: 0; font: 900 clamp(1.6rem, 4vw, 2.35rem)/1 var(--fd); letter-spacing: -.5px;
+  background: linear-gradient(180deg, #fff3c4 0%, #f4c96b 55%, #c98f25 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; display: flex; align-items: center; gap: 12px; }
+.ct-title .ct-co { font: 800 .42em var(--fm); letter-spacing: .22em; color: #7cf5d8; -webkit-text-fill-color: #7cf5d8;
+  border: 1px solid rgba(124, 245, 216, .4); border-radius: var(--rpill); padding: 4px 10px; align-self: center; background: rgba(124, 245, 216, .06); }
+.ct-ribbon { font: 800 .34em var(--fm); letter-spacing: .24em; color: #26162c; background: linear-gradient(135deg, #7cf5d8, #6a8dff);
+  border-radius: 6px; padding: 4px 9px; align-self: center; box-shadow: 0 4px 14px rgba(106, 141, 255, .4); }
+.ct-tagline { color: var(--text2); font-size: var(--t3); margin-top: 6px; font-style: italic; }
+.ct-back { margin-left: auto; }
+
+/* ── footer motto (present on every tab) ───────────────────────────────── */
+.ct-footer-motto { margin: 30px auto 4px; padding: 14px 16px; text-align: center; border-top: 1px solid rgba(244, 201, 107, .28);
+  border-bottom: 1px solid rgba(244, 201, 107, .28); color: #ffe4a4; font: 700 .66rem var(--fm); letter-spacing: .18em; }
+.ct-footer-motto em { color: var(--text3); font-style: normal; }
+
+/* ── tabs ──────────────────────────────────────────────────────────────── */
+.ct-tabs { display: flex; gap: 6px; padding: 6px; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r3); margin-bottom: 18px; overflow-x: auto; scrollbar-width: none; }
+.ct-tabs::-webkit-scrollbar { display: none; }
+.ct-tabs button { flex: 1 0 auto; padding: 10px 14px; border-radius: var(--r2); border: 0; background: transparent;
+  color: var(--text2); font: 700 var(--t2) var(--fd); letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  transition: var(--m-fast); white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; }
+.ct-tabs button i { font-size: .8em; }
+.ct-tabs button:hover { color: var(--text); }
+.ct-tabs button.on { background: linear-gradient(135deg, rgba(244, 201, 107, .18), rgba(124, 245, 216, .12));
+  color: #ffe4a4; box-shadow: inset 0 0 0 1px rgba(244, 201, 107, .45); }
+
+/* ── gate (membership covenant) ────────────────────────────────────────── */
+.ct-gate { max-width: 860px; margin: 0 auto; border: 1px solid rgba(244, 201, 107, .45); border-radius: var(--r4);
+  background: radial-gradient(circle at 82% -10%, rgba(244, 201, 107, .16), transparent 42%),
+              radial-gradient(circle at -12% 108%, rgba(106, 141, 255, .16), transparent 46%),
+              linear-gradient(155deg, #17131f 0%, #0f1020 60%, #0b0b18 100%);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .06);
+  display: flex; flex-direction: column; overflow: hidden; }
+.ct-gate-head { padding: 26px 26px 18px; text-align: center; border-bottom: 1px solid var(--line); }
+.ct-gate-head .ct-crest { margin: 0 auto 14px; }
+.ct-gate-seal { font: 700 .6rem var(--fm); letter-spacing: .3em; color: #7cf5d8; text-transform: uppercase; }
+.ct-gate-title { margin: 8px 0 4px; font: 900 clamp(1.6rem, 4vw, 2.3rem)/1.05 var(--fd); color: #fff4dd; letter-spacing: -.5px; }
+.ct-gate-title em { font-style: normal; background: linear-gradient(180deg, #fff3c4, #f4c96b 58%, #c98f25);
+  -webkit-background-clip: text; background-clip: text; color: transparent; }
+.ct-gate-tag { color: var(--text2); font-size: var(--t4); font-style: italic; }
+.ct-gate-body { overflow-y: auto; max-height: min(56vh, 560px); padding: 22px 26px; scrollbar-width: thin; }
+.ct-gate-block { margin-bottom: 20px; }
+.ct-gate-block h2 { margin: 0 0 6px; font: 800 var(--t3) var(--fm); letter-spacing: .2em; text-transform: uppercase; color: #ffe4a4;
+  display: flex; align-items: center; gap: 8px; }
+.ct-gate-block h2 i { color: #f4c96b; }
+.ct-gate-block p { margin: 0; color: #d8cfe4; line-height: 1.62; font-size: var(--t4); }
+.ct-covenant-list { display: grid; gap: 10px; }
+.ct-principle { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line2);
+  border-radius: var(--r3); background: rgba(255, 255, 255, .02); cursor: pointer; transition: var(--m-fast); }
+.ct-principle:hover { border-color: rgba(244, 201, 107, .4); }
+.ct-principle.on { border-color: rgba(124, 245, 216, .5); background: rgba(124, 245, 216, .05); }
+.ct-principle input { position: absolute; opacity: 0; pointer-events: none; }
+.ct-box { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--line2); display: grid; place-items: center;
+  color: transparent; transition: var(--m-fast); margin-top: 1px; background: var(--bg2); }
+.ct-principle.on .ct-box, .ct-principle input:checked + .ct-box { background: linear-gradient(135deg, #7cf5d8, #6a8dff); border-color: transparent; color: #08131c; }
+.ct-box i { font-size: .68rem; }
+.ct-principle-txt strong { display: block; color: var(--text); font-size: var(--t4); line-height: 1.35; }
+.ct-principle-txt small { display: block; color: var(--text2); font-size: var(--t2); margin-top: 3px; line-height: 1.45; }
+.ct-guiding input:checked ~ div .ct-box { background: linear-gradient(135deg, #7cf5d8, #6a8dff); border-color: transparent; color: #08131c; }
+.ct-guiding.on { border-color: rgba(124, 245, 216, .5); }
+.ct-guiding { border: 1px solid rgba(244, 201, 107, .4); border-radius: var(--r3); padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(244, 201, 107, .08), rgba(244, 201, 107, .02)); margin-bottom: 20px; cursor: pointer; }
+.ct-guiding-line { font: 800 .8rem/1.5 var(--fm); letter-spacing: .12em; color: #ffe4a4; }
+.ct-gate-foot { border-top: 1px solid var(--line); padding: 16px 26px 20px; background: rgba(10, 12, 20, .65); }
+.ct-gate-note { font-size: var(--t2); color: var(--text2); margin-top: 10px; text-align: center; min-height: 1.2em; }
+.ct-gate-note.ok { color: #7cf5d8; }
+.ct-gate-join { width: 100%; justify-content: center; font-size: var(--t5); padding: 14px; }
+.ct-gate-join:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.4); }
+.ct-readonly-tag { display: inline-block; font: 700 var(--t1) var(--fm); letter-spacing: .16em; color: var(--text3);
+  border: 1px dashed var(--line2); border-radius: var(--rpill); padding: 5px 12px; margin-top: 10px; }
+
+/* ── hero (guiding principle) ──────────────────────────────────────────── */
+.ct-hero { position: relative; overflow: hidden; border: 1px solid rgba(124, 245, 216, .3); border-radius: var(--r4);
+  padding: clamp(20px, 3vw, 32px); margin-bottom: 16px;
+  background: radial-gradient(circle at 88% 8%, rgba(124, 245, 216, .12), transparent 45%),
+              radial-gradient(circle at 12% 95%, rgba(106, 141, 255, .14), transparent 50%),
+              linear-gradient(150deg, #101828 0%, #0f1020 55%, #0c0d1e 100%); }
+.ct-hero::after { content: '\f6c4'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute;
+  right: 4%; bottom: -18%; font-size: clamp(6rem, 16vw, 10rem); color: rgba(124, 245, 216, .06); pointer-events: none; }
+.ct-hero-ribbon { font: 700 var(--t1) var(--fm); letter-spacing: .3em; color: #7cf5d8; text-transform: uppercase; margin-bottom: 10px; }
+.ct-hero-line { font: 900 clamp(1.35rem, 3.4vw, 2.15rem)/1.18 var(--fd); letter-spacing: -.4px;
+  background: linear-gradient(100deg, #7cf5d8 0%, #fff3c4 34%, #f4c96b 58%, #6a8dff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; max-width: 22ch; }
+.ct-hero-sub { margin-top: 12px; color: var(--text2); font-size: var(--t3); max-width: 52ch; line-height: 1.55; }
+.ct-verb-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.ct-verb { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(124, 245, 216, .35); color: #c9fff0;
+  background: rgba(124, 245, 216, .06); border-radius: var(--rpill); padding: 8px 14px; font: 700 var(--t2) var(--fm);
+  letter-spacing: .06em; cursor: pointer; transition: var(--m-fast); }
+.ct-verb:hover { border-color: #7cf5d8; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 245, 216, .18); }
+.ct-verb small { color: var(--text2); font-weight: 400; letter-spacing: .02em; }
+
+/* ── deck grid ─────────────────────────────────────────────────────────── */
+.ct-deck-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 14px; align-items: start; }
+@media (max-width: 900px) { .ct-deck-grid { grid-template-columns: 1fr; } }
+.ct-check { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border: 1px solid var(--line);
+  border-radius: var(--r3); cursor: pointer; transition: var(--m-fast); margin-bottom: 8px; background: rgba(255, 255, 255, .015); }
+.ct-check:hover { border-color: rgba(244, 201, 107, .35); }
+.ct-check.done { border-color: rgba(93, 223, 167, .45); background: rgba(93, 223, 167, .05); }
+.ct-check input { position: absolute; opacity: 0; pointer-events: none; }
+.ct-check-txt { min-width: 0; }
+.ct-check-txt strong { display: block; font-size: var(--t4); color: var(--text); }
+.ct-check.done .ct-check-txt strong { color: #8df0c3; }
+.ct-check-txt small { display: block; color: var(--text3); font-size: var(--t2); margin-top: 2px; }
+.ct-progress { height: 8px; border-radius: var(--rpill); background: var(--card3); overflow: hidden; margin: 12px 0 4px; }
+.ct-progress-fill { height: 100%; border-radius: var(--rpill); background: linear-gradient(90deg, #7cf5d8, #6a8dff); transition: width var(--m-std); }
+.ct-progress-lbl { display: flex; justify-content: space-between; font: 700 var(--t1) var(--fm); color: var(--text3); letter-spacing: .08em; }
+.ct-quick-actions { display: grid; gap: 10px; }
+.ct-qa { display: flex; align-items: center; gap: 12px; text-align: left; border: 1px solid var(--line);
+  background: linear-gradient(135deg, rgba(255, 255, 255, .02), transparent); border-radius: var(--r3);
+  padding: 13px 14px; color: var(--text); cursor: pointer; transition: var(--m-fast); font-size: var(--t4); }
+.ct-qa:hover { border-color: rgba(244, 201, 107, .4); transform: translateY(-2px); }
+.ct-qa b { font-weight: 700; display: block; }
+.ct-qa small { display: block; color: var(--text2); font-size: var(--t2); margin-top: 2px; }
+.ct-qa-ico { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.05rem;
+  background: rgba(124, 245, 216, .1); color: #7cf5d8; border: 1px solid rgba(124, 245, 216, .3); }
+.ct-qa-ico.gold { background: rgba(244, 201, 107, .1); color: #f4c96b; border-color: rgba(244, 201, 107, .35); }
+.ct-qa-ico.blue { background: rgba(106, 141, 255, .12); color: #6a8dff; border-color: rgba(106, 141, 255, .35); }
+.ct-qa-ico.pink { background: rgba(255, 111, 168, .12); color: #ff8fb8; border-color: rgba(255, 111, 168, .35); }
+.ct-break-log { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line2); display: flex; justify-content: space-between;
+  align-items: center; gap: 10px; flex-wrap: wrap; }
+.ct-break-log small { color: var(--text3); font-size: var(--t2); line-height: 1.4; max-width: 34ch; }
+
+/* ── pillars ───────────────────────────────────────────────────────────── */
+.ct-pillar { margin-bottom: 14px; scroll-margin-top: 90px; }
+.ct-pillar-head { display: flex; gap: 14px; align-items: flex-start; }
+.ct-pillar-num { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+  font: 800 1.05rem var(--fd); color: #08131c; background: linear-gradient(135deg, #7cf5d8, #6a8dff); box-shadow: 0 6px 16px rgba(106, 141, 255, .35); }
+.ct-pillar-ico { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+  color: #ffe4a4; background: rgba(244, 201, 107, .08); border: 1px solid rgba(244, 201, 107, .3); font-size: 1.15rem; }
+.ct-pillar-head h3 { margin: 0; font: 800 var(--t6) var(--fd); letter-spacing: .04em; color: var(--text); }
+.ct-pillar-def { margin: 4px 0 0; color: var(--text2); font-size: var(--t3); line-height: 1.5; }
+.ct-pillar-body { display: grid; grid-template-columns: 1.25fr .75fr; gap: 14px; margin-top: 14px; align-items: stretch; }
+@media (max-width: 720px) { .ct-pillar-body { grid-template-columns: 1fr; } }
+.ct-do { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.ct-do li { display: flex; gap: 9px; align-items: flex-start; font-size: var(--t3); color: #cdd4ea; line-height: 1.5; }
+.ct-do li i { color: #7cf5d8; margin-top: 3px; font-size: .72rem; }
+.ct-metric { border: 1px solid var(--line2); border-radius: var(--r3); padding: 14px; display: flex; flex-direction: column;
+  justify-content: center; gap: 6px; background: linear-gradient(160deg, rgba(124, 245, 216, .05), transparent 70%); }
+.ct-metric-val { font: 900 1.5rem/1 var(--fd); color: #7cf5d8; }
+.ct-metric-val em { font-style: normal; font-size: .5em; color: var(--text2); font-family: var(--fm); letter-spacing: .05em; }
+.ct-metric-lbl { font-size: var(--t2); color: var(--text2); line-height: 1.45; }
+.ct-metric-note { font-size: var(--t1); color: var(--text3); font-family: var(--fm); }
+
+/* ── journal ───────────────────────────────────────────────────────────── */
+.ct-form-card textarea { min-height: 86px; }
+.ct-charcount { text-align: right; font: 700 var(--t1) var(--fm); color: var(--text3); margin-top: 5px; letter-spacing: .06em; }
+.ct-charcount.ok { color: #7cf5d8; }
+.ct-seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--rpill); }
+.ct-seg button { border: 0; background: transparent; color: var(--text2); font: 800 var(--t2) var(--fm); letter-spacing: .1em;
+  padding: 9px 18px; border-radius: var(--rpill); cursor: pointer; transition: var(--m-fast); }
+.ct-seg button.on-long { background: rgba(93, 223, 167, .18); color: #5ddfa7; box-shadow: inset 0 0 0 1px rgba(93, 223, 167, .5); }
+.ct-seg button.on-short { background: rgba(255, 111, 168, .16); color: #ff8fb8; box-shadow: inset 0 0 0 1px rgba(255, 111, 168, .5); }
+.ct-criteria { display: flex; gap: 8px; flex-wrap: wrap; }
+.ct-chip { border: 1px solid var(--line2); background: var(--bg2); color: var(--text2); border-radius: var(--rpill);
+  padding: 8px 13px; font-size: var(--t2); font-weight: 700; cursor: pointer; transition: var(--m-fast); }
+.ct-chip:hover { border-color: rgba(124, 245, 216, .4); color: var(--text); }
+.ct-chip.on { border-color: #7cf5d8; color: #08131c; background: #7cf5d8; }
+.ct-livebar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; border: 1px solid var(--line2);
+  border-radius: var(--r3); padding: 10px 14px; margin: 4px 0 14px; background: var(--bg2); font-family: var(--fm); font-size: var(--t2); }
+.ct-livebar b { color: #ffe4a4; font-weight: 700; }
+.ct-livebar .ct-live-risk { font-size: var(--t4); font-weight: 800; color: #7cf5d8; }
+.ct-livebar .ct-live-risk.over { color: #ff8fb8; }
+.ct-livebar .ct-live-sep { width: 1px; height: 18px; background: var(--line2); }
+.ct-emo-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.ct-emo { border: 1px solid var(--line2); background: var(--bg2); color: var(--text2); border-radius: var(--r2);
+  padding: 9px 12px; font-size: var(--t2); font-weight: 700; cursor: pointer; transition: var(--m-fast); display: inline-flex; align-items: center; gap: 7px; }
+.ct-emo:hover { color: var(--text); }
+.ct-emo.on { border-color: #f4c96b; color: #26162c; background: linear-gradient(135deg, #ffe28a, #f4c96b); }
+.ct-form-error { display: none; border: 1px solid rgba(255, 111, 168, .5); background: rgba(255, 0, 85, .08);
+  color: #ffb3cc; border-radius: var(--r2); padding: 11px 13px; font-size: var(--t3); line-height: 1.5; margin: 4px 0 12px; }
+.ct-form-error.show { display: flex; gap: 10px; align-items: flex-start; }
+.ct-form-error i { margin-top: 2px; }
+.ct-attach { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ct-attach-preview { max-width: 140px; max-height: 100px; border-radius: var(--r2); border: 1px solid var(--line2); }
+.ct-upload-note { font-size: var(--t1); color: var(--text3); margin-top: 6px; font-family: var(--fm); }
+
+.ct-filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.ct-trade { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line);
+  border-radius: var(--r3); margin-bottom: 10px; cursor: pointer; transition: var(--m-fast); background: rgba(255, 255, 255, .015); text-align: left; width: 100%; color: inherit; }
+.ct-trade:hover { border-color: rgba(244, 201, 107, .4); transform: translateY(-1px); }
+.ct-trade-sym { font: 800 var(--t5) var(--fd); color: var(--text); min-width: 74px; }
+.ct-trade-meta { font-size: var(--t1); color: var(--text3); font-family: var(--fm); margin-top: 3px; }
+.ct-dir { display: inline-block; font: 800 var(--t1) var(--fm); letter-spacing: .14em; border-radius: 6px; padding: 3px 8px; }
+.ct-dir.long { color: #5ddfa7; background: rgba(93, 223, 167, .12); border: 1px solid rgba(93, 223, 167, .4); }
+.ct-dir.short { color: #ff8fb8; background: rgba(255, 111, 168, .12); border: 1px solid rgba(255, 111, 168, .4); }
+.ct-outcome { display: inline-block; font: 800 var(--t1) var(--fm); letter-spacing: .14em; border-radius: var(--rpill); padding: 4px 11px; border: 1px solid; }
+.ct-outcome.open { color: #7cf5d8; border-color: rgba(124, 245, 216, .45); background: rgba(124, 245, 216, .06); }
+.ct-outcome.win { color: #5ddfa7; border-color: rgba(93, 223, 167, .5); background: rgba(93, 223, 167, .08); }
+.ct-outcome.loss { color: #ff8fb8; border-color: rgba(255, 111, 168, .5); background: rgba(255, 111, 168, .08); }
+.ct-outcome.breakeven { color: #f4c96b; border-color: rgba(244, 201, 107, .5); background: rgba(244, 201, 107, .08); }
+.ct-trade-nums { margin-left: auto; text-align: right; font-family: var(--fm); }
+.ct-trade-rr { font-size: var(--t3); color: #ffe4a4; font-weight: 700; }
+.ct-trade-risk { font-size: var(--t1); color: var(--text3); margin-top: 3px; }
+.ct-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 12px 0; }
+.ct-detail-cell { border: 1px solid var(--line); border-radius: var(--r2); padding: 9px 11px; background: var(--bg2); }
+.ct-detail-cell span { display: block; font-size: var(--t1); color: var(--text3); text-transform: uppercase; letter-spacing: .1em; }
+.ct-detail-cell b { font-size: var(--t4); color: var(--text); font-family: var(--fm); }
+.ct-thesis-quote { border-left: 3px solid rgba(244, 201, 107, .5); padding: 10px 14px; color: #e4dcc8; font-size: var(--t3); line-height: 1.6; background: rgba(244, 201, 107, .04); border-radius: 0 var(--r2) var(--r2) 0; }
+.ct-shot { max-width: 100%; border-radius: var(--r3); border: 1px solid var(--line2); margin-top: 10px; }
+
+/* ── post-mortems ──────────────────────────────────────────────────────── */
+.ct-pm-intro { border: 1px solid rgba(255, 111, 168, .35); background: rgba(255, 0, 85, .06); color: #ffc9da;
+  border-radius: var(--r3); padding: 12px 14px; font-size: var(--t3); line-height: 1.55; margin-bottom: 14px; }
+.ct-pm-intro b { color: #ffb3cc; }
+.ct-pm-card { border-left: 3px solid #ff8fb8; }
+.ct-pm-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.ct-pm-sym { font: 800 var(--t6) var(--fd); color: var(--text); }
+.ct-pm-meta { font-family: var(--fm); font-size: var(--t1); color: var(--text3); }
+.ct-pm-pills { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.ct-q-block { display: grid; gap: 12px; margin-top: 12px; }
+.ct-q label.ct-q-lbl { display: block; font-size: var(--t2); font-weight: 700; color: #ffd9a8; margin-bottom: 6px; letter-spacing: .04em; }
+.ct-q label.ct-q-lbl span { color: var(--text3); font-weight: 400; }
+.ct-why-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.ct-verdict { display: inline-flex; align-items: center; gap: 8px; font: 800 var(--t2) var(--fm); letter-spacing: .12em;
+  border-radius: var(--rpill); padding: 6px 12px; border: 1px solid; margin-top: 10px; }
+.ct-verdict.good { color: #5ddfa7; border-color: rgba(93, 223, 167, .5); background: rgba(93, 223, 167, .07); }
+.ct-verdict.fault { color: #ff8fb8; border-color: rgba(255, 111, 168, .5); background: rgba(255, 111, 168, .07); }
+details.ct-pm-resolved { border: 1px solid var(--line); border-radius: var(--r3); margin-bottom: 8px; background: rgba(255, 255, 255, .015); }
+details.ct-pm-resolved summary { cursor: pointer; list-style: none; padding: 12px 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+details.ct-pm-resolved summary::-webkit-details-marker { display: none; }
+details.ct-pm-resolved .ct-pm-resolved-body { border-top: 1px solid var(--line); padding: 12px 14px; font-size: var(--t3); color: #cdd4ea; line-height: 1.6; }
+
+/* ── community ─────────────────────────────────────────────────────────── */
+.ct-banner { display: flex; gap: 12px; align-items: center; border: 1px solid rgba(244, 201, 107, .45); border-radius: var(--r3);
+  padding: 13px 16px; background: linear-gradient(135deg, rgba(244, 201, 107, .12), rgba(244, 201, 107, .03)); margin-bottom: 14px; }
+.ct-banner i { color: #f4c96b; font-size: 1.2rem; }
+.ct-banner p { margin: 0; color: #ffedc5; font-size: var(--t3); line-height: 1.55; }
+.ct-banner b { letter-spacing: .04em; }
+.ct-post { display: flex; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r3); margin-bottom: 12px; background: rgba(255, 255, 255, .015); }
+.ct-post-av { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; }
+.ct-post-av img, .ct-post-av svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ct-post-main { min-width: 0; flex: 1; }
+.ct-post-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ct-post-author { font-weight: 800; font-size: var(--t4); color: var(--text); }
+.ct-post-time { font-size: var(--t1); color: var(--text3); font-family: var(--fm); }
+.ct-pillar-tag { font: 700 .58rem var(--fm); letter-spacing: .14em; border-radius: 6px; padding: 3px 8px; border: 1px solid rgba(106, 141, 255, .45); color: #aebfff; background: rgba(106, 141, 255, .08); text-transform: uppercase; }
+.ct-post-title { margin: 8px 0 4px; font-size: var(--t5); color: var(--text); font-weight: 800; }
+.ct-post-body { color: #d4dae8; font-size: var(--t4); line-height: 1.6; white-space: pre-line; }
+.ct-post-foot { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.ct-challenge-btn { border: 1px solid rgba(124, 245, 216, .35); color: #7cf5d8; background: transparent; border-radius: var(--rpill);
+  padding: 7px 14px; font-size: var(--t2); font-weight: 800; cursor: pointer; letter-spacing: .06em; transition: var(--m-fast); display: inline-flex; align-items: center; gap: 7px; }
+.ct-challenge-btn:hover { border-color: #7cf5d8; background: rgba(124, 245, 216, .07); }
+.ct-challenges { margin-top: 10px; display: grid; gap: 8px; }
+.ct-challenge-item { border-left: 2px solid rgba(124, 245, 216, .4); padding: 7px 11px; background: rgba(124, 245, 216, .04); border-radius: 0 var(--r2) var(--r2) 0; font-size: var(--t3); color: #c9ead9; line-height: 1.5; }
+.ct-challenge-item b { color: #8df0c3; font-size: var(--t2); }
+.ct-challenge-item span { display: block; font-size: var(--t1); color: var(--text3); margin-top: 3px; font-family: var(--fm); }
+.ct-challenge-form { margin-top: 10px; display: grid; gap: 8px; }
+.ct-challenge-hint { font-size: var(--t1); color: var(--text3); font-family: var(--fm); }
+
+/* ── performance ───────────────────────────────────────────────────────── */
+.ct-perf-top { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
+@media (max-width: 720px) { .ct-perf-top { grid-template-columns: 1fr; justify-items: center; } }
+.ct-ring-wrap { position: relative; width: 190px; height: 190px; }
+.ct-ring-wrap svg { transform: rotate(-90deg); }
+.ct-ring-bg { stroke: var(--card3); }
+.ct-ring-val { stroke: url(#ctGoldRing); stroke-linecap: round; transition: stroke-dashoffset var(--m-slow); }
+.ct-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ct-ring-num { font: 900 2.6rem/1 var(--fd); color: #fff3c4; }
+.ct-ring-lbl { font: 700 .55rem var(--fm); letter-spacing: .28em; color: var(--text3); text-transform: uppercase; margin-top: 6px; }
+.ct-score-info { position: relative; display: inline-block; margin-left: 6px; }
+.ct-score-info button { background: none; border: 1px solid var(--line2); color: var(--text2); width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: .68rem; }
+.ct-score-tip { display: none; position: absolute; z-index: 5; top: 130%; left: 0; width: 320px; max-width: 80vw;
+  background: #141428; border: 1px solid var(--line2); border-radius: var(--r3); padding: 12px 14px; box-shadow: 0 16px 40px rgba(0, 0, 0, .6); font-size: var(--t2); color: #cdd4ea; line-height: 1.65; }
+.ct-score-info:hover .ct-score-tip, .ct-score-info:focus-within .ct-score-tip, .ct-score-info.open .ct-score-tip { display: block; }
+.ct-score-tip b { color: #ffe4a4; font-family: var(--fm); font-size: var(--t1); letter-spacing: .08em; }
+.ct-score-tip .ct-tip-row { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed var(--line); padding: 3px 0; }
+.ct-score-tip .ct-tip-row:last-child { border-bottom: 0; }
+.ct-breakdown { display: grid; gap: 12px; margin-top: 4px; }
+.ct-bd-row { display: grid; grid-template-columns: minmax(150px, 210px) 1fr auto; gap: 10px; align-items: center; }
+@media (max-width: 560px) { .ct-bd-row { grid-template-columns: 1fr; gap: 4px; } }
+.ct-bd-lbl { font-size: var(--t2); color: var(--text2); }
+.ct-bd-track { height: 10px; border-radius: var(--rpill); background: var(--card3); overflow: hidden; }
+.ct-bd-fill { height: 100%; background: linear-gradient(90deg, #6a8dff, #7cf5d8); border-radius: var(--rpill); }
+.ct-bd-val { font: 700 var(--t2) var(--fm); color: #c9fff0; min-width: 44px; text-align: right; }
+.ct-streak-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+@media (max-width: 560px) { .ct-streak-row { grid-template-columns: 1fr; } }
+.ct-streak { border: 1px solid var(--line); border-radius: var(--r3); padding: 12px; text-align: center; background: rgba(255, 255, 255, .015); }
+.ct-streak-num { font: 900 1.6rem/1 var(--fd); color: #ffe4a4; }
+.ct-streak-lbl { font-size: var(--t2); color: var(--text2); margin-top: 5px; line-height: 1.4; }
+.ct-metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.ct-not { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--text3); font-size: var(--t2); line-height: 1.6; font-style: italic; }
+.ct-spark-cap { font: 700 var(--t1) var(--fm); letter-spacing: .12em; color: var(--text3); text-transform: uppercase; margin: 12px 0 4px; }
+
+/* ── settings ──────────────────────────────────────────────────────────── */
+.ct-setting-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.ct-setting-row:last-child { border-bottom: 0; }
+.ct-setting-row b { font-size: var(--t4); color: var(--text); display: block; }
+.ct-setting-row small { color: var(--text3); font-size: var(--t2); display: block; margin-top: 3px; line-height: 1.5; max-width: 62ch; }
+.ct-setting-row .btn { margin-left: auto; }
+.ct-risk-big { font: 900 2rem/1 var(--fd); color: #ffe4a4; min-width: 92px; text-align: center; }
+.ct-risk-big em { font-style: normal; font-size: .42em; color: var(--text2); display: block; letter-spacing: .2em; margin-top: 5px; font-family: var(--fm); }
+.ct-risk-warn { display: none; border: 1px solid rgba(244, 201, 107, .45); background: rgba(244, 201, 107, .07); color: #ffe9b3;
+  border-radius: var(--r2); padding: 10px 12px; font-size: var(--t2); line-height: 1.55; margin-top: 10px; }
+.ct-risk-warn.show { display: flex; gap: 9px; align-items: flex-start; }
+.ct-danger { border-color: rgba(255, 111, 168, .35) !important; }
+.ct-danger b { color: #ffc9da !important; }
+
+/* ── home strip (appended by wrapper) ──────────────────────────────────── */
+.ct-strip-card { flex: 0 0 152px; display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 14px;
+  border: 1px solid rgba(244, 201, 107, .3); background: linear-gradient(160deg, rgba(244, 201, 107, .1), rgba(15, 16, 32, .6) 75%);
+  color: inherit; text-align: left; cursor: pointer; transition: var(--m-fast); font: inherit; }
+.ct-strip-card:hover { border-color: #f4c96b; transform: translateY(-2px); }
+.ct-strip-card .ct-strip-lbl { font: 700 .55rem var(--fm); letter-spacing: .16em; color: var(--text3); text-transform: uppercase; }
+.ct-strip-card .ct-strip-num { font: 900 1.35rem/1.1 var(--fd); color: #ffe4a4; }
+.ct-strip-card .ct-strip-sub { font-size: .62rem; color: var(--text2); line-height: 1.4; }
+.ct-strip-card.ct-strip-cta { justify-content: center; align-items: center; text-align: center; gap: 6px;
+  border-color: rgba(124, 245, 216, .4); background: linear-gradient(160deg, rgba(124, 245, 216, .1), rgba(106, 141, 255, .08) 70%); }
+.ct-strip-card.ct-strip-cta .ct-strip-num { color: #7cf5d8; font-size: 1rem; letter-spacing: .06em; }
+.ct-strip-card.ct-strip-cta i { color: #7cf5d8; font-size: 1.3rem; }
+
+/* ── misc ──────────────────────────────────────────────────────────────── */
+.ct-open-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--rpill);
+  background: #ff5f8f; color: #1a050d; font: 800 .62rem var(--fm); margin-left: 6px; }
+.ct-empty-actions { margin-top: 12px; }
+@media (max-width: 640px) {
+  .ct-head { gap: 12px; }
+  .ct-crest { width: 56px; height: 56px; border-radius: 16px; }
+  .ct-crest i { font-size: 1.5rem; }
+  .ct-back { margin-left: 0; width: 100%; justify-content: center; }
+  .ct-gate-body { max-height: none; }
+  .ct-footrow { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) { .ct-verb:hover, .ct-qa:hover, .ct-trade:hover, .ct-strip-card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<header class="ct-topbar">
+  <div class="ct-topbar-inner">
+    <button class="ct-brand" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Citadel.Co — back to the top">
+      <span class="ct-brand-crest"><i class="fas fa-chess-rook" aria-hidden="true"></i></span>
+      <span class="ct-brand-txt">
+        <span class="ct-brand-name">CITADEL<em>.CO</em></span>
+        <span class="ct-brand-sub">The Startup · Discipline, not signals</span>
+      </span>
+    </button>
+    <div class="ct-top-right">
+      <span class="ct-pill-x steel hide-sm" id="ctPillRisk" title="Your maximum risk per trade"><i class="fas fa-shield-halved" aria-hidden="true"></i>2.0% RISK</span>
+      <span class="ct-pill-x blue hide-sm" id="ctPillOpen" title="Open post-mortems" hidden><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i><span id="ctPillOpenN">0</span> OPEN</span>
+      <span class="ct-pill-x" id="ctPillPoints" title="Citadel points — earned by journaling, never by trading"><i class="fas fa-bolt" aria-hidden="true"></i><span id="ctPillPointsN">0</span></span>
+    </div>
+  </div>
+</header>
+<main id="canvas" class="ct-canvas" aria-live="polite"></main>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════════
+   CITADEL.Co — THE STARTUP
+   A disciplined trading community. Single-file build.
+
+   Everything runs on-device. Storage: fe_citadel_v1 only.
+   No network, no accounts, no payments. Every number is self-reported.
+
+   Modules
+     1. Gate          — the membership covenant (shown once, then remembered)
+     2. Command Deck  — discipline score, today's non-negotiables, quick actions
+     3. Pillars       — I. Analysis · II. Risk · III. Execution · IV. Performance · V. Governance
+     4. Journal       — append-only trade journal with a hard risk block
+     5. Post-mortems  — enforced open reviews of every closed loss / breakeven
+     6. Community     — reasoning out loud; no signals; everything challenged
+     7. Performance   — measurable metrics only
+     8. Settings      — risk standard, covenant review, export, clear
+
+   DISCIPLINE SCORE — computed live, never typed in:
+     base = 50
+     + 20 * journal completion rate  (checklist ticks since join, cap 14d)
+     + 15 * risk adherence rate      (entries within your risk cap; 1 when none)
+     + 10 * post-mortem completion   (resolved ÷ required; 1 when none)
+     +  5 * plan adherence rate      (checklist ticks since join, cap 14d)
+     − 10 * rule breaks in last 7 days, capped at 3 (−30 max)
+     clamp 0..100
+
+   SIGNAL GATE — a post is refused when a trade verb (buy/sell/long/short, any
+   inflection) sits within 12 whitespace-delimited words of a symbol-like token
+   (optional $, 2–6 uppercase letters, optional USD/USDT/USDC/EUR/PERP//USD
+   suffix), in either order. Refusal string, pinned:
+     "That reads like a signal. Share the reasoning and the framework instead."
+   ═══════════════════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  var KEY = 'fe_citadel_v1';
+  var VERSION = 'v1';
+  var GUIDING = 'PRESERVE CAPITAL. CONTROL RISK. EXECUTE WITH DISCIPLINE. WAIT FOR CONFIRMATION.';
+
+  /* ── helpers ─────────────────────────────────────────────────────────── */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function ago(ts) {
+    var d = Date.now() - ts, m = Math.floor(d / 60000), h = Math.floor(d / 3600000), dd = Math.floor(d / 86400000);
+    if (m < 1) return 'now';
+    if (m < 60) return m + 'm ago';
+    if (h < 24) return h + 'h ago';
+    if (dd < 30) return dd + 'd ago';
+    return new Date(ts).toLocaleDateString();
+  }
+  function toast(msg, type) {
+    var box = document.getElementById('toasts');
+    if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'toast' + (type === 'error' ? ' error' : '');
+    el.innerHTML = '<i class="fas ' + (type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check') + '" aria-hidden="true"></i><span>' + esc(msg) + '</span>';
+    box.appendChild(el);
+    setTimeout(function () { el.classList.add('out'); setTimeout(function () { el.remove(); }, 260); }, 3400);
+  }
+  function say(msg, kind) { toast(msg, kind); }
+  function num(v) { var n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; }
+  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+  function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+  function uid2(p) { return (p || 'ct') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(ts) { var d = new Date(ts || Date.now()); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function money(n, signed) {
+    n = Number(n) || 0;
+    var s = Math.abs(n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    if (n < 0) return '-' + s;
+    return signed ? '+' + s : s;
+  }
+  function hash(s) {
+    var h = 2166136261 >>> 0; s = String(s);
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function avatarURI(h, size) {
+    size = size || 120;
+    var nm = String(h || '?');
+    var ini = nm.split(/[\s._\-]+/).filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase() || '?';
+    var hv = hash(h);
+    var c1 = 'hsl(' + (hv % 360) + ' 62% 56%)', c2 = 'hsl(' + ((hv * 13) % 360) + ' 58% 33%)';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+      '<rect width="100%" height="100%" fill="url(#g)"/>' +
+      '<text x="50%" y="50%" dy=".35em" text-anchor="middle" font-family="system-ui,sans-serif" font-size="' + Math.floor(size * 0.42) + '" font-weight="700" fill="#fff">' + ini + '</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  /* seeded room membership — the voices in the feed */
+  var DIRECTORY = {
+    saltandstone: { name: 'Salt & Stone', bio: 'Ocean and salt.' },
+    lensmaster:   { name: 'Lens Master',  bio: 'Film only.' },
+    quietframe:   { name: 'Quiet Frame',  bio: 'Minimalism.' },
+    cityexplorer: { name: 'City Explorer', bio: 'Concrete and glass.' }
+  };
+  function avatarHTML(h) {
+    var u = (S && S.user && S.user.username === h) ? S.user.username : h;
+    var display = (DIRECTORY[u] && DIRECTORY[u].name) || u;
+    return '<img src="' + avatarURI(u) + '" alt="Avatar of ' + esc(display) + '" width="42" height="42" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.onerror=null;this.src=\'' + avatarURI(u) + '\'">';
+  }
+  function nameOf(h) {
+    if (S && S.user && h === S.user.username) return S.user.name || h;
+    var d = DIRECTORY[h];
+    return d ? d.name : h;
+  }
+
+  /* points — earned by process, never by P&L */
+  var App = {
+    following: [],
+    get user() { return (S && S.user) || { username: 'you', name: 'You' }; },
+    addPoints: function (n) {
+      if (!n) return;
+      S.points = (S.points || 0) + n;
+      save();
+      updateTopPills();
+    },
+    recordProgress: function (k, inc) {
+      S.progress = S.progress || {};
+      S.progress[k] = (S.progress[k] || 0) + (inc || 1);
+      save();
+    },
+    updateBadges: function () { updateTopPills(); }
+  };
+  var KEY = 'fe_citadel_v1';
+  var VERSION = 'v1';
+  var GUIDING = 'PRESERVE CAPITAL. CONTROL RISK. EXECUTE WITH DISCIPLINE. WAIT FOR CONFIRMATION.';
+
+  /* ── tiny helpers (shell helpers esc/ago/toast/avatarHTML/nameOf are reused) ── */
+  function say(msg, kind) { try { toast(msg, kind); } catch (e) { console.log(msg); } }
+  function num(v) { var n = parseFloat(String(v).replace(/[^0-9.\-]/g, '')); return isFinite(n) ? n : 0; }
+  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+  function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+  function uid2(p) { return (p || 'ct') + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dayKey(ts) { var d = new Date(ts || Date.now()); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function money(n, signed) {
+    n = Number(n) || 0;
+    var s = Math.abs(n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+    if (n < 0) return '-' + s;
+    return signed ? '+' + s : s;
+  }
+  function say2(msg, kind) { say(msg, kind); }
+
+  /* ══ STORAGE — fe_citadel_v1 only ═════════════════════════════════════════
+     Shape (v1):
+     { joined, joinedAt, version, riskCap, accountSize, checklistByDay,
+       journal[], postMortems[], challenges[], feed[], ruleBreaks[],
+       rulesChangedAt, lastTab, seededFeed, scoreHistory[], streaks{} }        */
+  function defaultState() {
+    return {
+      joined: false, joinedAt: null, version: VERSION,
+      riskCap: 2.0, accountSize: 100000,
+      checklistByDay: {},           /* 'YYYY-MM-DD' → { plan, risk, journal, noRevenge } */
+      journal: [],                  /* entries are appended, never rewritten */
+      postMortems: [],              /* { id, tradeId, symbol, at, pnl, riskPct, answers{}, resolved, resolvedAt, processVerdict } */
+      challenges: [],               /* { id, postId, by, text, at } */
+      feed: [],                     /* { id, author, title, body, pillar, at, seeded? } */
+      ruleBreaks: [],               /* { id, at, kind, note } */
+      rulesChangedAt: null,
+      lastTab: 'deck',
+      seededFeed: false,
+      scoreHistory: [],             /* [{ day:'YYYY-MM-DD', score }] for the 7-day sparkline */
+      streaks: { journalDays: 0, cleanRiskTrades: 0, noRevengeWeeks: 0 },
+      points: 0,                    /* earned by process, never by P&L */
+      progress: {},                 /* counters: citadelJournal, citadelClose, … */
+      following: ['saltandstone', 'lensmaster', 'quietframe'],
+      user: null                    /* { username, name } — set at the gate */
+    };
+  }
+  function load() {
+    var d = defaultState();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var p = JSON.parse(raw);
+        if (p && typeof p === 'object') { for (var k in p) { if (Object.prototype.hasOwnProperty.call(p, k)) d[k] = p[k]; } }
+      }
+    } catch (e) { /* corrupt payload → start clean, keep the shell alive */ }
+    if (!d.streaks) d.streaks = { journalDays: 0, cleanRiskTrades: 0, noRevengeWeeks: 0 };
+    if (!Array.isArray(d.journal)) d.journal = [];
+    if (!Array.isArray(d.postMortems)) d.postMortems = [];
+    if (!Array.isArray(d.challenges)) d.challenges = [];
+    if (!Array.isArray(d.feed)) d.feed = [];
+    if (!Array.isArray(d.ruleBreaks)) d.ruleBreaks = [];
+    if (!Array.isArray(d.scoreHistory)) d.scoreHistory = [];
+    if (!d.checklistByDay || typeof d.checklistByDay !== 'object') d.checklistByDay = {};
+    return d;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+    catch (e) { return false; /* quota — callers degrade gracefully */ }
+  }
+  var S = load();
+  App.following = S.following || [];
+
+  /* ── first run: seed three framework posts so the room is not a void ──────
+     Seeded once, guarded by seededFeed; authored by the seeded directory
+     so shell avatars resolve. Reasoning only — principle #1.               */
+  function seedFeed() {
+    if (S.seededFeed) return;
+    var t = Date.now();
+    S.feed = [
+      { id: uid2('post'), author: 'saltandstone', pillar: 'analysis', at: t - 6 * 3600000,
+        title: 'Structure first, entries second',
+        body: 'Before any idea touches the account I want the same three answers: what is the higher-timeframe bias, where is this idea invalidated, and what does the market have to do next to prove me wrong. If I cannot answer in one sentence each, there is no trade — only an opinion. Entries are just the price at which the thesis became testable.' },
+      { id: uid2('post'), author: 'lensmaster', pillar: 'risk', at: t - 26 * 3600000,
+        title: 'Sizing from the stop, always',
+        body: 'The uncomfortable part of risk: the stop decides the size, never the other way round. If the invalidation is wide, the position is small. If the position only works at a size that hurts, the setup is not mine to take. One to two percent max, every time, no exceptions for confidence.' },
+      { id: uid2('post'), author: 'quietframe', pillar: 'execution', at: t - 50 * 3600000,
+        title: 'The trade I did not take',
+        body: 'Logged a setup this week that met every entry criterion except one: volume was absent on the break, so I passed. It never triggered. Not taking a trade you have already planned is a decision, not a missed opportunity — that is what the rules are for.' }
+    ];
+    var byId = S.feed[0].id;
+    S.challenges = [
+      { id: uid2('chl'), postId: byId, by: 'lensmaster', at: t - 5 * 3600000,
+        text: 'And what do you do when the higher-timeframe bias is flat — stand aside, or wait for the lower timeframe to commit either side? Asking because I keep sizing down rather than standing down.' },
+      { id: uid2('chl'), postId: S.feed[2].id, by: 'saltandstone', at: t - 40 * 3600000,
+        text: 'Same rule caught me twice this month. Volume or nothing on the break. Curious what threshold you use before you call it absent.' }
+    ];
+    S.seededFeed = true;
+    save();
+  }
+  seedFeed();
+
+  /* ══ DERIVED METRICS + DISCIPLINE SCORE ═══════════════════════════════════
+     DISCIPLINE SCORE — computed live, never typed in, never hand-tuned.
+
+       base          = 50
+       + 20 * journal completion rate   daily checklist 'journal' ticks since
+                                        you joined, capped at a 14-day window,
+                                        ÷ opportunities (min. 1)
+       + 15 * risk adherence rate       saved entries with riskPct ≤ riskCap;
+                                        1.0 when no trades exist yet
+       + 10 * post-mortem completion    resolved ÷ required (one required per
+                                        closed loss / breakeven); 1 when none
+       +  5 * plan adherence rate       daily checklist 'plan' ticks since
+                                        you joined, capped at 14 days,
+                                        ÷ opportunities (min. 1)
+       − 10 * rule breaks in the last 7 days, capped at 3 breaks (−30 max)
+
+       clamp to 0..100, rounded to an integer.
+
+     Notes:
+       · checklist 'risk' and 'noRevenge' are enforced at the journal
+         (hard risk block) and via rule breaks, so they carry no extra terms.
+       · journal / post-mortem rates use "no data ⇒ full credit" so a fresh
+         member is not punished for an empty history — the score only moves
+         once there is something to measure.                              */
+  function rate14(key) {
+    /* opportunities = days since joined, capped at 14 (a day-1 member is not
+       scored against 13 days they were not in the room for) */
+    var now = Date.now();
+    var joined = S.joinedAt || now;
+    var daysActive = clamp(Math.floor((now - joined) / 86400000) + 1, 1, 14);
+    var hits = 0;
+    for (var i = 0; i < daysActive; i++) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var day = S.checklistByDay[dayKey(d.getTime())] || {};
+      if (day[key]) hits++;
+    }
+    return hits / daysActive;
+  }
+  function riskAdherence() {
+    var total = S.journal.length;
+    if (!total) return 1;
+    var ok = 0;
+    for (var i = 0; i < total; i++) { if ((S.journal[i].riskPct || 0) <= S.riskCap + 1e-9) ok++; }
+    return ok / total;
+  }
+  function postMortemCompletion() {
+    var req = S.postMortems.length;
+    if (!req) return 1;
+    var res = 0;
+    for (var i = 0; i < req; i++) { if (S.postMortems[i].resolved) res++; }
+    return res / req;
+  }
+  function ruleBreaks7() {
+    var cut = Date.now() - 7 * 86400000;
+    return S.ruleBreaks.filter(function (b) { return (b.at || 0) >= cut; });
+  }
+  function calcScore() {
+    var j = rate14('journal'), plan = rate14('plan'), r = riskAdherence(), pm = postMortemCompletion();
+    var br = ruleBreaks7().length;
+    var raw = 50 + 20 * j + 15 * r + 10 * pm + 5 * plan - Math.min(30, 10 * br);
+    return clamp(Math.round(raw), 0, 100);
+  }
+  function scoreParts() {
+    var j = rate14('journal'), plan = rate14('plan'), r = riskAdherence(), pm = postMortemCompletion();
+    var br = ruleBreaks7().length;
+    return [
+      { label: 'Base', delta: 50, note: 'every member starts at 50' },
+      { label: 'Journaling (checklist)', delta: round2(20 * j), note: Math.round(j * 100) + '% of days in the room (cap 14)' },
+      { label: 'Risk adherence', delta: round2(15 * r), note: Math.round(r * 100) + '% of entries within your risk standard' },
+      { label: 'Post-mortem completion', delta: round2(10 * pm), note: S.postMortems.length ? Math.round(pm * 100) + '% of required reviews resolved' : 'no losses on record — full credit' },
+      { label: 'Plan adherence (checklist)', delta: round2(5 * plan), note: Math.round(plan * 100) + '% of days in the room (cap 14)' },
+      { label: 'Rule breaks (7d)', delta: -Math.min(30, 10 * br), note: br ? br + ' break' + (br > 1 ? 's' : '') + ' logged — capped at −30' : 'clean week' }
+    ];
+  }
+  function recordScoreToday() {
+    var total = calcScore();
+    var today = dayKey(Date.now());
+    var hist = S.scoreHistory || [];
+    var found = -1;
+    for (var i = 0; i < hist.length; i++) { if (hist[i].day === today) { found = i; break; } }
+    if (found >= 0) { if (hist[found].score !== total) { hist[found].score = total; save(); } }
+    else { hist.push({ day: today, score: total }); if (hist.length > 30) hist = hist.slice(hist.length - 30); S.scoreHistory = hist; save(); }
+    return total;
+  }
+  function journalDaysStreak() {
+    var set = {};
+    S.journal.forEach(function (t) { set[dayKey(t.at)] = 1; });
+    var streak = 0, d = new Date();
+    if (!set[dayKey(d.getTime())]) d.setDate(d.getDate() - 1); /* today not journaled yet — streak still alive */
+    while (set[dayKey(d.getTime())]) { streak++; d.setDate(d.getDate() - 1); if (streak > 999) break; }
+    return streak;
+  }
+  function cleanRiskTradesStreak() {
+    var srt = S.journal.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    var n = 0;
+    for (var i = 0; i < srt.length; i++) { if ((srt[i].riskPct || 0) <= S.riskCap + 1e-9) n++; else break; }
+    return n;
+  }
+  function weekKey(ts) {
+    var d = new Date(ts);
+    var day = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var dow = day.getUTCDay() || 7;
+    day.setUTCDate(day.getUTCDate() + 4 - dow);
+    var y0 = new Date(Date.UTC(day.getUTCFullYear(), 0, 1));
+    var wk = Math.ceil((((day - y0) / 86400000) + 1) / 7);
+    return day.getUTCFullYear() + '-W' + pad(wk);
+  }
+  function noRevengeWeeksStreak() {
+    var revengeWeeks = {};
+    S.ruleBreaks.forEach(function (b) { if (b.kind === 'revenge') revengeWeeks[weekKey(b.at)] = 1; });
+    var joined = S.joinedAt || Date.now();
+    var joinWeek = weekKey(joined);
+    var streak = 0, cur = new Date(), guard = 0;
+    while (guard++ < 260) {
+      if (revengeWeeks[weekKey(cur.getTime())]) break;
+      streak++;
+      if (weekKey(cur.getTime()) === joinWeek) break;
+      cur.setDate(cur.getDate() - 7);
+    }
+    return streak;
+  }
+  function unresolvedPostMortems() {
+    return S.postMortems.filter(function (p) { return !p.resolved; });
+  }
+  function unresolvedCount() { return unresolvedPostMortems().length; }
+  function closedTrades() { return S.journal.filter(function (t) { return t.outcome && t.outcome !== 'OPEN'; }); }
+  function tradesThisWeek() {
+    var cut = Date.now() - 7 * 86400000;
+    return S.journal.filter(function (t) { return (t.at || 0) >= cut; }).length;
+  }
+  function emotionRate() {
+    if (!S.journal.length) return null;
+    var ok = S.journal.filter(function (t) { return t.emotion === 'calm' || t.emotion === 'confident'; }).length;
+    return Math.round((ok / S.journal.length) * 100);
+  }
+  function avgRisk10() {
+    var last = S.journal.slice(-10);
+    if (!last.length) return null;
+    var sum = 0;
+    last.forEach(function (t) { sum += (t.riskPct || 0); });
+    return sum / last.length;
+  }
+  function thesisRate() {
+    if (!S.journal.length) return null;
+    var ok = S.journal.filter(function (t) { return (t.thesis || '').trim().length >= 40 && (t.criteria || []).length >= 2; }).length;
+    return Math.round((ok / S.journal.length) * 100);
+  }
+  function perfStats() {
+    var closed = closedTrades();
+    var wins = closed.filter(function (t) { return t.outcome === 'WIN'; }).length;
+    var losses = closed.filter(function (t) { return t.outcome === 'LOSS'; });
+    var winRate = closed.length ? Math.round((wins / closed.length) * 100) : null;
+    var avgR = closed.length ? closed.reduce(function (n, t) { return n + (t.rMultiple || 0); }, 0) / closed.length : null;
+    var largestLoss = 0;
+    S.journal.forEach(function (t) { if ((t.pnl || 0) < 0) { var pct = Math.abs(t.pnl) / (S.accountSize || 100000) * 100; if (pct > largestLoss) largestLoss = pct; } });
+    return { closed: closed.length, wins: wins, winRate: winRate, avgR: avgR, largestLoss: largestLoss };
+  }
+
+  /* ══ SIGNAL-SHAPED POST GATE ═════════════════════════════════════════════
+     Principle #1 — we share reasoning, not signals.
+
+     A post is REFUSED when a trade verb (buy / sell / long / short, any
+     inflection) sits within SIGNAL_WINDOW whitespace-delimited words of a
+     symbol-like token, in either order.
+
+       symbol-like token = optional leading $, 2–6 uppercase A–Z,
+                           optional quote suffix (USD, USDT, USDC, EUR,
+                           PERP or /USD) — e.g. BTC, ETH, $TSLA, EURUSD,
+                           GBPJPY, XAUUSD, SOL/USD.
+
+     Matching is on whitespace-separated word tokens, punctuation-stripped,
+     both directions (verb→symbol and symbol→verb). Lowercase prose never
+     matches the symbol test, so ordinary sentences pass.
+
+     Refusal string (exact, pinned):
+       "That reads like a signal. Share the reasoning and the framework instead."
+     ═══════════════════════════════════════════════════════════════════════ */
+  var SIGNAL_WINDOW = 12;
+  var SIGNAL_VERBS = /^(buy|buying|bought|long|longs|longing|sell|selling|sold|short|shorts|shorting)$/i;
+  var SIGNAL_SYMBOL = /^\$?[A-Z]{2,6}(USDT?|USDC|EUR|PERP|\/USD)?$/;
+  function looksLikeSignal(body) {
+    var words = String(body || '').split(/\s+/);
+    var verbs = [], syms = [];
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i].replace(/^[^A-Za-z$]+|[^A-Za-z0-9\$\/]+$/g, '');
+      if (!w) continue;
+      if (SIGNAL_VERBS.test(w)) verbs.push(i);
+      else if (SIGNAL_SYMBOL.test(w)) syms.push(i);
+    }
+    for (var v = 0; v < verbs.length; v++) {
+      for (var s = 0; s < syms.length; s++) {
+        if (Math.abs(verbs[v] - syms[s]) <= SIGNAL_WINDOW) return true;
+      }
+    }
+    return false;
+  }
+  var SIGNAL_REFUSAL = 'That reads like a signal. Share the reasoning and the framework instead.';
+
+  var PILLARS = [
+    { id: 'analysis', numeral: 'I', name: 'ANALYSIS', essence: 'Market intelligence', icon: 'fa-magnifying-glass-chart',
+      def: 'Technical analysis, fundamental analysis, market structure, research.',
+      do: ['Map market structure before every idea — trend, range, break of structure, liquidity.',
+           'Run technical and fundamental analysis side by side; one never vetoes the other alone.',
+           'Publish the research before the trade, not after the close.'] },
+    { id: 'risk', numeral: 'II', name: 'RISK', essence: 'Capital Protection', icon: 'fa-shield-halved',
+      def: 'Position sizing, risk-to-reward, stop-loss management, exposure control.',
+      do: ['Position size from the stop, never the stop from the size.',
+           'Hold the room standard — 1–2% max risk per trade. Ours is a group norm, not a suggestion.',
+           'Cap exposure per day and per week; correlated positions count as one.'] },
+    { id: 'execution', numeral: 'III', name: 'EXECUTION', essence: 'Trading Discipline', icon: 'fa-crosshairs',
+      def: 'Trading plans, entry criteria, execution, adherence to strategy.',
+      do: ['Write the plan before entry: thesis, invalidation, target, size.',
+           'Entries need confirmation on your timeframe — no anticipation fills.',
+           'If the entry is not on plan, there is no entry. Boredom is a position.'] },
+    { id: 'performance', numeral: 'IV', name: 'PERFORMANCE', essence: 'Measurement & Growth', icon: 'fa-chart-line',
+      def: 'Journaling, performance analysis, strategy evaluation, continuous improvement.',
+      do: ['Journal every closed trade — win, loss or breakeven.',
+           'Review measurable metrics weekly: win rate, expectancy, R multiple, drawdown.',
+           'Change one variable at a time, then measure again.'] },
+    { id: 'governance', numeral: 'V', name: 'GOVERNANCE', essence: 'Accountability & Sustainability', icon: 'fa-scale-balanced',
+      def: 'Rules, transparency, leadership, financial controls, long-term development.',
+      do: ['Challenge every thesis in the room — disagreement is engagement.',
+           'Post-mortems are public, blameless and required.',
+           'The rules are boring. That is the point — they protect the group.'] }
+  ];
+
+  var OBJECTIVES = [
+    'Promote and execute disciplined and systematic trading',
+    'Prioritize capital preservation and effective risk management',
+    'Develop members\u2019 technical, fundamental and analytical skills',
+    'Encourage evidence-based trading decisions and market research',
+    'Establish structured trading plans, rules, and execution standards',
+    'Monitor and evaluate trading performance through measurable metrics',
+    'Promote emotional discipline',
+    'Encourage continuous learning, strategy development, and market analysis',
+    'Maintain accountability, transparency, and responsible conduct',
+    'Pursue sustainable performance rather than short-term speculation'
+  ];
+
+  var PRINCIPLES = [
+    { t: 'We share reasoning, not signals.', s: 'No "buy here, sell there." Only frameworks — thesis, invalidation, risk, review.' },
+    { t: 'Every trade idea gets challenged.', s: 'Disagreement is engagement, not disrespect. Challenge the idea, never the person.' },
+    { t: 'Losses are reviewed openly.', s: 'No hiding, no shame spirals — honest post-mortems on every loss and breakeven.' },
+    { t: 'Risk management is non-negotiable.', s: 'A shared 1–2% max-risk-per-trade standard is a group norm, not a suggestion.' },
+    { t: 'Consistency over excitement.', s: 'No hype trades, no FOMO entries. The boring trade you can repeat is the edge.' },
+    { t: 'Process over outcome.', s: 'A good trade with a bad result is still a good trade. Judge the process, not the P&L.' }
+  ];
+
+  /* ══ SHARED CHROME ═══════════════════════════════════════════════════════ */
+  function esc2(s) { return esc(s); }
+  function mottoHTML() {
+    return '<div class="ct-footer-motto">PRESERVE CAPITAL. <em>CONTROL RISK.</em> EXECUTE WITH DISCIPLINE. <em>WAIT FOR CONFIRMATION.</em></div>';
+  }
+  function headHTML() {
+    return '<div class="ct-head">' +
+      '<div class="ct-crest"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>' +
+      '<div class="ct-head-txt">' +
+        '<div class="ct-eyebrow">THE STARTUP <em>· MEMBERS ONLY</em></div>' +
+        '<h1 class="ct-title">CITADEL<span class="ct-co">.CO</span><span class="ct-ribbon">HOT</span></h1>' +
+        '<div class="ct-tagline">Discipline, not signals.</div>' +
+      '</div>' +
+      '<span class="ct-pill-x steel hide-sm" style="margin-left:auto"><i class="fas fa-laptop-code" aria-hidden="true"></i>SINGLE FILE · ON-DEVICE</span>' +
+    '</div>';
+  }
+  var TABS = [
+    ['deck', 'Command Deck', 'fa-gauge-high'],
+    ['pillars', 'Pillars', 'fa-columns'],
+    ['journal', 'Journal', 'fa-pen-nib'],
+    ['review', 'Post-mortems', 'fa-magnifying-glass-chart'],
+    ['community', 'Community', 'fa-users'],
+    ['performance', 'Performance', 'fa-chart-simple'],
+    ['settings', 'Settings', 'fa-sliders']
+  ];
+  function tabsHTML(active) {
+    var open = unresolvedCount();
+    return '<div class="ct-tabs" role="tablist" aria-label="Citadel sections">' + TABS.map(function (t) {
+      var badge = (t[0] === 'review' && open) ? '<span class="ct-open-count">' + open + '</span>' : '';
+      return '<button role="tab" aria-selected="' + (t[0] === active) + '" class="' + (t[0] === active ? 'on' : '') + '" onclick="Citadel.gotoTab(\'' + t[0] + '\')"><i class="fas ' + t[2] + '" aria-hidden="true"></i>' + t[1] + badge + '</button>';
+    }).join('') + '</div>';
+  }
+
+  /* ══ GATE — membership covenant ══════════════════════════════════════════ */
+  function gateHTML(readOnly) {
+    var checks = PRINCIPLES.map(function (p, i) {
+      return '<label class="ct-principle' + (readOnly ? ' on' : '') + '" data-ct-principle="' + i + '">' +
+        '<input type="checkbox" class="ct-gate-check" ' + (readOnly ? 'checked disabled' : '') + '>' +
+        '<span class="ct-box"><i class="fas fa-check" aria-hidden="true"></i></span>' +
+        '<span class="ct-principle-txt"><strong>' + (i + 1) + '. ' + esc2(p.t) + '</strong><small>' + esc2(p.s) + '</small></span>' +
+      '</label>';
+    }).join('');
+    var foot = readOnly
+      ? '<div class="ct-gate-note ok"><i class="fas fa-lock" aria-hidden="true"></i> Read-only — you signed the covenant on ' + esc2(S.joinedAt ? new Date(S.joinedAt).toLocaleDateString() : 'a previous visit') + '.</div>' +
+        '<button class="btn btn-primary ct-gate-join" onclick="Citadel.gotoTab(\'' + esc2(S.lastTab || 'deck') + '\')"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to the room</button>'
+      : '<button class="btn btn-primary ct-gate-join" id="ctGateJoin" disabled onclick="Citadel.acceptCovenant()"><i class="fas fa-chess-rook" aria-hidden="true"></i> I accept the covenant — enter Citadel</button>' +
+        '<div class="ct-gate-note" id="ctGateNote">Check all six principles and acknowledge the guiding principle.</div>';
+    return '<div class="ct-room"><div class="ct-gate" role="dialog" aria-modal="true" aria-labelledby="ctGateTitle">' +
+      '<div class="ct-gate-head">' +
+        '<div class="ct-crest"><i class="fas fa-chess-rook" aria-hidden="true"></i></div>' +
+        '<div class="ct-gate-seal">MEMBERSHIP COVENANT</div>' +
+        '<h1 class="ct-gate-title" id="ctGateTitle">CITADEL<em>.Co</em></h1>' +
+        '<div class="ct-gate-tag">The Startup — discipline, not signals.</div>' +
+        (readOnly ? '<span class="ct-readonly-tag"><i class="fas fa-eye" aria-hidden="true"></i> READ-ONLY REVIEW</span>' : '') +
+      '</div>' +
+      '<div class="ct-gate-body" id="ctGateBody">' +
+        '<div class="ct-gate-block"><h2><i class="fas fa-eye" aria-hidden="true"></i>Vision</h2>' +
+          '<p>To build a disciplined trading community committed to sustainable growth, capital protection, and long-term Global Market success.</p></div>' +
+        '<div class="ct-gate-block"><h2><i class="fas fa-bullseye" aria-hidden="true"></i>Mission</h2>' +
+          '<p>To develop disciplined traders through combined structured market analysis, individual risk management, education, and long-term performance.</p></div>' +
+        '<div class="ct-gate-block"><h2><i class="fas fa-id-badge" aria-hidden="true"></i>Member handle</h2>' +
+          '<div class="field" style="margin:0"><label for="ctMemberName">What the room calls you</label>' +
+            '<input type="text" id="ctMemberName" maxlength="24" placeholder="e.g. kapelo" autocomplete="off" spellcheck="false"></div></div>' +
+        '<div class="ct-gate-block"><h2><i class="fas fa-scroll" aria-hidden="true"></i>Core principles — all six, verbatim</h2>' +
+          '<div class="ct-covenant-list">' + checks + '</div></div>' +
+        '<label class="ct-guiding" id="ctGuidingAck">' +
+          '<input type="checkbox" class="ct-gate-check" style="position:absolute;opacity:0;pointer-events:none" ' + (readOnly ? 'checked disabled' : '') + '>' +
+          '<div style="display:flex;gap:12px;align-items:flex-start">' +
+            '<span class="ct-box"><i class="fas fa-check" aria-hidden="true"></i></span>' +
+            '<span><span class="ct-guiding-line">' + GUIDING + '</span>' +
+            '<span style="display:block;margin-top:6px;color:var(--text2);font-size:var(--t2)">The guiding principle — acknowledged, not admired.</span></span>' +
+          '</div></label>' +
+      '</div>' +
+      '<div class="ct-gate-foot">' + foot + '</div>' +
+    '</div>' + mottoHTML() + '</div>';
+  }
+
+  /* ══ COMMAND DECK ════════════════════════════════════════════════════════ */
+  function deckHTML() {
+    var total = calcScore();
+    var mood = total >= 75 ? 'gold' : (total >= 50 ? 'cyan' : 'pink');
+    var week = tradesThisWeek();
+    var open = unresolvedCount();
+    var members = (typeof App !== 'undefined' && App.following) ? App.following.length : 0;
+    var today = dayKey(Date.now());
+    var cl = S.checklistByDay[today] || {};
+    var items = [
+      ['plan', 'Pre-market plan written', 'Thesis, levels and invalidation — before the open.'],
+      ['risk', 'Risk defined per trade', 'Stop, size and 1–2% max risk decided before entry.'],
+      ['journal', 'Journal completed for every closed trade', 'No close without a written entry. No exceptions.'],
+      ['noRevenge', 'No revenge trades', 'One loss never buys the next entry.']
+    ];
+    var done = items.filter(function (i) { return cl[i[0]]; }).length;
+    var checklist = items.map(function (i) {
+      var on = !!cl[i[0]];
+      return '<label class="ct-check' + (on ? ' done' : '') + '">' +
+        '<input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="Citadel.toggleChecklist(\'' + i[0] + '\')" aria-label="' + esc2(i[1]) + '">' +
+        '<span class="ct-box"><i class="fas fa-check" aria-hidden="true"></i></span>' +
+        '<span class="ct-check-txt"><strong>' + i[1] + '</strong><small>' + i[2] + '</small></span>' +
+      '</label>';
+    }).join('');
+
+    return '<div class="pulse-stats">' +
+      '<div class="pulse-stat" data-mood="' + mood + '"><div class="lbl">Discipline score</div><div class="val">' + total + '<span style="font-size:.45em;color:var(--text3)"> /100</span></div><div class="sub">computed · see Performance</div></div>' +
+      '<div class="pulse-stat" data-mood="cyan"><div class="lbl">Trades this week</div><div class="val">' + week + '</div><div class="sub">filed in the journal</div></div>' +
+      '<div class="pulse-stat" data-mood="gold"><div class="lbl">Risk standard</div><div class="val">' + (S.riskCap || 2).toFixed(1) + '%</div><div class="sub">max per trade · group norm</div></div>' +
+      '<div class="pulse-stat" data-mood="' + (open ? 'pink' : 'green') + '"><div class="lbl">Open post-mortems</div><div class="val">' + open + '</div><div class="sub">' + (open ? 'losses awaiting review' : 'all losses reviewed') + '</div></div>' +
+      '<div class="pulse-stat" data-mood="cyan"><div class="lbl">Members followed</div><div class="val">' + members + '</div><div class="sub">accounts you follow</div></div>' +
+    '</div>' +
+
+    '<div class="ct-hero ">' +
+      '<div class="ct-hero-ribbon">THE GUIDING PRINCIPLE</div>' +
+      '<div class="ct-hero-line">PRESERVE CAPITAL.<br>CONTROL RISK.<br>EXECUTE WITH DISCIPLINE.<br>WAIT FOR CONFIRMATION.</div>' +
+      '<p class="ct-hero-sub">Citadel.Co — The Startup. A disciplined trading community: journaling, risk standards and open post-mortems. No signals. No hype. No exceptions.</p>' +
+      '<div class="ct-verb-row">' +
+        ['WAIT:for confirmation', 'PRESERVE:capital first', 'EXECUTE:with discipline', 'MEASURE:everything'].map(function (c) {
+          var p = c.split(':');
+          var target = p[0] === 'WAIT' ? 'analysis' : (p[0] === 'PRESERVE' ? 'risk' : (p[0] === 'EXECUTE' ? 'execution' : 'performance'));
+          return '<button class="ct-verb" onclick="Citadel.gotoPillar(\'' + target + '\')">' + p[0] + ' <small>' + p[1] + '</small></button>';
+        }).join('') +
+      '</div>' +
+    '</div>' +
+
+    '<div class="ct-deck-grid">' +
+      '<div class="card">' +
+        '<div class="card-title"><i class="fas fa-list-check" aria-hidden="true"></i> Today\u2019s non-negotiables <span class="meta">feeds the discipline score</span></div>' +
+        checklist +
+        '<div class="ct-progress"><div class="ct-progress-fill" style="width:' + (done / 4 * 100) + '%"></div></div>' +
+        '<div class="ct-progress-lbl"><span>' + done + ' / 4 DONE</span><span>RESETS AT MIDNIGHT</span></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title"><i class="fas fa-bolt" aria-hidden="true"></i> Quick actions</div>' +
+        '<div class="ct-quick-actions">' +
+          '<button class="ct-qa" onclick="Citadel.quickJournal()"><span class="ct-qa-ico gold"><i class="fas fa-pen-nib" aria-hidden="true"></i></span><span><b>New trade entry</b><small>Journal it before you forget the why · +5 points</small></span></button>' +
+          '<button class="ct-qa" onclick="Citadel.gotoTab(\'review\')"><span class="ct-qa-ico pink"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i></span><span><b>Log a post-mortem</b><small>Losses are reviewed openly — or they repeat</small></span></button>' +
+          '<button class="ct-qa" onclick="Citadel.askCitadel()"><span class="ct-qa-ico blue"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i></span><span><b>Ask Citadel about this</b><small>Pre-market readback — your four items, read to you</small></span></button>' +
+          '<button class="ct-qa" onclick="Citadel.reviewCovenant()"><span class="ct-qa-ico"><i class="fas fa-scroll" aria-hidden="true"></i></span><span><b>Review the covenant</b><small>Six principles, verbatim — re-read before size</small></span></button>' +
+        '</div>' +
+        '<div class="ct-break-log"><small>Broke one of your own rules today? Log it. The score knows — own it, then move on.</small>' +
+          '<button class="btn btn-ghost btn-sm" onclick="Citadel.logRuleBreakSheet()"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Log rule break</button></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ══ PILLARS ═════════════════════════════════════════════════════════════ */
+  function pillarMetric(id) {
+    if (id === 'analysis') {
+      var v = thesisRate();
+      return { val: v == null ? '—' : v + '<em>%</em>', lbl: 'trades with a written thesis (≥40 chars + ≥2 criteria)', note: 'TARGET 100%' };
+    }
+    if (id === 'risk') {
+      var a = avgRisk10();
+      return { val: a == null ? '—' : a.toFixed(2) + '<em>%</em>', lbl: 'average risk / trade over the last 10 (target ≤ ' + (S.riskCap || 2).toFixed(1) + '%)', note: a == null ? 'NO TRADES YET' : (a <= S.riskCap + 1e-9 ? 'WITHIN STANDARD' : 'ABOVE STANDARD') };
+    }
+    if (id === 'execution') {
+      var p = Math.round(rate14('plan') * 100);
+      return { val: p + '<em>%</em>', lbl: 'adherence to plan — checklist, trailing 14 days', note: 'TARGET ≥ 80%' };
+    }
+    if (id === 'performance') {
+      var j = Math.round(rate14('journal') * 100);
+      return { val: j + '<em>%</em>', lbl: 'journal completion — checklist, trailing 14 days', note: closedTrades().length + ' CLOSED TRADES ON RECORD' };
+    }
+    /* governance */
+    var since = S.rulesChangedAt || S.joinedAt || Date.now();
+    var days = Math.max(0, Math.floor((Date.now() - since) / 86400000));
+    return { val: String(days), lbl: 'days the rules have held unchanged — financial controls, group norms, this standard', note: (S.riskCap || 2) === 2 ? 'ROOM STANDARD 2.0% HOLDING' : 'STANDARD SET TO ' + (S.riskCap || 2).toFixed(1) + '% BY YOU' };
+  }
+  function pillarsHTML() {
+    var sections = PILLARS.map(function (p) {
+      var m = pillarMetric(p.id);
+      return '<section class="card ct-pillar " id="ct-pillar-' + p.id + '">' +
+        '<div class="ct-pillar-head">' +
+          '<span class="ct-pillar-num">' + p.numeral + '</span>' +
+          '<span class="ct-pillar-ico"><i class="fas ' + p.icon + '" aria-hidden="true"></i></span>' +
+          '<div><h3>' + p.name + ' <span style="color:var(--text3);font-family:var(--fm);font-size:.55em;letter-spacing:.1em">· ' + p.essence.toUpperCase() + '</span></h3>' +
+          '<p class="ct-pillar-def">' + esc2(p.def) + '</p></div>' +
+        '</div>' +
+        '<div class="ct-pillar-body">' +
+          '<div><div style="font:700 var(--t1) var(--fm);letter-spacing:.18em;color:var(--text3);margin-bottom:8px">WHAT WE DO</div>' +
+            '<ul class="ct-do">' + p.do.map(function (d) { return '<li><i class="fas fa-check" aria-hidden="true"></i><span>' + esc2(d) + '</span></li>'; }).join('') + '</ul></div>' +
+          '<div class="ct-metric"><span style="font:700 var(--t1) var(--fm);letter-spacing:.18em;color:var(--text3)">LIVE METRIC</span>' +
+            '<span class="ct-metric-val">' + m.val + '</span>' +
+            '<span class="ct-metric-lbl">' + esc2(m.lbl) + '</span>' +
+            '<span class="ct-metric-note">' + esc2(m.note) + '</span></div>' +
+        '</div>' +
+      '</section>';
+    }).join('');
+
+    var objectives = '<details class="card" style="margin-bottom:14px"><summary style="cursor:pointer;font:800 var(--t4) var(--fd);color:#ffe4a4;letter-spacing:.06em"><i class="fas fa-list-ol" aria-hidden="true"></i> The ten objectives — all of them, always</summary>' +
+      '<ol style="margin:12px 0 2px;padding-left:22px;color:#cdd4ea;line-height:1.75;font-size:var(--t3)">' +
+        OBJECTIVES.map(function (o) { return '<li>' + esc2(o) + '</li>'; }).join('') +
+      '</ol></details>';
+
+    return '<div class="card" style="margin-bottom:14px"><div class="card-title"><i class="fas fa-chess-rook" aria-hidden="true"></i> The five strategic pillars <span class="meta">analysis · risk · execution · performance · governance</span></div>' +
+      '<p style="color:var(--text2);font-size:var(--t3);line-height:1.6;margin:0">Everything in Citadel hangs off five pillars. Nothing else matters. Numbers below are computed live from your own journal and checklist — no counters, no vanity metrics.</p></div>' +
+      sections + objectives;
+  }
+
+  /* ══ JOURNAL — the heart of the app ══════════════════════════════════════ */
+  var CRITERIA = ['Market structure', 'Support–resistance', 'Trend alignment', 'Volume', 'News catalyst', 'Other'];
+  var EMOTIONS = [['calm', 'fa-face-smile'], ['confident', 'fa-face-grin-beam'], ['anxious', 'fa-face-flushed'], ['rushed', 'fa-person-running'], ['greedy', 'fa-hand-holding-dollar']];
+  var _dir = 'long', _criteria = [], _emotion = null, _shot = null, _journalFilter = 'all';
+
+  var SESSIONS = [['any', 'Any session'], ['asia', 'Asia / Sydney'], ['london', 'London'], ['newyork', 'New York'], ['overlap', 'London–NY overlap']];
+  var TIMEFRAMES = ['1m', '5m', '15m', '1H', '4H', '1D', '1W'];
+
+  function journalFormHTML() {
+    return '<div class="card ct-form-card" id="ctJournalForm">' +
+      '<div class="card-title"><i class="fas fa-pen-nib" aria-hidden="true"></i> New trade entry <span class="meta">+5 points</span></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label for="ctJSymbol">Symbol</label><input type="text" id="ctJSymbol" placeholder="BTCUSD · EURUSD · AAPL" autocomplete="off" maxlength="18"></div>' +
+        '<div class="field"><label id="ctJDirLabel">Direction</label><div class="ct-seg" role="group" aria-labelledby="ctJDirLabel">' +
+          '<button type="button" class="on-long" id="ctDirLong" onclick="Citadel.setDirection(\'long\')">LONG</button>' +
+          '<button type="button" id="ctDirShort" onclick="Citadel.setDirection(\'short\')">SHORT</button>' +
+        '</div></div>' +
+      '</div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label for="ctJTimeframe">Timeframe</label><select id="ctJTimeframe">' + TIMEFRAMES.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="ctJSession">Session</label><select id="ctJSession">' + SESSIONS.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select></div>' +
+      '</div>' +
+      '<div class="field"><label for="ctJThesis">Thesis — what is the edge?</label>' +
+        '<textarea id="ctJThesis" placeholder="Why this trade, why now, what would prove it wrong…" oninput="Citadel.thesisCount()"></textarea>' +
+        '<div class="ct-charcount" id="ctThesisCount">0 / 40 MIN</div></div>' +
+      '<div class="field"><label>Entry criteria <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">— pick at least one</span></label>' +
+        '<div class="ct-criteria">' + CRITERIA.map(function (c) { return '<button type="button" class="ct-chip" data-ct-criterion="' + esc2(c) + '" onclick="Citadel.toggleCriterion(this)">' + esc2(c) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label for="ctJEntry">Entry price</label><input type="number" id="ctJEntry" min="0" step="any" inputmode="decimal" placeholder="100.00" oninput="Citadel.calcPreview()"></div>' +
+        '<div class="field"><label for="ctJStop">Stop-loss</label><input type="number" id="ctJStop" min="0" step="any" inputmode="decimal" placeholder="98.00" oninput="Citadel.calcPreview()"></div>' +
+      '</div>' +
+      '<div class="field-row">' +
+        '<div class="field"><label for="ctJTp">Take-profit</label><input type="number" id="ctJTp" min="0" step="any" inputmode="decimal" placeholder="105.00" oninput="Citadel.calcPreview()"></div>' +
+        '<div class="field"><label for="ctJSize">Position size (units)</label><input type="number" id="ctJSize" min="0" step="any" inputmode="decimal" placeholder="10" oninput="Citadel.calcPreview()"></div>' +
+      '</div>' +
+      '<div class="ct-livebar" aria-live="polite">' +
+        '<span>Risk <span class="ct-live-risk" id="ctLiveRisk">—</span></span><span class="ct-live-sep"></span>' +
+        '<span>R:R <b id="ctLiveRR">—</b></span><span class="ct-live-sep"></span>' +
+        '<span>Account <b>$' + Math.round(S.accountSize || 100000).toLocaleString() + '</b></span><span class="ct-live-sep"></span>' +
+        '<span>Standard <b>' + (S.riskCap || 2).toFixed(1) + '%</b></span>' +
+      '</div>' +
+      '<div class="field"><label id="ctJEmotionLabel">Emotion at entry</label>' +
+        '<div class="ct-emo-row" role="group" aria-labelledby="ctJEmotionLabel">' + EMOTIONS.map(function (e) {
+          return '<button type="button" class="ct-emo" data-ct-emotion="' + e[0] + '" onclick="Citadel.setEmotion(this)"><i class="fas ' + e[1] + '" aria-hidden="true"></i>' + e[0] + '</button>';
+        }).join('') + '</div></div>' +
+      '<div class="field"><label for="ctJShot">Screenshot <span style="color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">— optional, stays on this device</span></label>' +
+        '<div class="ct-attach"><input type="file" id="ctJShot" accept="image/*" style="max-width:100%" onchange="Citadel.handleShot(this)"><img class="ct-attach-preview" id="ctShotPreview" alt="" hidden></div>' +
+        '<div class="ct-upload-note" id="ctShotNote">Max 2MB · stored locally in fe_citadel_v1</div></div>' +
+      '<div class="ct-form-error" id="ctJournalError" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><span id="ctJournalErrorText"></span></div>' +
+      '<button class="btn btn-primary" onclick="Citadel.submitJournal()"><i class="fas fa-lock" aria-hidden="true"></i> Save journal entry</button>' +
+      '<p class="fw-note" style="margin-top:10px">Append-only. Entries are never edited — they are closed, and closings carry the exit, the P&amp;L and the outcome.</p>' +
+    '</div>';
+  }
+
+  var JOURNAL_FILTERS = [['all', 'All'], ['open', 'Open'], ['wins', 'Wins'], ['losses', 'Losses'], ['needs', 'Needs review']];
+  function needsReview(tradeId) {
+    return S.postMortems.some(function (p) { return p.tradeId === tradeId && !p.resolved; });
+  }
+  function filteredJournal() {
+    var list = S.journal.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    if (_journalFilter === 'open') return list.filter(function (t) { return t.outcome === 'OPEN'; });
+    if (_journalFilter === 'wins') return list.filter(function (t) { return t.outcome === 'WIN'; });
+    if (_journalFilter === 'losses') return list.filter(function (t) { return t.outcome === 'LOSS'; });
+    if (_journalFilter === 'needs') return list.filter(function (t) { return needsReview(t.id); });
+    return list;
+  }
+  function tradeCardHTML(t) {
+    var dirCls = t.direction === 'short' ? 'short' : 'long';
+    var oc = (t.outcome || 'OPEN').toLowerCase();
+    var pnl = t.pnl == null ? '' : (' · ' + money(t.pnl, true));
+    return '<button type="button" class="ct-trade" onclick="Citadel.openTrade(\'' + esc2(t.id) + '\')" aria-label="Open journal entry ' + esc2(t.symbol) + '">' +
+      '<span><span class="ct-dir ' + dirCls + '">' + (t.direction || 'long').toUpperCase() + '</span><div class="ct-trade-sym" style="margin-top:6px">' + esc2(t.symbol) + '</div><div class="ct-trade-meta">' + esc2(t.timeframe || '') + ' · ' + esc2((t.session || 'any').toUpperCase()) + ' · ' + ago(t.at) + '</div></span>' +
+      '<span style="flex:1;min-width:0;padding:0 6px"><span class="ct-outcome ' + oc + '">' + (t.outcome || 'OPEN') + '</span><div class="ct-trade-meta" style="margin-top:6px">' + esc2((t.criteria || []).slice(0, 2).join(' · ') || 'no criteria tag') + (pnl ? '<br>' + esc2(pnl.replace(/^ · /, '')) : '') + '</div></span>' +
+      '<span class="ct-trade-nums"><span class="ct-trade-rr">R:R ' + (t.rr != null ? Number(t.rr).toFixed(2) : '—') + '</span><div class="ct-trade-risk">risk ' + (Number(t.riskPct) || 0).toFixed(2) + '%</div></span>' +
+    '</button>';
+  }
+  function journalListHTML() {
+    var list = filteredJournal();
+    var filters = '<div class="ct-filter-row" role="group" aria-label="Filter journal">' + JOURNAL_FILTERS.map(function (f) {
+      return '<button type="button" class="pill' + (_journalFilter === f[0] ? ' on' : '') + '" data-ct-filter="' + f[0] + '" onclick="Citadel.filterJournal(\'' + f[0] + '\')">' + f[1] + '</button>';
+    }).join('') + '</div>';
+    var body = list.length
+      ? list.map(tradeCardHTML).join('')
+      : '<div class="empty"><div class="ico"><i class="fas fa-pen-nib"></i></div><h3>Nothing filed here yet</h3><p>' + (_journalFilter === 'all' ? 'Your first entry sets the standard. Thesis before trade — always.' : 'No trades match this filter.') + '</p></div>';
+    return '<div class="card"><div class="card-title"><i class="fas fa-book-journal-whills" aria-hidden="true"></i> Trade journal <span class="meta">' + S.journal.length + ' entr' + (S.journal.length === 1 ? 'y' : 'ies') + ' · reverse-chronological</span></div>' + filters + '<div id="ctJournalList">' + body + '</div></div>';
+  }
+
+  function journalHTML() { return journalFormHTML() + journalListHTML(); }
+
+  /* ── journal math, shared by form + close flow ─────────────────────────── */
+  function riskDollars(entry, stop, size) { return Math.abs(entry - stop) * size; }
+  function riskPctOf(entry, stop, size) { return riskDollars(entry, stop, size) / (S.accountSize || 100000) * 100; }
+  function rrOf(entry, stop, tp) { var d = Math.abs(entry - stop); return d > 0 ? Math.abs(tp - entry) / d : 0; }
+
+  function tradeById(id) {
+    for (var i = 0; i < S.journal.length; i++) { if (S.journal[i].id === id) return S.journal[i]; }
+    return null;
+  }
+  function outcomeFor(t, exitPrice) {
+    var isLong = t.direction !== 'short';
+    /* Outcome is marked from stop / take-profit touch first, sign of P&L second */
+    if (isLong) {
+      if (exitPrice <= t.stop) return 'LOSS';
+      if (exitPrice >= t.tp) return 'WIN';
+    } else {
+      if (exitPrice >= t.stop) return 'LOSS';
+      if (exitPrice <= t.tp) return 'WIN';
+    }
+    var pnl = pnlFor(t, exitPrice);
+    if (pnl > 0) return 'WIN';
+    if (pnl < 0) return 'LOSS';
+    return 'BREAKEVEN';
+  }
+  function pnlFor(t, exitPrice) {
+    var raw = (t.direction === 'short') ? (t.entry - exitPrice) * t.size : (exitPrice - t.entry) * t.size;
+    return round2(raw);
+  }
+  function openPostMortemFor(tradeId) {
+    for (var i = 0; i < S.postMortems.length; i++) { if (S.postMortems[i].tradeId === tradeId) return S.postMortems[i]; }
+    return null;
+  }
+
+  /* ── sheets (Market v3 .ct-sheet-* primitives, native to this file) ─────────────────── */
+  var _sheetLayer = null;
+  function sheetOpen(title, bodyHTML, footHTML) {
+    sheetClose();
+    var layer = document.createElement('div');
+    layer.className = 'ct-sheet-layer';
+    layer.setAttribute('data-ct-sheet', '1');
+    layer.innerHTML = '<div class="ct-scrim" onclick="Citadel.closeSheet()"></div>' +
+      '<div class="ct-sheet" role="dialog" aria-modal="true" aria-label="' + esc2(title || 'Citadel') + '">' +
+        '<div class="ct-sheet-head"><h2>' + esc2(title || 'Citadel') + '</h2>' +
+          '<button class="ct-sheet-close" type="button" onclick="Citadel.closeSheet()" aria-label="Close">×</button></div>' +
+        '<div class="ct-sheet-body" id="ctSheetBody">' + bodyHTML + '</div>' +
+        (footHTML ? '<div class="ct-sheet-foot" id="ctSheetFoot">' + footHTML + '</div>' : '<div class="ct-sheet-foot" id="ctSheetFoot" hidden></div>') +
+      '</div>';
+    document.body.appendChild(layer);
+    requestAnimationFrame(function () { layer.classList.add('open'); });
+    _sheetLayer = layer;
+    return layer;
+  }
+  function sheetClose() {
+    document.querySelectorAll('[data-ct-sheet="1"]').forEach(function (el) { el.remove(); });
+    _sheetLayer = null;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.querySelector('[data-ct-sheet="1"]')) sheetClose();
+  });
+
+  function tradeDetailBody(t) {
+    var dirWord = (t.direction || 'long').toUpperCase();
+    var pm = openPostMortemFor(t.id);
+    var cells = [
+      ['Direction', dirWord], ['Timeframe', t.timeframe || '—'], ['Session', (t.session || 'any').toUpperCase()],
+      ['Entry', String(t.entry)], ['Stop-loss', String(t.stop)], ['Take-profit', String(t.tp)],
+      ['Size', String(t.size) + ' units'], ['Risk', (Number(t.riskPct) || 0).toFixed(2) + '%  (' + money(t.riskDollars || riskDollars(t.entry, t.stop, t.size)) + ')'],
+      ['R:R', t.rr != null ? Number(t.rr).toFixed(2) : '—'], ['Emotion', t.emotion || '—']
+    ].map(function (c) { return '<div class="ct-detail-cell"><span>' + c[0] + '</span><b>' + esc2(c[1]) + '</b></div>'; }).join('');
+    var closeInfo = '';
+    if (t.outcome && t.outcome !== 'OPEN') {
+      closeInfo = '<div class="ct-detail-grid">' +
+        '<div class="ct-detail-cell"><span>Exit</span><b>' + esc2(String(t.closedExit)) + '</b></div>' +
+        '<div class="ct-detail-cell"><span>P&amp;L</span><b style="color:' + ((t.pnl || 0) >= 0 ? '#5ddfa7' : '#ff8fb8') + '">' + money(t.pnl || 0, true) + '</b></div>' +
+        '<div class="ct-detail-cell"><span>Realized R</span><b>' + (t.rMultiple != null ? (t.rMultiple >= 0 ? '+' : '') + Number(t.rMultiple).toFixed(2) + 'R' : '—') + '</b></div>' +
+        '<div class="ct-detail-cell"><span>Outcome</span><b>' + esc2(t.outcome) + '</b></div></div>';
+    }
+    var shot = t.screenshot ? '<img class="ct-shot" src="' + t.screenshot + '" alt="Trade screenshot">' : '';
+    var pmLine = '';
+    if (t.outcome === 'LOSS' || t.outcome === 'BREAKEVEN') {
+      pmLine = pm
+        ? (pm.resolved
+            ? '<div class="ct-verdict ' + (pm.processVerdict === 'PROCESS GOOD' ? 'good' : 'fault') + '"><i class="fas fa-' + (pm.processVerdict === 'PROCESS GOOD' ? 'check-circle' : 'triangle-exclamation') + '"></i>' + pm.processVerdict + ' — review filed</div>'
+            : '<div class="ct-verdict fault"><i class="fas fa-lock-open"></i>POST-MORTEM OPEN — required before this loss counts as reviewed</div>')
+        : '';
+    }
+    return '<div class="ct-pm-head"><span class="ct-dir ' + (t.direction === 'short' ? 'short' : 'long') + '">' + dirWord + '</span>' +
+      '<span class="ct-pm-sym">' + esc2(t.symbol) + '</span>' +
+      '<span class="ct-outcome ' + (t.outcome || 'OPEN').toLowerCase() + '">' + esc2(t.outcome || 'OPEN') + '</span></div>' +
+      '<div class="ct-detail-grid">' + cells + '</div>' +
+      '<div class="ct-thesis-quote">' + esc2(t.thesis) + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">' + (t.criteria || []).map(function (c) { return '<span class="ct-chip on" style="cursor:default">' + esc2(c) + '</span>'; }).join('') + '</div>' +
+      shot + closeInfo + pmLine;
+  }
+  function tradeDetailFoot(t) {
+    var parts = [];
+    if (!t.outcome || t.outcome === 'OPEN') {
+      parts.push('<button class="btn btn-primary" onclick="Citadel.closeTradeForm(\'' + esc2(t.id) + '\')"><i class="fas fa-flag-checkered" aria-hidden="true"></i> Close trade</button>');
+    }
+    if (t.outcome === 'LOSS' || t.outcome === 'BREAKEVEN') {
+      var pm = openPostMortemFor(t.id);
+      parts.push('<button class="btn btn-ghost" onclick="Citadel.closeSheet();Citadel.gotoTab(\'review\')"><i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i> ' + (pm && pm.resolved ? 'View post-mortem' : 'File post-mortem') + '</button>');
+    }
+    parts.push('<button class="btn btn-ghost" onclick="Citadel.closeSheet()">Back</button>');
+    return parts.join('');
+  }
+
+  /* ══ POST-MORTEMS — enforced openness ════════════════════════════════════ */
+  var WHY_OPTIONS = ['Thesis wrong', 'Timing wrong', 'Execution wrong', 'Noise'];
+  function postMortemCardHTML(pm) {
+    var t = tradeById(pm.tradeId) || {};
+    return '<div class="card ct-pm-card" id="ctPm-' + esc2(pm.id) + '">' +
+      '<div class="ct-pm-head">' +
+        '<span class="ct-pm-sym">' + esc2(pm.symbol || t.symbol || '—') + '</span>' +
+        '<span class="ct-dir ' + ((t.direction || 'long') === 'short' ? 'short' : 'long') + '">' + String(t.direction || 'long').toUpperCase() + '</span>' +
+        '<span class="ct-pm-meta">' + ago(pm.at) + ' · risk ' + (Number(pm.riskPct) || 0).toFixed(2) + '% · P&amp;L ' + money(pm.pnl || 0, true) + '</span>' +
+        '<span class="ct-pm-pills"><button class="pill" onclick="Citadel.closeSheet();Citadel.openTrade(\'' + esc2(pm.tradeId) + '\')">View trade</button></span>' +
+      '</div>' +
+      '<div class="ct-q-block">' +
+        '<div class="ct-q"><label class="ct-q-lbl" for="ctPmQ1-' + esc2(pm.id) + '">1 · What happened, in one sentence?</label>' +
+          '<input type="text" id="ctPmQ1-' + esc2(pm.id) + '" placeholder="One sentence. No drama." maxlength="280"></div>' +
+        '<div class="ct-q"><span class="ct-q-lbl" id="ctPmQ2Lbl-' + esc2(pm.id) + '">2 · Why — thesis wrong, timing wrong, execution wrong, or noise?</span>' +
+          '<div class="ct-why-row" role="radiogroup" aria-labelledby="ctPmQ2Lbl-' + esc2(pm.id) + '">' +
+            WHY_OPTIONS.map(function (w, i) { return '<button type="button" class="ct-chip" role="radio" aria-checked="false" data-ct-why="' + esc2(w) + '" onclick="Citadel.pickWhy(this)">' + esc2(w) + '</button>'; }).join('') +
+          '</div></div>' +
+        '<div class="ct-q"><label class="ct-q-lbl" for="ctPmQ3-' + esc2(pm.id) + '">3 · What will you change, if anything?</label>' +
+          '<input type="text" id="ctPmQ3-' + esc2(pm.id) + '" placeholder="One change, or ‘nothing — the process was sound’." maxlength="280"></div>' +
+        '<div class="ct-q"><span class="ct-q-lbl" id="ctPmQ4Lbl-' + esc2(pm.id) + '">4 · Was the process sound even though the outcome was bad?</span>' +
+          '<div class="ct-why-row" role="radiogroup" aria-labelledby="ctPmQ4Lbl-' + esc2(pm.id) + '">' +
+            '<button type="button" class="ct-chip" role="radio" aria-checked="false" data-ct-sound="yes" onclick="Citadel.pickSound(this)">Yes — process was sound</button>' +
+            '<button type="button" class="ct-chip" role="radio" aria-checked="false" data-ct-sound="no" onclick="Citadel.pickSound(this)">No — process faulted</button>' +
+          '</div>' +
+          '<input type="text" id="ctPmQ4-' + esc2(pm.id) + '" placeholder="One-line justification — this decides PROCESS GOOD vs PROCESS FAULT." style="margin-top:8px" maxlength="280"></div>' +
+      '</div>' +
+      '<div class="ct-form-error" id="ctPmErr-' + esc2(pm.id) + '" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><span></span></div>' +
+      '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn btn-primary" onclick="Citadel.resolvePostMortem(\'' + esc2(pm.id) + '\')"><i class="fas fa-check" aria-hidden="true"></i> Mark post-mortem resolved</button></div>' +
+    '</div>';
+  }
+  function resolvedPostMortemHTML(pm) {
+    var verdict = pm.processVerdict || 'PROCESS FAULT';
+    var good = verdict === 'PROCESS GOOD';
+    return '<details class="ct-pm-resolved"><summary><span class="ct-verdict ' + (good ? 'good' : 'fault') + '" style="margin-top:0"><i class="fas fa-' + (good ? 'check-circle' : 'triangle-exclamation') + '"></i>' + esc2(verdict) + '</span>' +
+      '<span class="ct-pm-sym" style="font-size:var(--t4)">' + esc2(pm.symbol || '—') + '</span>' +
+      '<span class="ct-pm-meta">' + ago(pm.resolvedAt || pm.at) + ' · resolved</span>' +
+      '<span class="ct-pm-meta" style="margin-left:auto"><i class="fas fa-chevron-down"></i></span></summary>' +
+      '<div class="ct-pm-resolved-body"><p style="margin:0 0 8px"><b>What happened:</b> ' + esc2((pm.answers || {}).q1 || '—') + '</p>' +
+      '<p style="margin:0 0 8px"><b>Why:</b> ' + esc2((pm.answers || {}).q2 || '—') + '</p>' +
+      '<p style="margin:0 0 8px"><b>Change:</b> ' + esc2((pm.answers || {}).q3 || '—') + '</p>' +
+      '<p style="margin:0"><b>Process sound?</b> ' + esc2(String((pm.answers || {}).q4 || '—').toUpperCase()) + ' — ' + esc2((pm.answers || {}).q4Why || '—') + '</p></div></details>';
+  }
+  function reviewHTML() {
+    var unresolved = unresolvedPostMortems();
+    var resolved = S.postMortems.filter(function (p) { return p.resolved; }).sort(function (a, b) { return (b.resolvedAt || 0) - (a.resolvedAt || 0); });
+    var intro = '<div class="ct-pm-intro"><b>Principle #3 — losses are reviewed openly.</b> No hiding, no shame spirals. Every closed loss and breakeven lands here, and the Inbox badge holds until you file the review. This is not punishment; it is how the room gets sharper.</div>';
+    var open = unresolved.length
+      ? unresolved.map(postMortemCardHTML).join('')
+      : '<div class="empty"><div class="ico"><i class="fas fa-shield-halved"></i></div><h3>No open post-mortems</h3><p>Every loss on record has been reviewed. That is the standard. Keep it boring.</p>' +
+        (S.journal.some(function (t) { return t.outcome === 'OPEN'; }) ? '<div class="ct-empty-actions"><button class="btn btn-ghost btn-sm" onclick="Citadel.gotoTab(\'journal\')">View open trades</button></div>' : '') + '</div>';
+    var done = resolved.length
+      ? '<div class="card"><div class="card-title"><i class="fas fa-box-archive" aria-hidden="true"></i> Resolved reviews <span class="meta">' + resolved.length + ' on record</span></div>' + resolved.map(resolvedPostMortemHTML).join('') + '</div>'
+      : '';
+    return intro + open + done;
+  }
+
+  /* ══ COMMUNITY — reasoning out loud ══════════════════════════════════════ */
+  var _feedSort = 'newest';
+  var PILLAR_NAMES = { analysis: 'ANALYSIS', risk: 'RISK', execution: 'EXECUTION', performance: 'PERFORMANCE', governance: 'GOVERNANCE' };
+  function sortedFeed() {
+    var list = S.feed.slice();
+    var counts = {};
+    S.challenges.forEach(function (c) { counts[c.postId] = (counts[c.postId] || 0) + 1; });
+    if (_feedSort === 'most') list.sort(function (a, b) { return (counts[b.id] || 0) - (counts[a.id] || 0) || b.at - a.at; });
+    else if (_feedSort === 'unanswered') list.sort(function (a, b) { return ((counts[a.id] || 0) ? 1 : 0) - ((counts[b.id] || 0) ? 1 : 0) || b.at - a.at; });
+    else list.sort(function (a, b) { return b.at - a.at; });
+    return { list: list, counts: counts };
+  }
+  function challengeListHTML(postId) {
+    var list = S.challenges.filter(function (c) { return c.postId === postId; }).sort(function (a, b) { return a.at - b.at; });
+    if (!list.length) return '';
+    return '<div class="ct-challenges">' + list.map(function (c) {
+      return '<div class="ct-challenge-item"><b>@' + esc2(c.by) + '</b> challenged<span>' + ago(c.at) + '</span><div style="margin-top:4px">' + esc2(c.text) + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function postHTML(p, counts) {
+    var author = p.author || 'member';
+    var n = counts[p.id] || 0;
+    return '<article class="ct-post" id="ctPost-' + esc2(p.id) + '">' +
+      '<div class="ct-post-av">' + avatarHTML(author) + '</div>' +
+      '<div class="ct-post-main">' +
+        '<div class="ct-post-head"><span class="ct-post-author">@' + esc2(author) + '</span><span class="ct-post-time">' + ago(p.at) + '</span><span class="ct-pillar-tag">' + esc2(PILLAR_NAMES[p.pillar] || 'GOVERNANCE') + '</span></div>' +
+        '<h3 class="ct-post-title">' + esc2(p.title || 'Untitled') + '</h3>' +
+        '<div class="ct-post-body">' + esc2(p.body) + '</div>' +
+        '<div class="ct-post-foot">' +
+          '<button class="ct-challenge-btn" onclick="Citadel.toggleChallenge(\'' + esc2(p.id) + '\')"><i class="fas fa-burst" aria-hidden="true"></i> Challenge <span class="ct-open-count" style="background:rgba(124,245,216,.18);color:#7cf5d8">' + n + '</span></button>' +
+          '<button class="pill' + ((S.following || []).indexOf(author) >= 0 ? ' on' : '') + '" onclick="Citadel.toggleFollow(\'' + esc2(author) + '\')">' + ((S.following || []).indexOf(author) >= 0 ? 'Following' : 'Follow') + '</button>' +
+          '<span class="ct-challenge-hint">Every idea gets challenged — principle #2</span>' +
+        '</div>' +
+        '<div class="ct-challenge-form" id="ctChallengeForm-' + esc2(p.id) + '" hidden>' +
+          '<textarea id="ctChallengeText-' + esc2(p.id) + '" placeholder="Challenge the reasoning — at least 20 characters, ending in ? or ." aria-label="Your challenge"></textarea>' +
+          '<div class="ct-form-error" id="ctChallengeErr-' + esc2(p.id) + '" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><span></span></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" onclick="Citadel.submitChallenge(\'' + esc2(p.id) + '\')"><i class="fas fa-paper-plane" aria-hidden="true"></i> Post challenge</button>' +
+          '<button class="btn btn-ghost btn-sm" onclick="Citadel.toggleChallenge(\'' + esc2(p.id) + '\')">Cancel</button></div>' +
+        '</div>' +
+        challengeListHTML(p.id) +
+      '</div>' +
+    '</article>';
+  }
+  function communityHTML() {
+    var sorted = sortedFeed();
+    var sortBtns = [['newest', 'Newest'], ['most', 'Most challenged'], ['unanswered', 'Unanswered']].map(function (s) {
+      return '<button type="button" class="pill' + (_feedSort === s[0] ? ' on' : '') + '" onclick="Citadel.setFeedSort(\'' + s[0] + '\')">' + s[1] + '</button>';
+    }).join('');
+    var feed = sorted.list.length
+      ? sorted.list.map(function (p) { return postHTML(p, sorted.counts); }).join('')
+      : '<div class="empty"><div class="ico"><i class="fas fa-users"></i></div><h3>The room is quiet — be first</h3><p>Share a framework, not a call. If it would not survive a post-mortem, do not post it.</p></div>';
+    return '<div class="ct-banner"><i class="fas fa-thumbtack" aria-hidden="true"></i><p><b>No signals. Frameworks only.</b> If you would not defend it in a post-mortem, do not post it.</p></div>' +
+      '<div class="card"><div class="card-title"><i class="fas fa-feather-pointed" aria-hidden="true"></i> Share reasoning, not signals</div>' +
+        '<div class="field"><label for="ctNewTitle">Title</label><input type="text" id="ctNewTitle" maxlength="120" placeholder="A framework worth stress-testing"></div>' +
+        '<div class="field"><label for="ctNewPillar">Pillar</label><select id="ctNewPillar">' + PILLARS.map(function (p) { return '<option value="' + p.id + '">' + p.numeral + ' · ' + p.name + ' — ' + esc2(p.essence) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label for="ctNewBody">Reasoning</label><textarea id="ctNewBody" placeholder="The thesis, the invalidation, the risk — the reasoning you would want challenged."></textarea></div>' +
+        '<div class="ct-form-error" id="ctNewErr" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><span></span></div>' +
+        '<button class="btn btn-primary" onclick="Citadel.submitPost()"><i class="fas fa-paper-plane" aria-hidden="true"></i> Post to the room</button>' +
+      '</div>' +
+      '<div class="ct-filter-row" style="margin:14px 0 12px" role="group" aria-label="Sort feed">' + sortBtns + '</div>' +
+      feed;
+  }
+
+  /* ══ PERFORMANCE — measurable or it does not count ═══════════════════════ */
+  function sparklineSVG(hist) {
+    var pts = (hist || []).slice(-7);
+    if (pts.length < 2) {
+      return '<svg width="220" height="56" viewBox="0 0 220 56" role="img" aria-label="Not enough history yet"><line x1="0" y1="28" x2="220" y2="28" stroke="#2a2a42" stroke-width="2" stroke-dasharray="4 4"/></svg>';
+    }
+    var vals = pts.map(function (p) { return p.score; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var span = Math.max(1, max - min);
+    var step = 220 / (pts.length - 1);
+    var d = pts.map(function (p, i) {
+      var x = Math.round(i * step), y = Math.round(46 - ((p.score - min) / span) * 36);
+      return x + ',' + y;
+    }).join(' ');
+    var lastX = Math.round((pts.length - 1) * step), lastY = Math.round(46 - ((pts[pts.length - 1].score - min) / span) * 36);
+    return '<svg width="220" height="56" viewBox="0 0 220 56" role="img" aria-label="7-day discipline score trend"><polyline points="' + d + '" fill="none" stroke="#7cf5d8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + lastX + '" cy="' + lastY + '" r="3.5" fill="#f4c96b"/></svg>';
+  }
+  function perfBar(label, pct) {
+    var v = clamp(Math.round(pct == null ? 0 : pct), 0, 100);
+    return '<div class="ct-bd-row"><span class="ct-bd-lbl">' + label + '</span>' +
+      '<div class="ct-bd-track"><div class="ct-bd-fill" style="width:' + v + '%"></div></div>' +
+      '<span class="ct-bd-val">' + (pct == null ? '—' : v + '%') + '</span></div>';
+  }
+  function performanceHTML() {
+    var total = calcScore();
+    var parts = scoreParts();
+    var R = 74, C = round2(2 * Math.PI * R);
+    var offset = round2(C * (1 - total / 100));
+    var pm = postMortemCompletion();
+    var stats = perfStats();
+    var emo = emotionRate();
+    var hist = S.scoreHistory || [];
+    var bars = perfBar('Journaling (14d)', rate14('journal') * 100) +
+      perfBar('Risk adherence', riskAdherence() * 100) +
+      perfBar('Plan adherence (14d)', rate14('plan') * 100) +
+      perfBar('Post-mortem completion', pm * 100) +
+      perfBar('Emotional discipline', emo);
+    var avgR = stats.avgR == null ? '—' : (stats.avgR >= 0 ? '+' : '') + stats.avgR.toFixed(2) + 'R';
+    var winRate = stats.winRate == null ? '—' : stats.winRate + '%';
+    var largestLoss = stats.largestLoss > 0 ? '-' + stats.largestLoss.toFixed(2) + '%' : '—';
+    var tipRows = parts.map(function (p) {
+      return '<div class="ct-tip-row"><span>' + esc2(p.label) + '<br><span style="color:var(--text3);font-size:.85em">' + esc2(p.note) + '</span></span><b>' + (p.delta >= 0 ? '+' : '') + Number(p.delta).toFixed(1) + '</b></div>';
+    }).join('');
+
+    return '<div class="card"><div class="card-title"><i class="fas fa-chart-simple" aria-hidden="true"></i> Discipline score <span class="ct-score-info"><button type="button" aria-label="How the score is computed" onclick="Citadel.toggleScoreTip(this)">i</button><div class="ct-score-tip" role="tooltip"><b>HOW THE SCORE IS COMPUTED</b><div style="margin-top:6px">' + tipRows + '</div><div style="margin-top:8px;color:var(--text3)">base 50 · clamped 0–100 · recomputed live from your own data.</div></div></span><span class="meta">measurable · objective #6</span></div>' +
+      '<div class="ct-perf-top">' +
+        '<div class="ct-ring-wrap" role="img" aria-label="Discipline score ' + total + ' of 100">' +
+          '<svg width="190" height="190" viewBox="0 0 190 190"><defs><linearGradient id="ctGoldRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset=".5" stop-color="#f4c96b"/><stop offset="1" stop-color="#6a8dff"/></linearGradient></defs>' +
+          '<circle class="ct-ring-bg" cx="95" cy="95" r="' + R + '" stroke-width="14" fill="none"/>' +
+          '<circle class="ct-ring-val" cx="95" cy="95" r="' + R + '" stroke-width="14" fill="none" stroke-dasharray="' + C + '" stroke-dashoffset="' + offset + '"/></svg>' +
+          '<div class="ct-ring-center"><div class="ct-ring-num">' + total + '</div><div class="ct-ring-lbl">Discipline</div></div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="ct-spark-cap">7-day trend</div>' + sparklineSVG(hist) +
+          '<div class="ct-breakdown" style="margin-top:12px">' + bars + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ct-streak-row">' +
+        '<div class="ct-streak"><div class="ct-streak-num">' + journalDaysStreak() + '</div><div class="ct-streak-lbl">consecutive days with a completed journal</div></div>' +
+        '<div class="ct-streak"><div class="ct-streak-num">' + cleanRiskTradesStreak() + '</div><div class="ct-streak-lbl">consecutive trades within your risk standard</div></div>' +
+        '<div class="ct-streak"><div class="ct-streak-num">' + noRevengeWeeksStreak() + '</div><div class="ct-streak-lbl">consecutive weeks with no revenge trades</div></div>' +
+      '</div>' +
+      '<div class="ct-metric-grid">' +
+        '<div class="pulse-stat" data-mood="cyan"><div class="lbl">Total trades</div><div class="val">' + S.journal.length + '</div><div class="sub">' + stats.closed + ' closed</div></div>' +
+        '<div class="pulse-stat" data-mood="gold"><div class="lbl">Win rate</div><div class="val">' + winRate + '</div><div class="sub">of closed trades</div></div>' +
+        '<div class="pulse-stat" data-mood="gold"><div class="lbl">Avg R multiple</div><div class="val">' + avgR + '</div><div class="sub">realized, closed trades</div></div>' +
+        '<div class="pulse-stat" data-mood="pink"><div class="lbl">Largest loss</div><div class="val">' + largestLoss + '</div><div class="sub">of account</div></div>' +
+        '<div class="pulse-stat" data-mood="' + (ruleBreaks7().length ? 'pink' : 'green') + '"><div class="lbl">Rule breaks (7d)</div><div class="val">' + ruleBreaks7().length + '</div><div class="sub">capped −30 in the score</div></div>' +
+      '</div>' +
+      '<p class="ct-not">This is not a signal service, not a fund, not financial advice. Every number here is self-reported by you and stored on this device.</p>' +
+    '</div>';
+  }
+
+  /* ══ SETTINGS ════════════════════════════════════════════════════════════ */
+  function settingsHTML() {
+    var warn = (S.riskCap || 2) !== 2
+      ? '<div class="ct-risk-warn show"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span>Your standard is <b>' + (S.riskCap || 2).toFixed(2) + '%</b> against the room norm of <b>2.0%</b>. Past trades are never re-validated — the new standard applies from your next entry only. The lower you set it, the longer you last.</span></div>'
+      : '<div class="ct-risk-warn show" style="border-color:rgba(124,245,216,.35);background:rgba(124,245,216,.05);color:#c9fff0"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Holding the room norm at <b>2.0%</b>. Changing the slider re-validates future entries only — past trades keep the standard they were filed under.</span></div>';
+    return '<div class="card">' +
+      '<div class="card-title"><i class="fas fa-sliders" aria-hidden="true"></i> Risk standard <span class="meta">applies to future entries only</span></div>' +
+      '<div class="ct-setting-row">' +
+        '<div class="ct-risk-big"><span id="ctRiskVal">' + (S.riskCap || 2).toFixed(2) + '%</span><em>MAX / TRADE</em></div>' +
+        '<div style="flex:1;min-width:220px">' +
+          '<input type="range" id="ctRiskSlider" min="0.5" max="2" step="0.25" value="' + (S.riskCap || 2) + '" style="width:100%;accent-color:#f4c96b" aria-label="Maximum risk per trade" oninput="Citadel.riskPreview(this.value)" onchange="Citadel.setRisk(this.value)">' +
+          '<div style="display:flex;justify-content:space-between;font:700 var(--t1) var(--fm);color:var(--text3);margin-top:4px"><span>0.50%</span><span>1.00%</span><span>1.50%</span><span>2.00%</span></div>' +
+          warn +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-title"><i class="fas fa-scroll" aria-hidden="true"></i> The covenant</div>' +
+      '<div class="ct-setting-row"><div><b>Review the covenant</b><small>The six core principles and the guiding principle, read-only — exactly as you signed them.</small></div>' +
+        '<button class="btn btn-ghost" onclick="Citadel.reviewCovenant()"><i class="fas fa-eye" aria-hidden="true"></i> Review</button></div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div class="card-title"><i class="fas fa-file-export" aria-hidden="true"></i> Your data</div>' +
+      '<div class="ct-setting-row"><div><b>Export journal as JSON</b><small>Every entry, post-mortem, challenge and checklist day — one file, your property, stored on this device until you take it.</small></div>' +
+        '<button class="btn btn-ghost" onclick="Citadel.exportJSON()"><i class="fas fa-download" aria-hidden="true"></i> Export</button></div>' +
+    '</div>' +
+
+    '<div class="card ct-danger">' +
+      '<div class="card-title" style="color:#ff8fb8"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Clear Citadel data</div>' +
+      '<div class="ct-setting-row"><div><b>Clear Citadel.Co data only</b><small>Erases fe_citadel_v1 — the journal, post-mortems, checklist, feed, points and settings for this app. Two confirmations, no undo.</small></div>' +
+        '<button class="btn btn-ghost" style="border-color:rgba(255,111,168,.5);color:#ffb3cc" onclick="Citadel.clearData()"><i class="fas fa-trash-can" aria-hidden="true"></i> Clear</button></div>' +
+    '</div>';
+  }
+
+  /* ══ RENDER SHELL ════════════════════════════════════════════════════════ */
+  var _reviewCovenant = false;
+  function renderCitadel() {
+    if (_reviewCovenant) return gateHTML(true);
+    if (!S.joined) return gateHTML(false);
+    var tab = S.lastTab || 'deck';
+    recordScoreToday();
+    var inner;
+    switch (tab) {
+      case 'pillars': inner = pillarsHTML(); break;
+      case 'journal': inner = journalHTML(); break;
+      case 'review': inner = reviewHTML(); break;
+      case 'community': inner = communityHTML(); break;
+      case 'performance': inner = performanceHTML(); break;
+      case 'settings': inner = settingsHTML(); break;
+      default: inner = deckHTML();
+    }
+    return '<div class="ct-room">' + headHTML() + tabsHTML(tab) + inner + mottoHTML() + '</div>';
+  }
+
+  /* ══ shared list body for the journal (filter without a full re-render) ══ */
+  function journalListBodyHTML() {
+    var list = filteredJournal();
+    if (!list.length) {
+      return '<div class="empty"><div class="ico"><i class="fas fa-pen-nib"></i></div><h3>Nothing filed here yet</h3><p>' + (_journalFilter === 'all' ? 'Your first entry sets the standard. Thesis before trade — always.' : 'No trades match this filter.') + '</p></div>';
+    }
+    return list.map(tradeCardHTML).join('');
+  }
+
+  /* ══ ACTIONS (exposed on window.Citadel for inline handlers) ═════════════ */
+  function todayChecklist() {
+    var today = dayKey(Date.now());
+    if (!S.checklistByDay[today]) S.checklistByDay[today] = { plan: false, risk: false, journal: false, noRevenge: false };
+    return S.checklistByDay[today];
+  }
+
+  var Citadel = {
+    openRoom: function () { openCitadel(); },
+    gotoTab: function (tab) {
+      S.lastTab = tab; _reviewCovenant = false; save();
+      render();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    },
+    gotoPillar: function (id) {
+      S.lastTab = 'pillars'; _reviewCovenant = false; save();
+      render();
+      setTimeout(function () {
+        var el = document.getElementById('ct-pillar-' + id);
+        if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); }
+      }, 90);
+    },
+
+    /* gate */
+    acceptCovenant: function () {
+      var boxes = document.querySelectorAll('.ct-gate .ct-gate-check');
+      var all = boxes.length === 7 && Array.prototype.every.call(boxes, function (b) { return b.checked; });
+      if (!all) { syncGate(); return; }
+      var nmEl = document.getElementById('ctMemberName');
+      var rawName = nmEl ? nmEl.value.trim() : '';
+      var handle = rawName.toLowerCase().replace(/[^a-z0-9_\-]/g, '').slice(0, 24) || 'you';
+      S.user = { username: handle, name: rawName || 'You' };
+      App.following = S.following;
+      S.joined = true;
+      S.joinedAt = S.joinedAt || Date.now();
+      S.version = VERSION;
+      if (!S.riskCap) S.riskCap = 2.0;
+      if (!S.rulesChangedAt) S.rulesChangedAt = S.joinedAt;
+      save();
+      say('Covenant accepted. Welcome to Citadel.Co — the room is yours.');
+      render();
+    },
+    reviewCovenant: function () { _reviewCovenant = true; render(); },
+
+    /* deck */
+    toggleChecklist: function (key) {
+      var day = todayChecklist();
+      var wasOn = !!day[key];
+      day[key] = !wasOn;
+      if (key === 'noRevenge' && wasOn) {
+        /* un-ticking after having ticked it = a revenge trade happened today; log it */
+        S.ruleBreaks.push({ id: uid2('rb'), at: Date.now(), kind: 'revenge', note: 'Checklist un-ticked for ' + dayKey(Date.now()) });
+        say('Revenge-trade flag logged as a rule break for today.');
+      }
+      save();
+      render();
+      try { App.updateBadges(); } catch (e) {}
+    },
+    quickJournal: function () {
+      S.lastTab = 'journal'; _reviewCovenant = false; save();
+      render();
+      setTimeout(function () {
+        var el = document.getElementById('ctJSymbol');
+        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} el.focus({ preventScroll: true }); }
+      }, 90);
+    },
+    askCitadel: function () {
+      CitadelDispatch.handle({ type: 'fresh:citadel', action: 'premarket' });
+    },
+    logRuleBreakSheet: function () {
+      var body = '<p style="color:var(--text2);font-size:var(--t3);line-height:1.6;margin-top:0">A rule break is data. Log it and move on — the score applies the penalty and the week forgives.</p>' +
+        '<div class="field"><label for="ctRbKind">What broke?</label><select id="ctRbKind">' +
+          '<option value="revenge">Revenge trade — trading to win back a loss</option>' +
+          '<option value="stop">Moved or ignored a stop</option>' +
+          '<option value="chase">Chased an entry / FOMO fill</option>' +
+          '<option value="size">Oversized the position</option>' +
+          '<option value="noplan">Traded without a written plan</option>' +
+          '<option value="other">Other</option>' +
+        '</select></div>' +
+        '<div class="field"><label for="ctRbNote">Note — optional</label><input type="text" id="ctRbNote" maxlength="180" placeholder="One line, for future-you"></div>';
+      var foot = '<button class="btn btn-primary" onclick="Citadel.submitRuleBreak()"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Log the break</button><button class="btn btn-ghost" onclick="Citadel.closeSheet()">Cancel</button>';
+      sheetOpen('Log a rule break', body, foot);
+    },
+    submitRuleBreak: function () {
+      var kind = (document.getElementById('ctRbKind') || {}).value || 'other';
+      var note = ((document.getElementById('ctRbNote') || {}).value || '').trim();
+      S.ruleBreaks.push({ id: uid2('rb'), at: Date.now(), kind: kind, note: note });
+      save();
+      sheetClose();
+      say('Rule break logged. Own it — the score applies the penalty now.');
+      render();
+    },
+
+    toggleFollow: function (h) {
+      if (!h || (S.user && h === S.user.username)) return;
+      S.following = S.following || [];
+      var i = S.following.indexOf(h);
+      if (i >= 0) { S.following.splice(i, 1); say('Unfollowed @' + h + '.'); }
+      else { S.following.push(h); say('Following @' + h + ' — their reasoning will surface in your room.'); }
+      save();
+      render();
+    },
+
+    /* journal form */
+    setDirection: function (d) {
+      _dir = d === 'short' ? 'short' : 'long';
+      var l = document.getElementById('ctDirLong'), s = document.getElementById('ctDirShort');
+      if (l) l.className = _dir === 'long' ? 'on-long' : '';
+      if (s) s.className = _dir === 'short' ? 'on-short' : '';
+      Citadel.calcPreview();
+    },
+    toggleCriterion: function (btn) {
+      var v = btn.getAttribute('data-ct-criterion');
+      var i = _criteria.indexOf(v);
+      if (i >= 0) { _criteria.splice(i, 1); btn.classList.remove('on'); }
+      else { _criteria.push(v); btn.classList.add('on'); }
+    },
+    setEmotion: function (btn) {
+      _emotion = btn.getAttribute('data-ct-emotion');
+      document.querySelectorAll('.ct-emo').forEach(function (el) { el.classList.toggle('on', el === btn); });
+    },
+    thesisCount: function () {
+      var ta = document.getElementById('ctJThesis'), out = document.getElementById('ctThesisCount');
+      if (!ta || !out) return;
+      var n = ta.value.trim().length;
+      out.textContent = n + ' / 40 MIN';
+      out.classList.toggle('ok', n >= 40);
+    },
+    calcPreview: function () {
+      var entry = num((document.getElementById('ctJEntry') || {}).value);
+      var stop = num((document.getElementById('ctJStop') || {}).value);
+      var tp = num((document.getElementById('ctJTp') || {}).value);
+      var size = num((document.getElementById('ctJSize') || {}).value);
+      var riskEl = document.getElementById('ctLiveRisk'), rrEl = document.getElementById('ctLiveRR');
+      if (!riskEl || !rrEl) return;
+      if (entry > 0 && stop > 0 && size > 0) {
+        var pct = riskPctOf(entry, stop, size);
+        var dollars = riskDollars(entry, stop, size);
+        riskEl.textContent = pct.toFixed(2) + '% (' + money(dollars) + ')';
+        riskEl.classList.toggle('over', pct > (S.riskCap || 2) + 1e-9);
+      } else { riskEl.textContent = '—'; riskEl.classList.remove('over'); }
+      if (entry > 0 && stop > 0 && tp > 0) rrEl.textContent = rrOf(entry, stop, tp).toFixed(2); else rrEl.textContent = '—';
+    },
+    handleShot: function (input) {
+      var f = input.files && input.files[0];
+      var note = document.getElementById('ctShotNote'), prev = document.getElementById('ctShotPreview');
+      _shot = null;
+      if (!f) { if (prev) prev.hidden = true; if (note) note.textContent = 'Max 2MB · stored locally in fe_citadel_v1'; return; }
+      if (f.size > 2 * 1024 * 1024) {
+        if (note) note.textContent = 'That file is ' + (f.size / 1024 / 1024).toFixed(1) + 'MB — the covenant holds at 2MB. Choose a smaller one.';
+        input.value = '';
+        return;
+      }
+      var r = new FileReader();
+      r.onload = function (e) {
+        _shot = e.target.result;
+        if (prev) { prev.src = _shot; prev.hidden = false; }
+        if (note) note.textContent = 'Screenshot attached — stored on this device only.';
+      };
+      r.readAsDataURL(f);
+    },
+    _journalError: function (msg) {
+      var box = document.getElementById('ctJournalError'), txt = document.getElementById('ctJournalErrorText');
+      if (box && txt) { txt.textContent = msg; box.classList.add('show'); }
+    },
+    _journalErrorClear: function () {
+      var box = document.getElementById('ctJournalError');
+      if (box) box.classList.remove('show');
+    },
+    submitJournal: function () {
+      Citadel._journalErrorClear();
+      var val = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+      var symbol = val('ctJSymbol').trim().toUpperCase().replace(/[^A-Z0-9.\-/]/g, '');
+      var timeframe = val('ctJTimeframe') || '1H';
+      var session = val('ctJSession') || 'any';
+      var thesis = val('ctJThesis').trim();
+      var entry = num(val('ctJEntry')), stop = num(val('ctJStop')), tp = num(val('ctJTp')), size = num(val('ctJSize'));
+
+      if (!symbol) return Citadel._journalError('Name the symbol. One line, no thesis yet — the symbol first.');
+      if (thesis.length < 40) return Citadel._journalError('Thesis needs at least 40 characters — what is the edge? (' + thesis.length + '/40)');
+      if (!_criteria.length) return Citadel._journalError('Select at least one entry criterion — or “Other”. A trade without a reason is a coin flip with fees.');
+      if (!(entry > 0) || !(stop > 0) || !(tp > 0) || !(size > 0)) return Citadel._journalError('Entry, stop-loss, take-profit and position size are all required, and all must be above zero.');
+      if (_dir === 'long') {
+        if (!(stop < entry)) return Citadel._journalError('For a long, the stop must sit below entry. If you cannot define invalidation, you are not ready for the trade.');
+        if (!(tp > entry)) return Citadel._journalError('For a long, the take-profit must sit above entry. No target, no trade.');
+      } else {
+        if (!(stop > entry)) return Citadel._journalError('For a short, the stop must sit above entry. If you cannot define invalidation, you are not ready for the trade.');
+        if (!(tp < entry)) return Citadel._journalError('For a short, the take-profit must sit below entry. No target, no trade.');
+      }
+      if (!_emotion) return Citadel._journalError('Tag your emotional state at entry. The journal is honest or it is useless.');
+
+      var riskPct = riskPctOf(entry, stop, size);
+      var cap = S.riskCap || 2.0;
+      /* Hard block — no override in v1. Exact message pinned by spec §4. */
+      if (riskPct > cap + 1e-9) {
+        return Citadel._journalError('Your risk standard is ' + cap.toFixed(1) + '%. This trade is ' + riskPct.toFixed(1) + '%. Reduce size or widen the stop.');
+      }
+
+      var journalEntry = {
+        id: uid2('ctj'), at: Date.now(),
+        symbol: symbol, direction: _dir, timeframe: timeframe, session: session,
+        thesis: thesis, criteria: _criteria.slice(),
+        entry: entry, stop: stop, tp: tp, size: size,
+        riskPct: round2(riskPct), riskDollars: round2(riskDollars(entry, stop, size)),
+        rr: round2(rrOf(entry, stop, tp)),
+        emotion: _emotion, screenshot: _shot || null,
+        outcome: 'OPEN', pnl: null, closedAt: null, closedExit: null, rMultiple: null
+      };
+      S.journal.push(journalEntry);
+      if (!save()) {
+        /* storage quota — keep the entry, drop the screenshot, try once more */
+        journalEntry.screenshot = null;
+        if (!save()) { S.journal.pop(); return Citadel._journalError('Device storage is full. Free space, or export your journal and clear it, then retry.'); }
+        say('Saved without the screenshot — device storage is full.', 'error');
+      }
+      /* reset transient form state */
+      _dir = 'long'; _criteria = []; _emotion = null; _shot = null;
+
+      say('Journal entry saved · +5 points');
+      try { App.addPoints(5); } catch (e) {}
+      try { if (App.recordProgress) App.recordProgress('citadelJournal'); } catch (e) {}
+      render();
+    },
+    filterJournal: function (f) {
+      _journalFilter = f;
+      document.querySelectorAll('[data-ct-filter]').forEach(function (el) { el.classList.toggle('on', el.getAttribute('data-ct-filter') === f); });
+      var list = document.getElementById('ctJournalList');
+      if (list) list.innerHTML = journalListBodyHTML();
+    },
+
+    /* trade detail + close flow */
+    openTrade: function (id) {
+      var t = tradeById(id); if (!t) return;
+      sheetOpen(t.symbol + ' · ' + String(t.direction || 'long').toUpperCase(), tradeDetailBody(t), tradeDetailFoot(t));
+    },
+    closeTradeForm: function (id) {
+      var t = tradeById(id); if (!t) return;
+      var body = '<p style="color:var(--text2);font-size:var(--t3);line-height:1.6;margin-top:0">Exit price for <b>' + esc2(t.symbol) + '</b>. P&amp;L is (exit − entry) × size, inverted for shorts. Outcome marks from stop / take-profit touch.</p>' +
+        '<div class="field"><label for="ctCloseExit">Exit price</label><input type="number" id="ctCloseExit" min="0" step="any" inputmode="decimal" placeholder="' + esc2(String(t.entry)) + '" oninput="Citadel.closePreview(\'' + esc2(id) + '\')"></div>' +
+        '<div class="ct-livebar"><span>P&amp;L <b id="ctClosePnl">—</b></span><span class="ct-live-sep"></span><span>Outcome <b id="ctCloseOutcome">—</b></span><span class="ct-live-sep"></span><span>Realized <b id="ctCloseR">—</b></span></div>';
+      var foot = '<button class="btn btn-primary" onclick="Citadel.submitClose(\'' + esc2(id) + '\')"><i class="fas fa-check" aria-hidden="true"></i> Confirm close</button><button class="btn btn-ghost" onclick="Citadel.openTrade(\'' + esc2(id) + '\')">Back to entry</button>';
+      var bodyEl = document.getElementById('ctSheetBody'), footEl = document.getElementById('ctSheetFoot');
+      if (bodyEl) bodyEl.innerHTML = body;
+      if (footEl) { footEl.innerHTML = foot; footEl.hidden = false; }
+    },
+    closePreview: function (id) {
+      var t = tradeById(id); if (!t) return;
+      var exitPrice = num((document.getElementById('ctCloseExit') || {}).value);
+      var pnlEl = document.getElementById('ctClosePnl'), ocEl = document.getElementById('ctCloseOutcome'), rEl = document.getElementById('ctCloseR');
+      if (!pnlEl || !ocEl || !rEl) return;
+      if (exitPrice > 0) {
+        var pnl = pnlFor(t, exitPrice);
+        var riskUsed = Math.abs(t.entry - t.stop) * t.size;
+        pnlEl.textContent = money(pnl, true);
+        pnlEl.style.color = pnl >= 0 ? '#5ddfa7' : '#ff8fb8';
+        ocEl.textContent = outcomeFor(t, exitPrice);
+        rEl.textContent = riskUsed > 0 ? ((pnl / riskUsed) >= 0 ? '+' : '') + (pnl / riskUsed).toFixed(2) + 'R' : '—';
+      } else { pnlEl.textContent = '—'; ocEl.textContent = '—'; rEl.textContent = '—'; }
+    },
+    submitClose: function (id) {
+      var t = tradeById(id); if (!t) return;
+      var exitPrice = num((document.getElementById('ctCloseExit') || {}).value);
+      if (!(exitPrice > 0)) { say('Enter a valid exit price.', 'error'); return; }
+      var pnl = pnlFor(t, exitPrice);
+      var outcome = outcomeFor(t, exitPrice);
+      var riskUsed = Math.abs(t.entry - t.stop) * t.size;
+      t.outcome = outcome;
+      t.pnl = pnl;
+      t.closedExit = exitPrice;
+      t.closedAt = Date.now();
+      t.rMultiple = riskUsed > 0 ? round2(pnl / riskUsed) : 0;
+      /* losses and breakevens are auto-filed for review — no hiding */
+      var pmOpened = false;
+      if ((outcome === 'LOSS' || outcome === 'BREAKEVEN') && !openPostMortemFor(t.id)) {
+        S.postMortems.push({ id: uid2('ctpm'), tradeId: t.id, symbol: t.symbol, at: Date.now(), pnl: pnl, riskPct: t.riskPct, answers: {}, resolved: false, processVerdict: null });
+        pmOpened = true;
+      }
+      save();
+      try { App.recordProgress('citadelClose'); } catch (e) {}
+      say('Trade closed · ' + outcome + ' · ' + money(pnl, true) + (pmOpened ? ' · post-mortem opened — the badge holds until it is resolved' : ''));
+      try { App.updateBadges(); } catch (e) {}
+      sheetClose();
+      render();
+    },
+    closeSheet: function () { sheetClose(); },
+
+    /* post-mortems */
+    pickWhy: function (btn) {
+      var group = btn.closest('.ct-why-row'); if (!group) return;
+      group.querySelectorAll('[data-ct-why]').forEach(function (el) { el.classList.toggle('on', el === btn); el.setAttribute('aria-checked', el === btn ? 'true' : 'false'); });
+    },
+    pickSound: function (btn) {
+      var group = btn.closest('.ct-why-row'); if (!group) return;
+      group.querySelectorAll('[data-ct-sound]').forEach(function (el) { el.classList.toggle('on', el === btn); el.setAttribute('aria-checked', el === btn ? 'true' : 'false'); });
+    },
+    _pmError: function (id, msg) {
+      var box = document.getElementById('ctPmErr-' + id);
+      if (box) { var span = box.querySelector('span'); if (span) span.textContent = msg; box.classList.add('show'); }
+    },
+    resolvePostMortem: function (id) {
+      var pm = null;
+      for (var i = 0; i < S.postMortems.length; i++) { if (S.postMortems[i].id === id) { pm = S.postMortems[i]; break; } }
+      if (!pm) return;
+      var card = document.getElementById('ctPm-' + id);
+      if (!card) return;
+      var q1 = (document.getElementById('ctPmQ1-' + id) || {}).value || '';
+      var q3 = (document.getElementById('ctPmQ3-' + id) || {}).value || '';
+      var q4just = (document.getElementById('ctPmQ4-' + id) || {}).value || '';
+      var whyBtn = card.querySelector('[data-ct-why].on');
+      var soundBtn = card.querySelector('[data-ct-sound].on');
+      q1 = q1.trim(); q3 = q3.trim(); q4just = q4just.trim();
+      /* all four required — no partial credit on the expensive lesson */
+      if (!q1 || !whyBtn || !q3 || !soundBtn || !q4just) {
+        return Citadel._pmError(id, 'All four questions are required — and the yes/no needs a one-line justification. No partial credit on the expensive lesson.');
+      }
+      var sound = soundBtn.getAttribute('data-ct-sound');
+      pm.answers = { q1: q1, q2: whyBtn.getAttribute('data-ct-why'), q3: q3, q4: sound, q4Why: q4just };
+      pm.resolved = true;
+      pm.resolvedAt = Date.now();
+      pm.processVerdict = sound === 'yes' ? 'PROCESS GOOD' : 'PROCESS FAULT';
+      save();
+      say('Post-mortem resolved · losses are data, not failures.');
+      try { App.updateBadges(); } catch (e) {}
+      render();
+    },
+
+    /* community */
+    setFeedSort: function (s) { _feedSort = s; render(); },
+    toggleChallenge: function (postId) {
+      var form = document.getElementById('ctChallengeForm-' + postId);
+      if (!form) return;
+      form.hidden = !form.hidden;
+      if (!form.hidden) { var ta = form.querySelector('textarea'); if (ta) ta.focus(); }
+    },
+    submitChallenge: function (postId) {
+      var ta = document.getElementById('ctChallengeText-' + postId);
+      var errBox = document.getElementById('ctChallengeErr-' + postId);
+      var text = ta ? ta.value.trim() : '';
+      var ok = text.length >= 20 && /[?.]\s*$/.test(text);
+      if (!ok) {
+        if (errBox) { var span = errBox.querySelector('span'); if (span) span.textContent = 'A challenge must be at least 20 characters and end in ? or . — the room holds a standard.'; errBox.classList.add('show'); }
+        return;
+      }
+      var post = null;
+      for (var i = 0; i < S.feed.length; i++) { if (S.feed[i].id === postId) { post = S.feed[i]; break; } }
+      if (!post) return;
+      S.challenges.push({ id: uid2('chl'), postId: postId, by: (App.user && App.user.username) || 'you', text: text, at: Date.now() });
+      save();
+      say('Challenge posted — disagreement is engagement.');
+      render();
+    },
+    submitPost: function () {
+      var titleEl = document.getElementById('ctNewTitle'), bodyEl = document.getElementById('ctNewBody'), pillarEl = document.getElementById('ctNewPillar');
+      var errBox = document.getElementById('ctNewErr');
+      var err = function (msg) { if (errBox) { var span = errBox.querySelector('span'); if (span) span.textContent = msg; errBox.classList.add('show'); } };
+      var title = titleEl ? titleEl.value.trim() : '';
+      var body = bodyEl ? bodyEl.value.trim() : '';
+      var pillar = pillarEl ? pillarEl.value : 'analysis';
+      if (errBox) errBox.classList.remove('show');
+      if (!title || !body) return err('Give the post a title and your reasoning. Both, every time.');
+      /* principle #1 — the gate. See looksLikeSignal() for the pattern. */
+      if (looksLikeSignal(body) || looksLikeSignal(title)) return err(SIGNAL_REFUSAL);
+      S.feed.push({ id: uid2('post'), author: (App.user && App.user.username) || 'you', title: title, body: body, pillar: pillar, at: Date.now() });
+      save();
+      say('Posted. Frameworks, not signals.');
+      render();
+    },
+
+    /* performance */
+    toggleScoreTip: function (btn) {
+      var wrap = btn.closest('.ct-score-info');
+      if (wrap) wrap.classList.toggle('open');
+    },
+
+    /* settings */
+    riskPreview: function (v) {
+      var out = document.getElementById('ctRiskVal');
+      if (out) out.textContent = num(v).toFixed(2) + '%';
+    },
+    setRisk: function (v) {
+      var n = clamp(num(v), 0.5, 2);
+      n = Math.round(n / 0.25) * 0.25;
+      n = Math.round(n * 100) / 100;
+      var changed = n !== S.riskCap;
+      S.riskCap = n;
+      if (changed) S.rulesChangedAt = Date.now();
+      save();
+      if (changed) say('Risk standard set to ' + n.toFixed(2) + '%. Future entries only — past trades stand as filed.');
+      render();
+    },
+    exportJSON: function () {
+      try {
+        var payload = { exportedAt: new Date().toISOString(), app: 'Citadel.Co', version: VERSION, citadel: S };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'citadel-export-' + dayKey(Date.now()) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} a.remove(); }, 1000);
+        say('Citadel export downloaded.');
+      } catch (e) { say('Export failed on this device.', 'error'); }
+    },
+    clearData: function () {
+      /* scoped to fe_citadel_v1 — two confirmations, then a clean slate */
+      if (!confirm('Clear all Citadel.Co data on this device?')) return;
+      if (!confirm('Last check — every journal entry, post-mortem, challenge and checklist day will be deleted. This cannot be undone.')) return;
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      S = defaultState();
+      S.seededFeed = true; /* cleared means cleared — no silent re-seed */
+      save();
+      try { App.updateBadges(); } catch (e) {}
+      render();
+      say('Citadel data cleared.');
+    }
+  };
+
+  /* gate wiring — single delegated listener, registered once */
+  function syncGate() {
+    var boxes = document.querySelectorAll('.ct-gate .ct-gate-check');
+    if (!boxes.length) return;
+    var all = Array.prototype.every.call(boxes, function (b) { return b.checked; });
+    var btn = document.getElementById('ctGateJoin');
+    var note = document.getElementById('ctGateNote');
+    if (btn) btn.disabled = !all;
+    if (note) {
+      note.textContent = all ? 'The guiding principle is acknowledged. Enter when you are ready.' : 'Check all six principles and acknowledge the guiding principle.';
+      note.classList.toggle('ok', all);
+    }
+    document.querySelectorAll('.ct-principle').forEach(function (el) {
+      var cb = el.querySelector('.ct-gate-check');
+      if (cb) el.classList.toggle('on', cb.checked);
+    });
+    var g = document.getElementById('ctGuidingAck');
+    if (g) g.classList.toggle('on', !!(g.querySelector('.ct-gate-check') || {}).checked);
+  }
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('ct-gate-check')) syncGate();
+  });
+
+  
+  /* ═════════════════════════════════════════════════════════════════════════
+     LOCAL DISPATCH — the on-device readback: "premarket | risk | review"
+     Everything stays on-device.
+     ═══════════════════════════════════════════════════════════════════════ */
+  var CitadelDispatch = {
+    handle: function (m) {
+      try {
+        var action = String((m && (m.action || m.kind || m.text)) || 'premarket').trim().toLowerCase();
+        if (action.indexOf('review') === 0 || action.indexOf('post') === 0) return this.review();
+        if (action.indexOf('risk') === 0) return this.risk();
+        return this.premarket();
+      } catch (e) { say('Citadel could not answer that one.', 'error'); }
+    },
+    premarket: function () {
+      S.lastTab = 'deck'; _reviewCovenant = false; save();
+      render();
+      var today = dayKey(Date.now());
+      var cl = S.checklistByDay[today] || {};
+      var yn = function (k) { return cl[k] ? 'done' : 'open'; };
+      say('Pre-market: plan ' + yn('plan') + ' · risk ' + yn('risk') + ' · journal ' + yn('journal') + ' · no revenge trades ' + yn('noRevenge') + '. The room wants all four before the open.');
+    },
+    risk: function () {
+      S.lastTab = 'settings'; _reviewCovenant = false; save();
+      render();
+      say('Risk standard is ' + (S.riskCap || 2).toFixed(2) + '%. The room holds at 2.00%.');
+    },
+    review: function () {
+      var unresolved = unresolvedPostMortems();
+      S.lastTab = 'review'; _reviewCovenant = false; save();
+      render();
+      if (unresolved.length) {
+        var first = unresolved[0];
+        say('First open post-mortem: ' + (first.symbol || 'a closed loss') + '. Losses are data — read yours.');
+        setTimeout(function () {
+          var el = document.getElementById('ctPm-' + first.id);
+          if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); } }
+        }, 120);
+      } else {
+        say('No open post-mortems — every loss on record has been reviewed.');
+      }
+    }
+  };
+
+  /* top-bar pills: points · risk standard · open post-mortems */
+  function updateTopPills() {
+    var p = document.getElementById('ctPillPointsN');
+    if (p) p.textContent = String(S.points || 0);
+    var r = document.getElementById('ctPillRisk');
+    if (r) r.innerHTML = '<i class="fas fa-shield-halved" aria-hidden="true"></i>' + (S.riskCap || 2).toFixed(1) + '% RISK';
+    var open = unresolvedCount();
+    var ob = document.getElementById('ctPillOpen');
+    var on = document.getElementById('ctPillOpenN');
+    if (ob && on) { ob.hidden = !open; on.textContent = String(open); }
+  }
+
+  /* render — the single painter */
+  function render() {
+    var canvas = document.getElementById('canvas');
+    if (!canvas) return;
+    canvas.innerHTML = renderCitadel();
+    updateTopPills();
+  }
+
+  /* expose for inline handlers + console tinkerers */
+  window.Citadel = Citadel;
+  window.renderCitadel = renderCitadel;
+  window.CitadelDispatch = CitadelDispatch;
+  window.CitadelSignalTest = { looksLikeSignal: looksLikeSignal, SIGNAL_REFUSAL: SIGNAL_REFUSAL };
+
+  /* boot */
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', render);
+  } else {
+    render();
+  }
+})();
+</script>
+<footer class="ct-footbar">
+  <b>PRESERVE CAPITAL.&nbsp; CONTROL RISK.&nbsp; EXECUTE WITH DISCIPLINE.&nbsp; WAIT FOR CONFIRMATION.</b><br>
+  Citadel.Co — The Startup · a single file · every number self-reported and stored on this device (fe_citadel_v1)<br>
+  Not a signal service · not a fund · not financial advice · Font Awesome + fonts load from CDN, everything else is local
+</footer>
+</body>
+</html>

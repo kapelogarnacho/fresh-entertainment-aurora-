@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Little Wins — Habit Tracker</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(99, 102, 241, .15), transparent 35%),
+        radial-gradient(circle at 95% 25%, rgba(34, 211, 238, .07), transparent 30%),
+        #0f172a;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, .82);
+      backdrop-filter: blur(16px);
+    }
+
+    .panel {
+      background: rgba(30, 41, 59, .48);
+      border: 1px solid #334155;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .gradient-button {
+      background: linear-gradient(110deg, #6366f1, #0891b2);
+    }
+
+    .gradient-button:hover {
+      filter: brightness(1.12);
+    }
+
+    button, input, select {
+      outline-color: #818cf8;
+    }
+
+    dialog::backdrop {
+      background: rgba(2, 6, 23, .8);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog[open] {
+      display: block;
+    }
+
+    .day-selected {
+      border-color: #818cf8 !important;
+      background: rgba(99, 102, 241, .16) !important;
+    }
+
+    .check-complete {
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      border-color: transparent !important;
+      color: white !important;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-slate-100 antialiased">
+  <header class="glass sticky top-0 z-20 border-b border-slate-800">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <a href="#" class="flex items-center gap-3" aria-label="Little Wins home">
+        <span class="gradient-button grid h-10 w-10 place-items-center rounded-xl shadow-lg shadow-indigo-950/50">
+          <i class="fa-solid fa-seedling" aria-hidden="true"></i>
+        </span>
+        <span>
+          <span class="block text-base font-bold tracking-tight">little wins</span>
+          <span class="block text-xs text-slate-400">A little better, every day.</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <span class="hidden items-center gap-2 rounded-full border border-slate-700 px-3 py-1.5 text-xs text-slate-400 sm:inline-flex">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          Saved on this device
+        </span>
+        <button
+          id="open-add"
+          type="button"
+          class="gradient-button rounded-xl px-4 py-2.5 text-sm font-semibold shadow-lg shadow-indigo-950/40 transition"
+        >
+          <i class="fa-solid fa-plus mr-1.5" aria-hidden="true"></i>
+          New habit
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8">
+    <section class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-indigo-300">
+          Your personal space
+        </p>
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+          Make room for <span class="gradient-text">good habits.</span>
+        </h1>
+        <p class="mt-3 max-w-xl text-sm leading-6 text-slate-400">
+          Small steps add up. Show up for yourself, one day at a time.
+        </p>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-sm text-slate-300">
+        <i class="fa-regular fa-calendar mr-2 text-cyan-300" aria-hidden="true"></i>
+        <span id="today-label"></span>
+      </div>
+    </section>
+
+    <div
+      id="storage-warning"
+      role="alert"
+      class="mb-6 hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200"
+    >
+      Browser storage is unavailable. Changes will only last until this page is closed.
+    </div>
+
+    <section aria-label="Habit statistics" class="mb-8 grid gap-4 sm:grid-cols-3">
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">Selected day</p>
+          <i class="fa-solid fa-circle-check text-indigo-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-completed" class="mt-4 text-3xl font-bold">0/0</p>
+        <p class="mt-1 text-xs text-slate-500">habits completed</p>
+      </article>
+
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">Current streak</p>
+          <i class="fa-solid fa-fire-flame-curved text-orange-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-streak" class="mt-4 text-3xl font-bold">0 days</p>
+        <p class="mt-1 text-xs text-slate-500">best active habit streak</p>
+      </article>
+
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">This week</p>
+          <i class="fa-solid fa-chart-simple text-cyan-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-week" class="mt-4 text-3xl font-bold">0</p>
+        <p class="mt-1 text-xs text-slate-500">check-ins, Monday through today</p>
+      </article>
+    </section>
+
+    <section class="panel rounded-2xl p-5 sm:p-7" aria-labelledby="habits-title">
+      <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[.18em] text-indigo-300">
+            Your routine
+          </p>
+          <h2 id="habits-title" class="mt-2 text-xl font-bold">One day at a time</h2>
+          <p class="mt-1 text-sm text-slate-400">
+            Pick a day and check off your habits.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="previous-week"
+            type="button"
+            aria-label="Previous week"
+            class="grid h-10 w-10 place-items-center rounded-xl border border-slate-700 text-slate-300 transition hover:bg-slate-700"
+          >
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <button
+            id="go-today"
+            type="button"
+            class="h-10 rounded-xl border border-slate-700 px-4 text-sm font-medium text-slate-300 transition hover:bg-slate-700"
+          >
+            Today
+          </button>
+          <button
+            id="next-week"
+            type="button"
+            aria-label="Next week"
+            class="grid h-10 w-10 place-items-center rounded-xl border border-slate-700 text-slate-300 transition hover:bg-slate-700"
+          >
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="week-label" class="mb-3 mt-7 text-xs font-semibold uppercase tracking-wider text-slate-500"></div>
+      <div id="date-picker" class="grid grid-cols-7 gap-1.5 sm:gap-3" aria-label="Choose a day"></div>
+
+      <div class="mb-4 mt-8 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 id="selected-date-label" class="font-semibold"></h3>
+          <p id="progress-label" class="mt-1 text-sm text-slate-400"></p>
+        </div>
+        <div class="h-2 w-28 overflow-hidden rounded-full bg-slate-700" aria-hidden="true">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-400 to-cyan-400 transition-all"></div>
+        </div>
+      </div>
+
+      <div id="habit-list" class="space-y-3"></div>
+
+      <div
+        id="empty-state"
+        class="hidden rounded-2xl border border-dashed border-slate-700 px-6 py-12 text-center"
+      >
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-indigo-500/10 text-indigo-300">
+          <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+        </div>
+        <h3 class="mt-4 font-semibold">Your fresh start begins here</h3>
+        <p class="mt-2 text-sm text-slate-400">Add a habit to start building your routine.</p>
+        <button id="empty-add" type="button" class="mt-5 text-sm font-semibold text-indigo-300 hover:text-indigo-200">
+          Add your first habit <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <p class="mt-6 text-center text-xs leading-5 text-slate-500">
+      Your data stays in this browser. Clearing browser data may delete your habits.
+    </p>
+  </main>
+
+  <dialog
+    id="habit-dialog"
+    aria-labelledby="dialog-title"
+    class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl"
+  >
+    <form id="habit-form" class="p-6">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Make it yours</p>
+          <h2 id="dialog-title" class="mt-2 text-xl font-bold">Create a habit</h2>
+        </div>
+        <button
+          id="close-dialog"
+          type="button"
+          aria-label="Close"
+          class="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <label for="habit-name" class="mb-2 mt-6 block text-sm font-medium text-slate-300">
+        Habit name
+      </label>
+      <input
+        id="habit-name"
+        name="name"
+        type="text"
+        required
+        maxlength="60"
+        autocomplete="off"
+        placeholder="e.g. Read for 10 minutes"
+        class="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white placeholder:text-slate-500"
+      >
+
+      <label for="habit-icon" class="mb-2 mt-5 block text-sm font-medium text-slate-300">
+        Choose an icon
+      </label>
+      <select
+        id="habit-icon"
+        name="icon"
+        class="w-full rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm text-white"
+      >
+        <option value="seedling">🌱 Growth</option>
+        <option value="book-open">📖 Reading</option>
+        <option value="glass-water">💧 Hydration</option>
+        <option value="person-running">🏃 Movement</option>
+        <option value="moon">🌙 Rest</option>
+        <option value="brain">🧠 Mindfulness</option>
+        <option value="heart">❤️ Wellness</option>
+        <option value="pencil">✏️ Journaling</option>
+      </select>
+
+      <div class="mt-7 flex justify-end gap-3">
+        <button
+          id="cancel-dialog"
+          type="button"
+          class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+        >
+          Cancel
+        </button>
+        <button type="submit" class="gradient-button rounded-xl px-5 py-2.5 text-sm font-semibold">
+          Create habit
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "little-wins-v1";
+      const validIcons = new Set([
+        "seedling", "book-open", "glass-water", "person-running",
+        "moon", "brain", "heart", "pencil"
+      ]);
+
+      const $ = (selector) => document.querySelector(selector);
+      const dialog = $("#habit-dialog");
+      const form = $("#habit-form");
+      let storageAvailable = true;
+
+      function localDate(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function parseDate(value) {
+        const [year, month, day] = value.split("-").map(Number);
+        return new Date(year, month - 1, day);
+      }
+
+      function addDays(date, amount) {
+        const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        result.setDate(result.getDate() + amount);
+        return result;
+      }
+
+      function mondayOf(date) {
+        const day = date.getDay();
+        return addDays(date, -((day + 6) % 7));
+      }
+
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[char]);
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { habits: [] };
+
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.habits)) return { habits: [] };
+
+          return {
+            habits: parsed.habits
+              .filter((habit) =>
+                habit &&
+                typeof habit.id === "string" &&
+                typeof habit.name === "string" &&
+                Array.isArray(habit.completed)
+              )
+              .map((habit) => ({
+                id: habit.id,
+                name: habit.name.slice(0, 60),
+                icon: validIcons.has(habit.icon) ? habit.icon : "seedling",
+                completed: [...new Set(
+                  habit.completed.filter((date) =>
+                    typeof date === "string" &&
+                    /^\d{4}-\d{2}-\d{2}$/.test(date)
+                  )
+                )]
+              }))
+          };
+        } catch (error) {
+          storageAvailable = false;
+          return { habits: [] };
+        }
+      }
+
+      const state = loadState();
+      let selectedDate = localDate();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          storageAvailable = true;
+        } catch (error) {
+          storageAvailable = false;
+        }
+        $("#storage-warning").classList.toggle("hidden", storageAvailable);
+      }
+
+      function habitStreak(habit) {
+        const completed = new Set(habit.completed);
+        const today = new Date();
+        let cursor = today;
+
+        if (!completed.has(localDate(cursor))) {
+          cursor = addDays(cursor, -1);
+        }
+
+        let streak = 0;
+        while (completed.has(localDate(cursor))) {
+          streak += 1;
+          cursor = addDays(cursor, -1);
+        }
+        return streak;
+      }
+
+      function weeklyCheckIns() {
+        const today = localDate();
+        const start = localDate(mondayOf(new Date()));
+        return state.habits.reduce(
+          (total, habit) =>
+            total + habit.completed.filter((date) => date >= start && date <= today).length,
+          0
+        );
+      }
+
+      function formatDate(date, options) {
+        return new Intl.DateTimeFormat(undefined, options).format(date);
+      }
+
+      function renderDates() {
+        const selected = parseDate(selectedDate);
+        const start = mondayOf(selected);
+        const end = addDays(start, 6);
+        const today = localDate();
+
+        $("#week-label").textContent =
+          `${formatDate(start, { month: "short", day: "numeric" })} – ` +
+          `${formatDate(end, { month: "short", day: "numeric", year: "numeric" })}`;
+
+        $("#date-picker").innerHTML = Array.from({ length: 7 }, (_, index) => {
+          const date = addDays(start, index);
+          const key = localDate(date);
+          const selectedClass = key === selectedDate ? "day-selected" : "";
+          const isToday = key === today;
+
+          return `
+            <button
+              type="button"
+              data-date="${key}"
+              aria-label="${escapeHTML(formatDate(date, {
+                weekday: "long", month: "long", day: "numeric", year: "numeric"
+              }))}${isToday ? ", today" : ""}"
+              aria-pressed="${key === selectedDate}"
+              class="${selectedClass} rounded-xl border border-slate-700 bg-slate-900/40 px-1 py-3 text-center transition hover:border-indigo-400"
+            >
+              <span class="block text-[10px] font-medium uppercase text-slate-400 sm:text-xs">
+                ${escapeHTML(formatDate(date, { weekday: "short" }))}
+              </span>
+              <span class="mt-1 block text-base font-semibold sm:text-lg">${date.getDate()}</span>
+              <span class="mt-1 block h-1.5 w-1.5 rounded-full ${isToday ? "bg-cyan-400" : "bg-transparent"} mx-auto"></span>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function renderHabits() {
+        const today = localDate();
+        const isFuture = selectedDate > today;
+        const completedCount = state.habits.filter((habit) =>
+          habit.completed.includes(selectedDate)
+        ).length;
+        const total = state.habits.length;
+        const percentage = total ? Math.round((completedCount / total) * 100) : 0;
+
+        $("#selected-date-label").textContent =
+          selectedDate === today
+            ? "Today's habits"
+            : formatDate(parseDate(selectedDate), {
+                weekday: "long", month: "long", day: "numeric"
+              });
+
+        $("#progress-label").textContent = isFuture
+          ? "Future check-ins open on that day."
+          : `${completedCount} of ${total} completed · ${percentage}%`;
+
+        $("#progress-bar").style.width = `${percentage}%`;
+        $("#stat-completed").textContent = `${completedCount}/${total}`;
+
+        const bestStreak = Math.max(0, ...state.habits.map(habitStreak));
+        $("#stat-streak").textContent = `${bestStreak} ${bestStreak === 1 ? "day" : "days"}`;
+        $("#stat-week").textContent = weeklyCheckIns();
+        $("#empty-state").classList.toggle("hidden", total > 0);
+
+        $("#habit-list").innerHTML = state.habits.map((habit) => {
+          const done = habit.completed.includes(selectedDate);
+          const streak = habitStreak(habit);
+          const name = escapeHTML(habit.name);
+          const id = escapeHTML(habit.id);
+
+          return `
+            <article class="flex items-center gap-3 rounded-xl border border-slate-700/80 bg-slate-900/40 p-3 sm:p-4">
+              <div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-500/10 text-indigo-300">
+                <i class="fa-solid fa-${habit.icon}" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h4 class="truncate font-semibold ${done ? "text-slate-400" : "text-slate-100"}">${name}</h4>
+                <p class="mt-1 text-xs text-slate-500">
+                  <i class="fa-solid fa-fire-flame-curved mr-1 text-orange-300" aria-hidden="true"></i>
+                  ${streak} day${streak === 1 ? "" : "s"} current streak
+                </p>
+              </div>
+              <button
+                type="button"
+                data-action="delete"
+                data-id="${id}"
+                aria-label="Delete ${name}"
+                class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-500 transition hover:bg-red-500/10 hover:text-red-300"
+              >
+                <i class="fa-regular fa-trash-can" aria-hidden="true"></i>
+              </button>
+              <button
+                type="button"
+                data-action="toggle"
+                data-id="${id}"
+                aria-label="${done ? "Mark incomplete" : "Mark complete"}: ${name}"
+                aria-pressed="${done}"
+                ${isFuture ? "disabled" : ""}
+                class="${done ? "check-complete" : "border-slate-600 text-transparent"} grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 transition hover:border-indigo-400 disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+              </button>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function render() {
+        $("#today-label").textContent = formatDate(new Date(), {
+          weekday: "long",
+          month: "long",
+          day: "numeric"
+        });
+        $("#storage-warning").classList.toggle("hidden", storageAvailable);
+        renderDates();
+        renderHabits();
+      }
+
+      function openDialog() {
+        form.reset();
+        dialog.showModal();
+        $("#habit-name").focus();
+      }
+
+      $("#open-add").addEventListener("click", openDialog);
+      $("#empty-add").addEventListener("click", openDialog);
+      $("#close-dialog").addEventListener("click", () => dialog.close());
+      $("#cancel-dialog").addEventListener("click", () => dialog.close());
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = $("#habit-name").value.trim();
+        if (!name) {
+          $("#habit-name").setCustomValidity("Please enter a habit name.");
+          $("#habit-name").reportValidity();
+          return;
+        }
+
+        const icon = $("#habit-icon").value;
+        const id = window.crypto && window.crypto.randomUUID
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+        state.habits.push({
+          id,
+          name,
+          icon: validIcons.has(icon) ? icon : "seedling",
+          completed: []
+        });
+
+        saveState();
+        dialog.close();
+        render();
+      });
+
+      $("#habit-name").addEventListener("input", (event) => {
+        event.target.setCustomValidity("");
+      });
+
+      $("#date-picker").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-date]");
+        if (!button) return;
+        selectedDate = button.dataset.date;
+        render();
+      });
+
+      $("#previous-week").addEventListener("click", () => {
+        selectedDate = localDate(addDays(parseDate(selectedDate), -7));
+        render();
+      });
+
+      $("#next-week").addEventListener("click", () => {
+        selectedDate = localDate(addDays(parseDate(selectedDate), 7));
+        render();
+      });
+
+      $("#go-today").addEventListener("click", () => {
+        selectedDate = localDate();
+        render();
+      });
+
+      $("#habit-list").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+
+        const habit = state.habits.find((item) => item.id === button.dataset.id);
+        if (!habit) return;
+
+        if (button.dataset.action === "delete") {
+          if (!window.confirm(`Delete "${habit.name}" and all its check-ins?`)) return;
+          state.habits = state.habits.filter((item) => item.id !== habit.id);
+        }
+
+        if (button.dataset.action === "toggle" && selectedDate <= localDate()) {
+          if (habit.completed.includes(selectedDate)) {
+            habit.completed = habit.completed.filter((date) => date !== selectedDate);
+          } else {
+            habit.completed.push(selectedDate);
+          }
+        }
+
+        saveState();
+        render();
+      });
+
+      window.addEventListener("storage", (event) => {
+        if (event.key === STORAGE_KEY || event.key === null) {
+          const updated = loadState();
+          state.habits = updated.habits;
+          render();
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

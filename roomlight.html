@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Roomlight — Interior Visionary</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(99,102,241,.15), transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(6,182,212,.08), transparent 30%),
+        #0f172a;
+    }
+
+    .glass {
+      background: rgba(15,23,42,.88);
+      backdrop-filter: blur(16px);
+    }
+
+    .panel {
+      background: rgba(30,41,59,.5);
+      border: 1px solid #334155;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #a5b4fc, #67e8f9);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .gradient-button {
+      background: linear-gradient(110deg, #6366f1, #0891b2);
+    }
+
+    .gradient-button:hover {
+      filter: brightness(1.12);
+    }
+
+    .field {
+      width: 100%;
+      border: 1px solid #475569;
+      border-radius: .75rem;
+      background: #0f172a;
+      padding: .7rem .85rem;
+      color: #f1f5f9;
+      font-size: .875rem;
+    }
+
+    .field:focus {
+      outline: 2px solid #818cf8;
+      outline-offset: 2px;
+    }
+
+    input[type="range"] {
+      accent-color: #818cf8;
+    }
+
+    .canvas-wrap {
+      background-color: #0b1220;
+      background-image:
+        linear-gradient(45deg, #111d30 25%, transparent 25%),
+        linear-gradient(-45deg, #111d30 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #111d30 75%),
+        linear-gradient(-45deg, transparent 75%, #111d30 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    .style-active {
+      border-color: #818cf8 !important;
+      background: rgba(99,102,241,.16) !important;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+
+    dialog::backdrop {
+      background: rgba(2,6,23,.82);
+      backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-slate-100 antialiased">
+  <header class="glass sticky top-0 z-20 border-b border-slate-800">
+    <div class="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 py-4 sm:px-8">
+      <a href="#" class="flex items-center gap-3" aria-label="Roomlight home">
+        <span class="gradient-button grid h-10 w-10 place-items-center rounded-xl">
+          <i class="fa-solid fa-cube" aria-hidden="true"></i>
+        </span>
+        <span>
+          <span class="block font-bold tracking-tight">roomlight</span>
+          <span class="block text-xs text-slate-400">Interior visionary</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <span id="save-status" class="hidden text-xs text-slate-400 sm:block">
+          Starting local storage…
+        </span>
+        <button
+          id="settings-button"
+          type="button"
+          class="rounded-xl border border-slate-700 px-3 py-2 text-sm text-slate-300 transition hover:bg-slate-800"
+        >
+          <i class="fa-solid fa-gear mr-1" aria-hidden="true"></i>
+          AI settings
+        </button>
+        <button
+          id="download-button"
+          type="button"
+          disabled
+          class="gradient-button rounded-xl px-4 py-2 text-sm font-semibold transition"
+        >
+          <i class="fa-solid fa-download mr-1" aria-hidden="true"></i>
+          Download
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1600px] px-4 pb-12 pt-8 sm:px-8">
+    <div class="mb-7 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[.2em] text-indigo-300">
+          Your space, reimagined
+        </p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          See the <span class="gradient-text">possibilities.</span>
+        </h1>
+        <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
+          Upload a room, explore a design direction, and compare your ideas.
+          Image adjustments work locally; AI redesign is optional.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          id="export-project"
+          type="button"
+          disabled
+          class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+        >
+          <i class="fa-solid fa-file-export mr-1" aria-hidden="true"></i>
+          Export project
+        </button>
+        <label class="cursor-pointer rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800">
+          <i class="fa-solid fa-file-import mr-1" aria-hidden="true"></i>
+          Import project
+          <input id="import-project" type="file" accept=".json,application/json" class="hidden">
+        </label>
+      </div>
+    </div>
+
+    <div
+      id="notice"
+      role="status"
+      aria-live="polite"
+      class="mb-5 hidden rounded-xl border px-4 py-3 text-sm"
+    ></div>
+
+    <div class="grid items-start gap-5 xl:grid-cols-[320px_minmax(0,1fr)_300px]">
+      <!-- Design controls -->
+      <aside class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">01 / Design</p>
+            <h2 class="mt-1 text-lg font-bold">Create your vision</h2>
+          </div>
+          <i class="fa-solid fa-wand-magic-sparkles text-indigo-300" aria-hidden="true"></i>
+        </div>
+
+        <div class="mt-6">
+          <label class="mb-2 block text-sm font-medium text-slate-300">Room photo</label>
+          <label
+            id="upload-zone"
+            class="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-slate-600 bg-slate-900/50 px-4 py-6 text-center transition hover:border-indigo-400"
+          >
+            <i class="fa-solid fa-cloud-arrow-up text-xl text-indigo-300" aria-hidden="true"></i>
+            <span class="mt-3 text-sm font-medium">Choose or drop an image</span>
+            <span class="mt-1 text-xs text-slate-500">JPEG, PNG or WebP · up to 15 MB</span>
+            <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+          </label>
+          <p id="image-name" class="mt-2 truncate text-xs text-slate-500">No photo selected</p>
+        </div>
+
+        <div class="mt-6">
+          <p class="mb-3 text-sm font-medium text-slate-300">Design style</p>
+          <div id="style-grid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <div class="mt-6">
+          <label for="room-type" class="mb-2 block text-sm font-medium text-slate-300">
+            Room type
+          </label>
+          <select id="room-type" class="field">
+            <option>Living room</option>
+            <option>Bedroom</option>
+            <option>Kitchen</option>
+            <option>Dining room</option>
+            <option>Home office</option>
+            <option>Bathroom</option>
+            <option>Other interior</option>
+          </select>
+        </div>
+
+        <div class="mt-5">
+          <label for="design-prompt" class="mb-2 block text-sm font-medium text-slate-300">
+            Your design brief
+          </label>
+          <textarea
+            id="design-prompt"
+            rows="4"
+            maxlength="1200"
+            class="field resize-y"
+            placeholder="For example: add warm wood, textured cushions, and soft lighting. Keep the existing windows."
+          ></textarea>
+          <p class="mt-2 text-xs leading-5 text-slate-500">
+            Include what to preserve, materials, colors, and the atmosphere you want.
+          </p>
+        </div>
+
+        <button
+          id="generate-button"
+          type="button"
+          disabled
+          class="gradient-button mt-6 w-full rounded-xl px-4 py-3 text-sm font-semibold"
+        >
+          <i class="fa-solid fa-sparkles mr-1" aria-hidden="true"></i>
+          Generate AI redesign
+        </button>
+        <p class="mt-2 text-xs leading-5 text-slate-500">
+          Sends the current image and brief to OpenAI. API charges may apply.
+        </p>
+      </aside>
+
+      <!-- Workspace -->
+      <section class="panel min-w-0 rounded-2xl p-5" aria-labelledby="workspace-title">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">02 / Workspace</p>
+            <h2 id="workspace-title" class="mt-1 text-lg font-bold">Your room, your canvas</h2>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="undo-button"
+              type="button"
+              disabled
+              class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+            >
+              <i class="fa-solid fa-arrow-rotate-left mr-1" aria-hidden="true"></i> Undo
+            </button>
+            <button
+              id="redo-button"
+              type="button"
+              disabled
+              class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+            >
+              <i class="fa-solid fa-arrow-rotate-right mr-1" aria-hidden="true"></i> Redo
+            </button>
+            <button
+              id="reset-button"
+              type="button"
+              disabled
+              class="rounded-lg border border-slate-700 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="canvas-wrap"
+          class="canvas-wrap relative mt-5 flex min-h-[360px] items-center justify-center overflow-hidden rounded-xl border border-slate-700 sm:min-h-[500px]"
+        >
+          <div id="canvas-empty" class="px-6 text-center">
+            <div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-indigo-500/10 text-2xl text-indigo-300">
+              <i class="fa-regular fa-image" aria-hidden="true"></i>
+            </div>
+            <h3 class="mt-5 font-semibold">A fresh perspective starts here</h3>
+            <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-400">
+              Add a photo of your space to start adjusting and exploring.
+            </p>
+          </div>
+
+          <canvas
+            id="preview"
+            class="hidden max-h-[70vh] max-w-full object-contain"
+            aria-label="Room design preview"
+          ></canvas>
+
+          <div
+            id="busy-overlay"
+            class="absolute inset-0 hidden items-center justify-center bg-slate-950/80"
+          >
+            <div class="text-center">
+              <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-300" aria-hidden="true"></i>
+              <p id="busy-label" class="mt-4 text-sm font-medium">Working…</p>
+              <p class="mt-1 text-xs text-slate-400">Please keep this page open.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="flex items-center gap-2">
+            <label class="flex items-center gap-2 text-sm text-slate-300">
+              <input id="compare-toggle" type="checkbox" class="h-4 w-4 accent-indigo-400">
+              Compare with original
+            </label>
+          </div>
+          <div class="flex flex-1 items-center gap-3">
+            <span class="text-xs text-slate-500">Original</span>
+            <input
+              id="compare-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              disabled
+              aria-label="Comparison split"
+              class="w-full"
+            >
+            <span class="text-xs text-slate-500">Current</span>
+          </div>
+        </div>
+
+        <div class="mt-5 border-t border-slate-700/70 pt-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-semibold">Design history</h3>
+              <p class="mt-1 text-xs text-slate-500">Select an earlier version to continue from it.</p>
+            </div>
+            <span id="history-count" class="text-xs text-slate-500">0 versions</span>
+          </div>
+          <div id="history-list" class="mt-4 flex gap-3 overflow-x-auto pb-1"></div>
+        </div>
+      </section>
+
+      <!-- Adjustments -->
+      <aside class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">03 / Refine</p>
+            <h2 class="mt-1 text-lg font-bold">Fine-tune the mood</h2>
+          </div>
+          <i class="fa-solid fa-sliders text-cyan-300" aria-hidden="true"></i>
+        </div>
+
+        <p class="mt-4 text-sm leading-6 text-slate-400">
+          Adjustments are applied locally to the selected version.
+        </p>
+
+        <div class="mt-6 space-y-6">
+          <div>
+            <div class="mb-2 flex justify-between text-sm">
+              <label for="brightness">Brightness</label>
+              <span id="brightness-value" class="text-slate-400">100%</span>
+            </div>
+            <input id="brightness" type="range" min="50" max="150" value="100" class="w-full">
+          </div>
+
+          <div>
+            <div class="mb-2 flex justify-between text-sm">
+              <label for="contrast">Contrast</label>
+              <span id="contrast-value" class="text-slate-400">100%</span>
+            </div>
+            <input id="contrast" type="range" min="50" max="150" value="100" class="w-full">
+          </div>
+
+          <div>
+            <div class="mb-2 flex justify-between text-sm">
+              <label for="saturation">Saturation</label>
+              <span id="saturation-value" class="text-slate-400">100%</span>
+            </div>
+            <input id="saturation" type="range" min="0" max="200" value="100" class="w-full">
+          </div>
+
+          <div>
+            <div class="mb-2 flex justify-between text-sm">
+              <label for="warmth">Warmth</label>
+              <span id="warmth-value" class="text-slate-400">0%</span>
+            </div>
+            <input id="warmth" type="range" min="0" max="40" value="0" class="w-full">
+          </div>
+        </div>
+
+        <button
+          id="reset-adjustments"
+          type="button"
+          class="mt-6 w-full rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800"
+        >
+          Reset adjustments
+        </button>
+
+        <div class="mt-7 border-t border-slate-700/70 pt-6">
+          <p class="text-sm font-semibold">Your style palette</p>
+          <p class="mt-1 text-xs leading-5 text-slate-500">
+            A color reference for your selected style.
+          </p>
+          <div id="palette" class="mt-4 flex gap-2"></div>
+          <p id="palette-description" class="mt-3 text-xs leading-5 text-slate-400"></p>
+        </div>
+
+        <div class="mt-7 rounded-xl border border-slate-700 bg-slate-900/50 p-4">
+          <p class="text-sm font-semibold">
+            <i class="fa-solid fa-shield-halved mr-1 text-emerald-300" aria-hidden="true"></i>
+            Privacy note
+          </p>
+          <p class="mt-2 text-xs leading-5 text-slate-400">
+            Your project is stored in this browser. AI generation sends your image
+            and brief to OpenAI; review its privacy terms before using sensitive photos.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- API settings -->
+  <dialog
+    id="settings-dialog"
+    aria-labelledby="settings-title"
+    class="w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl"
+  >
+    <form id="settings-form" class="p-6">
+      <div class="flex items-start justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Optional integration</p>
+          <h2 id="settings-title" class="mt-2 text-xl font-bold">AI settings</h2>
+        </div>
+        <button
+          id="close-settings"
+          type="button"
+          aria-label="Close settings"
+          class="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-slate-800"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <p class="mt-4 text-sm leading-6 text-slate-400">
+        Add an OpenAI API key to use image editing. The key is kept in memory only
+        and is cleared when the page is reloaded.
+      </p>
+
+      <div class="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">
+        A browser-held key is exposed to anyone with access to this page or browser
+        session. For a public or shared deployment, route requests through an
+        authenticated backend instead.
+      </div>
+
+      <label for="api-key" class="mb-2 mt-5 block text-sm font-medium text-slate-300">
+        OpenAI API key
+      </label>
+      <input
+        id="api-key"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+        class="field"
+        placeholder="Enter your API key"
+      >
+
+      <label for="quality" class="mb-2 mt-5 block text-sm font-medium text-slate-300">
+        Image quality
+      </label>
+      <select id="quality" class="field">
+        <option value="low">Low — faster, lower cost</option>
+        <option value="medium">Medium</option>
+        <option value="high">High — higher cost</option>
+      </select>
+
+      <div class="mt-6 flex justify-between gap-3">
+        <button
+          id="clear-key"
+          type="button"
+          class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800"
+        >
+          Clear key
+        </button>
+        <button type="submit" class="gradient-button rounded-xl px-5 py-2.5 text-sm font-semibold">
+          Done
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+      const MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+      const MAX_PROJECT_BYTES = 50 * 1024 * 1024;
+      const MAX_IMAGE_SIDE = 1536;
+      const MAX_VERSIONS = 8;
+      const DB_NAME = "roomlight-projects";
+      const DB_STORE = "projects";
+      const DB_KEY = "current-project";
+
+      const styles = {
+        "Warm minimal": {
+          icon: "sun",
+          colors: ["#E9E1D5", "#CDBDA8", "#A58B71", "#7F8B78", "#49433D"],
+          description: "Soft neutrals, natural textures, warm light, and uncluttered spaces."
+        },
+        "Modern organic": {
+          icon: "leaf",
+          colors: ["#E8E3D7", "#B9C2A9", "#8B9B7E", "#9D8068", "#3B4038"],
+          description: "Earthy tones, greenery, curved forms, and natural materials."
+        },
+        "Scandinavian": {
+          icon: "snowflake",
+          colors: ["#F0EEE9", "#D8D2C7", "#B7B09E", "#A9B6B2", "#444B4C"],
+          description: "Light wood, gentle contrast, practical forms, and airy interiors."
+        },
+        "Japandi": {
+          icon: "spa",
+          colors: ["#ECE6DA", "#C6B9A5", "#A08A72", "#79786A", "#333530"],
+          description: "Quiet simplicity, tactile materials, and balanced natural colors."
+        },
+        "Mid-century": {
+          icon: "couch",
+          colors: ["#E9DCC6", "#C18A51", "#7A8D72", "#B55D45", "#503D32"],
+          description: "Warm wood, sculptural furniture, and confident vintage accents."
+        },
+        "Coastal": {
+          icon: "water",
+          colors: ["#F2EFE7", "#D6D0C1", "#B7C9C8", "#7C9CA6", "#6E716B"],
+          description: "Breezy whites, sea-inspired blues, linen, and relaxed textures."
+        }
+      };
+
+      const defaultAdjustments = () => ({
+        brightness: 100,
+        contrast: 100,
+        saturation: 100,
+        warmth: 0
+      });
+
+      function newProject() {
+        return {
+          schemaVersion: 1,
+          name: "",
+          original: "",
+          versions: [],
+          versionIndex: -1,
+          style: "Warm minimal",
+          roomType: "Living room",
+          prompt: "",
+          adjustments: defaultAdjustments()
+        };
+      }
+
+      let project = newProject();
+      let db = null;
+      let apiKey = "";
+      let busy = false;
+      let saveTimer = null;
+      let saveChain = Promise.resolve();
+      let renderToken = 0;
+      let objectUrls = [];
+      const imageCache = new Map();
+
+      const canvas = $("#preview");
+      const ctx = canvas.getContext("2d");
+      const settingsDialog = $("#settings-dialog");
+
+      function notice(message, kind = "info") {
+        const element = $("#notice");
+        element.textContent = message;
+        element.className = "mb-5 rounded-xl border px-4 py-3 text-sm";
+
+        if (kind === "error") {
+          element.classList.add("border-red-500/40", "bg-red-500/10", "text-red-200");
+        } else if (kind === "success") {
+          element.classList.add("border-emerald-500/40", "bg-emerald-500/10", "text-emerald-200");
+        } else {
+          element.classList.add("border-indigo-500/40", "bg-indigo-500/10", "text-indigo-200");
+        }
+      }
+
+      function clearNotice() {
+        $("#notice").classList.add("hidden");
+      }
+
+      function setBusy(value, label = "Working…") {
+        busy = value;
+        $("#busy-label").textContent = label;
+        $("#busy-overlay").classList.toggle("hidden", !value);
+        $("#busy-overlay").classList.toggle("flex", value);
+        updateControls();
+      }
+
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB is not available."));
+            return;
+          }
+
+          const request = indexedDB.open(DB_NAME, 1);
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains(DB_STORE)) {
+              request.result.createObjectStore(DB_STORE);
+            }
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+          request.onblocked = () => reject(new Error("Database access is blocked."));
+        });
+      }
+
+      function readProject() {
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readonly");
+          const request = transaction.objectStore(DB_STORE).get(DB_KEY);
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      function writeProject(snapshot) {
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readwrite");
+          transaction.objectStore(DB_STORE).put(snapshot, DB_KEY);
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+          transaction.onabort = () => reject(transaction.error || new Error("Save aborted."));
+        });
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+
+        if (!db) {
+          $("#save-status").textContent = "Local saving unavailable";
+          return;
+        }
+
+        $("#save-status").textContent = "Saving locally…";
+
+        saveTimer = setTimeout(() => {
+          const snapshot = structuredClone(project);
+
+          saveChain = saveChain
+            .catch(() => {})
+            .then(() => writeProject(snapshot))
+            .then(() => {
+              $("#save-status").textContent = "Saved on this device";
+            })
+            .catch((error) => {
+              console.error(error);
+              $("#save-status").textContent = "Local save failed";
+              notice(
+                "Your project could not be saved locally. Export it to avoid losing your work.",
+                "error"
+              );
+            });
+        }, 350);
+      }
+
+      function isImageDataURL(value) {
+        return typeof value === "string" &&
+          /^data:image\/(png|jpeg|webp);base64,/i.test(value);
+      }
+
+      function validateProject(data) {
+        if (!data || data.schemaVersion !== 1) {
+          throw new Error("This project format is not supported.");
+        }
+
+        if (!isImageDataURL(data.original)) {
+          throw new Error("The project does not contain a valid original image.");
+        }
+
+        if (
+          !Array.isArray(data.versions) ||
+          data.versions.length < 1 ||
+          data.versions.length > MAX_VERSIONS
+        ) {
+          throw new Error("The project has an invalid number of versions.");
+        }
+
+        const versions = data.versions.map((version) => {
+          if (!version || !isImageDataURL(version.image)) {
+            throw new Error("A project version contains an invalid image.");
+          }
+
+          return {
+            image: version.image,
+            label: String(version.label || "Version").slice(0, 50)
+          };
+        });
+
+        const allowedRooms = [
+          "Living room", "Bedroom", "Kitchen", "Dining room",
+          "Home office", "Bathroom", "Other interior"
+        ];
+
+        const adjustmentRanges = {
+          brightness: [50, 150],
+          contrast: [50, 150],
+          saturation: [0, 200],
+          warmth: [0, 40]
+        };
+
+        const adjustments = defaultAdjustments();
+
+        for (const [key, [min, max]] of Object.entries(adjustmentRanges)) {
+          const value = Number(data.adjustments?.[key]);
+          if (Number.isFinite(value)) {
+            adjustments[key] = Math.max(min, Math.min(max, value));
+          }
+        }
+
+        const index = Number.isInteger(data.versionIndex)
+          ? Math.max(0, Math.min(versions.length - 1, data.versionIndex))
+          : versions.length - 1;
+
+        return {
+          schemaVersion: 1,
+          name: String(data.name || "Imported room").slice(0, 120),
+          original: data.original,
+          versions,
+          versionIndex: index,
+          style: Object.hasOwn(styles, data.style) ? data.style : "Warm minimal",
+          roomType: allowedRooms.includes(data.roomType) ? data.roomType : "Living room",
+          prompt: String(data.prompt || "").slice(0, 1200),
+          adjustments
+        };
+      }
+
+      function loadImage(source) {
+        if (imageCache.has(source)) {
+          return Promise.resolve(imageCache.get(source));
+        }
+
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => {
+            if (imageCache.size >= 12) {
+              imageCache.delete(imageCache.keys().next().value);
+            }
+            imageCache.set(source, image);
+            resolve(image);
+          };
+          image.onerror = () => reject(new Error("The image could not be decoded."));
+          image.src = source;
+        });
+      }
+
+      function fileToDataURL(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("The file could not be read."));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function normalizeImage(source) {
+        const image = await loadImage(source);
+        const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(image.width, image.height));
+        const output = document.createElement("canvas");
+        output.width = Math.max(1, Math.round(image.width * scale));
+        output.height = Math.max(1, Math.round(image.height * scale));
+
+        const outputContext = output.getContext("2d");
+        outputContext.fillStyle = "#ffffff";
+        outputContext.fillRect(0, 0, output.width, output.height);
+        outputContext.drawImage(image, 0, 0, output.width, output.height);
+
+        return output.toDataURL("image/jpeg", 0.9);
+      }
+
+      function filterString() {
+        const a = project.adjustments;
+        return [
+          `brightness(${a.brightness}%)`,
+          `contrast(${a.contrast}%)`,
+          `saturate(${a.saturation}%)`,
+          `sepia(${a.warmth}%)`
+        ].join(" ");
+      }
+
+      function drawCover(context, image, width, height) {
+        const scale = Math.max(width / image.width, height / image.height);
+        const drawWidth = image.width * scale;
+        const drawHeight = image.height * scale;
+
+        context.drawImage(
+          image,
+          (width - drawWidth) / 2,
+          (height - drawHeight) / 2,
+          drawWidth,
+          drawHeight
+        );
+      }
+
+      async function renderCanvas() {
+        const token = ++renderToken;
+        const current = project.versions[project.versionIndex];
+
+        if (!current) {
+          canvas.classList.add("hidden");
+          $("#canvas-empty").classList.remove("hidden");
+          return;
+        }
+
+        try {
+          const [currentImage, originalImage] = await Promise.all([
+            loadImage(current.image),
+            loadImage(project.original)
+          ]);
+
+          if (token !== renderToken) return;
+
+          canvas.width = currentImage.width;
+          canvas.height = currentImage.height;
+
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.filter = filterString();
+          ctx.drawImage(currentImage, 0, 0, canvas.width, canvas.height);
+          ctx.filter = "none";
+
+          if ($("#compare-toggle").checked) {
+            const split = canvas.width * Number($("#compare-slider").value) / 100;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, split, canvas.height);
+            ctx.clip();
+            drawCover(ctx, originalImage, canvas.width, canvas.height);
+            ctx.restore();
+
+            ctx.fillStyle = "rgba(255,255,255,.9)";
+            ctx.fillRect(Math.max(0, split - 1), 0, 2, canvas.height);
+          }
+
+          canvas.classList.remove("hidden");
+          $("#canvas-empty").classList.add("hidden");
+        } catch (error) {
+          notice(error.message, "error");
+        }
+      }
+
+      function renderStyles() {
+        const grid = $("#style-grid");
+        grid.replaceChildren();
+
+        for (const [name, info] of Object.entries(styles)) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className =
+            "rounded-xl border border-slate-700 bg-slate-900/40 px-3 py-3 text-left text-xs font-medium transition hover:border-indigo-400" +
+            (project.style === name ? " style-active" : "");
+          button.setAttribute("aria-pressed", String(project.style === name));
+
+          const icon = document.createElement("i");
+          icon.className = `fa-solid fa-${info.icon} mb-2 block text-indigo-300`;
+          icon.setAttribute("aria-hidden", "true");
+
+          const text = document.createElement("span");
+          text.textContent = name;
+
+          button.append(icon, text);
+          button.addEventListener("click", () => {
+            project.style = name;
+            renderStyles();
+            scheduleSave();
+          });
+
+          grid.append(button);
+        }
+
+        const selected = styles[project.style];
+        const palette = $("#palette");
+        palette.replaceChildren();
+
+        selected.colors.forEach((color) => {
+          const swatch = document.createElement("span");
+          swatch.className = "h-9 flex-1 rounded-lg border border-white/10";
+          swatch.style.backgroundColor = color;
+          swatch.title = color;
+          swatch.setAttribute("aria-label", color);
+          palette.append(swatch);
+        });
+
+        $("#palette-description").textContent = selected.description;
+      }
+
+      function renderHistory() {
+        objectUrls.forEach((url) => URL.revokeObjectURL(url));
+        objectUrls = [];
+
+        const list = $("#history-list");
+        list.replaceChildren();
+
+        project.versions.forEach((version, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className =
+            "w-24 shrink-0 overflow-hidden rounded-xl border text-left transition " +
+            (index === project.versionIndex
+              ? "border-indigo-400 bg-indigo-500/10"
+              : "border-slate-700 bg-slate-900/50 hover:border-slate-500");
+          button.setAttribute("aria-pressed", String(index === project.versionIndex));
+
+          const image = document.createElement("img");
+          image.src = version.image;
+          image.alt = "";
+          image.className = "h-16 w-full object-cover";
+
+          const label = document.createElement("span");
+          label.className = "block truncate px-2 py-2 text-xs text-slate-300";
+          label.textContent = version.label;
+
+          button.append(image, label);
+          button.addEventListener("click", () => {
+            project.versionIndex = index;
+            render();
+            scheduleSave();
+          });
+
+          list.append(button);
+        });
+
+        const count = project.versions.length;
+        $("#history-count").textContent = `${count} ${count === 1 ? "version" : "versions"}`;
+      }
+
+      function updateControls() {
+        const hasImage = project.versionIndex >= 0 && project.versions.length > 0;
+
+        $("#download-button").disabled = !hasImage || busy;
+        $("#export-project").disabled = !hasImage || busy;
+        $("#generate-button").disabled = !hasImage || busy;
+        $("#undo-button").disabled = !hasImage || project.versionIndex <= 0 || busy;
+        $("#redo-button").disabled =
+          !hasImage || project.versionIndex >= project.versions.length - 1 || busy;
+        $("#reset-button").disabled = !hasImage || busy;
+        $("#compare-toggle").disabled = !hasImage || busy;
+        $("#compare-slider").disabled = !hasImage || !$("#compare-toggle").checked || busy;
+
+        for (const id of ["brightness", "contrast", "saturation", "warmth"]) {
+          $(`#${id}`).disabled = !hasImage || busy;
+          $(`#${id}-value`).textContent = `${project.adjustments[id]}%`;
+        }
+
+        $("#reset-adjustments").disabled = !hasImage || busy;
+        $("#image-input").disabled = busy;
+        $("#import-project").disabled = busy;
+        $("#image-name").textContent = project.name || "No photo selected";
+      }
+
+      function render() {
+        renderStyles();
+        renderHistory();
+        updateControls();
+        renderCanvas();
+      }
+
+      function syncFormFromProject() {
+        $("#room-type").value = project.roomType;
+        $("#design-prompt").value = project.prompt;
+
+        for (const key of Object.keys(defaultAdjustments())) {
+          $(`#${key}`).value = project.adjustments[key];
+        }
+      }
+
+      async function handleImageFile(file) {
+        if (!file || busy) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          notice("Please choose a JPEG, PNG, or WebP image.", "error");
+          return;
+        }
+
+        if (file.size > MAX_UPLOAD_BYTES) {
+          notice("The image must be 15 MB or smaller.", "error");
+          return;
+        }
+
+        if (
+          project.versions.length &&
+          !window.confirm("Replace the current project with this photo?")
+        ) {
+          return;
+        }
+
+        setBusy(true, "Preparing your image…");
+        clearNotice();
+
+        try {
+          const source = await fileToDataURL(file);
+          const normalized = await normalizeImage(source);
+
+          project = {
+            ...newProject(),
+            name: file.name,
+            original: normalized,
+            versions: [{ image: normalized, label: "Original" }],
+            versionIndex: 0
+          };
+
+          $("#compare-toggle").checked = false;
+          syncFormFromProject();
+          render();
+          scheduleSave();
+
+          notice("Photo loaded. Adjust it locally or generate an AI redesign.", "success");
+        } catch (error) {
+          notice(error.message, "error");
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      $("#image-input").addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        event.target.value = "";
+        await handleImageFile(file);
+      });
+
+      const uploadZone = $("#upload-zone");
+
+      ["dragenter", "dragover"].forEach((eventName) => {
+        uploadZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          uploadZone.classList.add("border-indigo-400");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        uploadZone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          uploadZone.classList.remove("border-indigo-400");
+        });
+      });
+
+      uploadZone.addEventListener("drop", (event) => {
+        handleImageFile(event.dataTransfer.files[0]);
+      });
+
+      $("#room-type").addEventListener("change", (event) => {
+        project.roomType = event.target.value;
+        scheduleSave();
+      });
+
+      $("#design-prompt").addEventListener("input", (event) => {
+        project.prompt = event.target.value;
+        scheduleSave();
+      });
+
+      for (const key of Object.keys(defaultAdjustments())) {
+        $(`#${key}`).addEventListener("input", (event) => {
+          project.adjustments[key] = Number(event.target.value);
+          updateControls();
+          renderCanvas();
+          scheduleSave();
+        });
+      }
+
+      $("#reset-adjustments").addEventListener("click", () => {
+        project.adjustments = defaultAdjustments();
+        syncFormFromProject();
+        render();
+        scheduleSave();
+      });
+
+      $("#compare-toggle").addEventListener("change", () => {
+        updateControls();
+        renderCanvas();
+      });
+
+      $("#compare-slider").addEventListener("input", renderCanvas);
+
+      $("#undo-button").addEventListener("click", () => {
+        if (project.versionIndex > 0) {
+          project.versionIndex -= 1;
+          render();
+          scheduleSave();
+        }
+      });
+
+      $("#redo-button").addEventListener("click", () => {
+        if (project.versionIndex < project.versions.length - 1) {
+          project.versionIndex += 1;
+          render();
+          scheduleSave();
+        }
+      });
+
+      $("#reset-button").addEventListener("click", () => {
+        if (!window.confirm("Return to the original photo and reset adjustments?")) return;
+        project.versionIndex = 0;
+        project.adjustments = defaultAdjustments();
+        syncFormFromProject();
+        render();
+        scheduleSave();
+      });
+
+      $("#settings-button").addEventListener("click", () => {
+        $("#api-key").value = apiKey;
+        settingsDialog.showModal();
+      });
+
+      $("#close-settings").addEventListener("click", () => settingsDialog.close());
+
+      $("#clear-key").addEventListener("click", () => {
+        apiKey = "";
+        $("#api-key").value = "";
+        notice("API key cleared from this page.", "success");
+      });
+
+      $("#settings-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        apiKey = $("#api-key").value.trim();
+        settingsDialog.close();
+        notice(
+          apiKey ? "API key is available for this page session." : "No API key is set.",
+          "info"
+        );
+      });
+
+      async function currentImageBlob() {
+        const current = project.versions[project.versionIndex];
+        const image = await loadImage(current.image);
+
+        const output = document.createElement("canvas");
+        output.width = image.width;
+        output.height = image.height;
+
+        const outputContext = output.getContext("2d");
+        outputContext.filter = filterString();
+        outputContext.drawImage(image, 0, 0);
+        outputContext.filter = "none";
+
+        return new Promise((resolve, reject) => {
+          output.toBlob(
+            (blob) => blob ? resolve(blob) : reject(new Error("Could not prepare the image.")),
+            "image/png"
+          );
+        });
+      }
+
+      function buildPrompt() {
+        const selected = styles[project.style];
+
+        return [
+          `Redesign this ${project.roomType.toLowerCase()} in a ${project.style} style.`,
+          `Style direction: ${selected.description}`,
+          `Suggested palette: ${selected.colors.join(", ")}.`,
+          "Preserve the overall room architecture, camera perspective, windows, and doors unless the brief says otherwise.",
+          "Create a realistic, coherent interior design with natural lighting.",
+          project.prompt.trim() ? `Additional instructions: ${project.prompt.trim()}` : ""
+        ].filter(Boolean).join("\n");
+      }
+
+      function addVersion(image) {
+        project.versions = project.versions.slice(0, project.versionIndex + 1);
+        project.versions.push({
+          image,
+          label: `AI redesign ${project.versions.length}`
+        });
+
+        if (project.versions.length > MAX_VERSIONS) {
+          project.versions.splice(1, 1);
+        }
+
+        project.versionIndex = project.versions.length - 1;
+        project.adjustments = defaultAdjustments();
+        syncFormFromProject();
+      }
+
+      $("#generate-button").addEventListener("click", async () => {
+        if (!apiKey) {
+          notice("Add an OpenAI API key in AI settings before generating.", "error");
+          settingsDialog.showModal();
+          return;
+        }
+
+        const confirmed = window.confirm(
+          "Send the current room image and design brief to OpenAI? " +
+          "Your API account may be charged."
+        );
+
+        if (!confirmed) return;
+
+        setBusy(true, "Creating your redesign…");
+        clearNotice();
+
+        try {
+          const imageBlob = await currentImageBlob();
+          const formData = new FormData();
+
+          formData.append("model", "gpt-image-1");
+          formData.append("image", imageBlob, "room.png");
+          formData.append("prompt", buildPrompt());
+          formData.append("quality", $("#quality").value);
+          formData.append("size", "auto");
+          formData.append("n", "1");
+
+          const response = await fetch("https://api.openai.com/v1/images/edits", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${apiKey}`
+            },
+            body: formData
+          });
+
+          let result;
+          try {
+            result = await response.json();
+          } catch {
+            throw new Error(`The API returned an unreadable response (${response.status}).`);
+          }
+
+          if (!response.ok) {
+            throw new Error(result.error?.message || `API request failed (${response.status}).`);
+          }
+
+          const encoded = result.data?.[0]?.b64_json;
+
+          if (!encoded) {
+            throw new Error("The API response did not include image data.");
+          }
+
+          const normalized = await normalizeImage(`data:image/png;base64,${encoded}`);
+          addVersion(normalized);
+          $("#compare-toggle").checked = false;
+          render();
+          scheduleSave();
+
+          notice("Your redesign is ready. Compare it with the original or refine the image.", "success");
+        } catch (error) {
+          const message = error instanceof TypeError
+            ? "The request could not reach OpenAI. Check your connection and browser CORS restrictions."
+            : error.message;
+          notice(message, "error");
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      $("#download-button").addEventListener("click", async () => {
+        try {
+          const blob = await currentImageBlob();
+          downloadBlob(blob, "roomlight-design.png");
+        } catch (error) {
+          notice(error.message, "error");
+        }
+      });
+
+      $("#export-project").addEventListener("click", () => {
+        const blob = new Blob(
+          [JSON.stringify(project)],
+          { type: "application/json" }
+        );
+        downloadBlob(blob, "roomlight-project.json");
+      });
+
+      $("#import-project").addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        event.target.value = "";
+
+        if (!file) return;
+
+        if (file.size > MAX_PROJECT_BYTES) {
+          notice("Project files must be 50 MB or smaller.", "error");
+          return;
+        }
+
+        if (
+          project.versions.length &&
+          !window.confirm("Replace the current project with the imported project?")
+        ) {
+          return;
+        }
+
+        setBusy(true, "Importing project…");
+
+        try {
+          const data = JSON.parse(await file.text());
+          const imported = validateProject(data);
+
+          await Promise.all([
+            loadImage(imported.original),
+            ...imported.versions.map((version) => loadImage(version.image))
+          ]);
+
+          project = imported;
+          $("#compare-toggle").checked = false;
+          syncFormFromProject();
+          render();
+          scheduleSave();
+
+          notice("Project imported successfully.", "success");
+        } catch (error) {
+          notice(`Could not import project: ${error.message}`, "error");
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      async function initialize() {
+        syncFormFromProject();
+        render();
+
+        try {
+          db = await openDatabase();
+          const saved = await readProject();
+
+          if (saved) {
+            project = validateProject(saved);
+            syncFormFromProject();
+            render();
+          }
+
+          $("#save-status").textContent = "Saved on this device";
+        } catch (error) {
+          console.error(error);
+          db = null;
+          $("#save-status").textContent = "Local saving unavailable";
+          notice(
+            "Browser storage is unavailable or the saved project could not be loaded. " +
+            "You can still work and export your project manually.",
+            "error"
+          );
+        }
+      }
+
+      initialize();
+    })();
+  </script>
+</body>
+</html>

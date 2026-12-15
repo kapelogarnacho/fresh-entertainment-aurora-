@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Manna — Daily Bread for the Soul</title>
+<style>
+:root{
+  --bg:#fbf7f2;--bg2:#f3ece4;--card:#ffffff;--ink:#1c1530;--mut:#7d7591;--line:#ebe2d8;
+  --p1:#ff8a4c;--p2:#ff4f8b;--p3:#8b5cf6;--ok:#16a34a;--bad:#e11d48;--warn:#f59e0b;
+  --grad:linear-gradient(135deg,#ff8a4c 0%,#ff4f8b 55%,#8b5cf6 100%);
+  --shadow:0 1px 2px rgba(30,20,60,.05),0 8px 24px -12px rgba(60,30,110,.22);
+  --vfont:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;
+  --r:20px;--navh:68px;
+}
+body.dark{--bg:#0f0b1a;--bg2:#1a1430;--card:#1c1631;--ink:#f2eefc;--mut:#a29abb;--line:#2b2448;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.7)}
+body.sans{--vfont:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body.rm *,body.rm *:before,body.rm *:after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+a{color:var(--p2);text-decoration:none}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ============ SPLASH ============ */
+#splash{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:radial-gradient(ellipse at 50% 30%,#3b1f6e 0%,#1b1230 55%,#0b0714 100%);transition:opacity .6s,transform .6s;overflow:hidden}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#splash .rays{position:absolute;width:900px;height:900px;background:conic-gradient(from 0deg,transparent 0 10deg,rgba(255,200,120,.06) 10deg 20deg,transparent 20deg 40deg,rgba(255,200,120,.05) 40deg 50deg,transparent 50deg 80deg,rgba(255,200,120,.06) 80deg 90deg,transparent 90deg);border-radius:50%;animation:spin 40s linear infinite;top:50%;left:50%;margin:-450px 0 0 -450px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sp-logo{position:relative;width:120px;height:120px;margin-bottom:26px}
+.sp-logo svg{width:120px;height:120px;filter:drop-shadow(0 0 22px rgba(255,170,90,.55))}
+.sp-logo .c{stroke-dasharray:340;stroke-dashoffset:340;animation:draw 1.4s .1s ease-out forwards}
+.sp-logo .x{stroke-dasharray:160;stroke-dashoffset:160;animation:draw 1s .7s ease-out forwards}
+.sp-logo .glow{position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(circle,rgba(255,160,80,.35),transparent 65%);animation:pulse 2s ease-in-out infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.6}}
+.sp-title{font-size:2.8rem;font-weight:800;letter-spacing:-.04em;display:flex}
+.sp-title span{opacity:0;transform:translateY(14px);animation:rise .5s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.sp-sub{opacity:0;animation:rise .6s 1.1s forwards;color:#e8dcff;font-weight:600;letter-spacing:.18em;text-transform:uppercase;font-size:.72rem;margin-top:6px}
+.sp-bar{width:200px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin:34px 0 12px;overflow:hidden}
+.sp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb36b,#ff4f8b,#a78bfa);border-radius:4px;transition:width .35s ease}
+.sp-step{font-size:.8rem;color:#cbbef0;height:18px;font-weight:600}
+.sp-verse{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));left:24px;right:24px;text-align:center;font-family:var(--vfont);font-style:italic;color:#bfb2e6;font-size:.9rem;opacity:0;animation:rise .8s 1.4s forwards;max-width:520px;margin:0 auto}
+
+/* ============ LAYOUT ============ */
+.app{position:fixed;inset:0;display:flex;background:var(--bg)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:5;border-bottom:1px solid transparent;gap:10px}
+.top.scrolled{border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:1.2rem;letter-spacing:-.03em}
+.brand .lg{width:34px;height:34px;border-radius:11px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:var(--shadow)}
+.brand .lg svg{width:20px;height:20px}
+.ptitle{display:none;font-weight:800;font-size:1.3rem;letter-spacing:-.02em}
+.pills{display:flex;gap:6px;align-items:center}
+.pill{display:flex;align-items:center;gap:4px;background:var(--card);padding:6px 10px;border-radius:20px;font-weight:800;font-size:.82rem;box-shadow:var(--shadow);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.pill.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.pill.fire{color:#f97316}.pill.gem{color:#7c3aed}.pill.lv{color:var(--p2)}
+.pill.dead{filter:grayscale(1);opacity:.55}
+.iconbtn{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line);color:var(--ink)}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.content::-webkit-scrollbar{width:0}
+.inner{max-width:780px;margin:0 auto;padding:6px 16px calc(var(--navh) + 40px + env(safe-area-inset-bottom))}
+.fade{animation:fadeUp .35s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* NAV (mobile bottom) */
+.nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;justify-content:space-around;padding:6px 4px calc(8px + env(safe-area-inset-bottom));z-index:20;border-top:1px solid var(--line)}
+.nav .nbrand,.nav .nfoot{display:none}
+.nav button.nb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.62rem;font-weight:700;color:var(--mut);padding:6px 4px;border-radius:14px;position:relative;flex:1;max-width:84px;transition:color .2s}
+.nav button.nb svg{transition:transform .25s}
+.nav button.nb.on{color:var(--p2)}
+.nav button.nb.on svg{transform:translateY(-2px) scale(1.1)}
+.nav button.nb.on:after{content:"";position:absolute;top:0;width:20px;height:3px;border-radius:3px;background:var(--grad)}
+.nav .dot{position:absolute;top:4px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid var(--card)}
+
+/* DESKTOP */
+@media (min-width:920px){
+  .nav{position:static;flex-direction:column;justify-content:flex-start;width:250px;padding:22px 14px;border-top:none;border-right:1px solid var(--line);gap:4px;background:var(--card)}
+  .nav .nbrand{display:flex;margin:0 8px 24px}
+  .nav .nfoot{display:block;margin-top:auto;padding:14px;border-radius:16px;background:var(--bg2);font-size:.78rem;color:var(--mut)}
+  .nav button.nb{flex-direction:row;gap:12px;font-size:.92rem;padding:12px 14px;max-width:none;flex:none;width:100%;justify-content:flex-start}
+  .nav button.nb.on{background:color-mix(in srgb,var(--p2) 12%,transparent)}
+  .nav button.nb.on:after{left:0;top:25%;width:3px;height:50%}
+  .nav .dot{position:static;margin-left:auto}
+  .top .brand{display:none}.ptitle{display:block}
+  .top{padding:16px 28px}
+  .inner{padding:10px 28px 60px}
+  .sheet{left:50%!important;right:auto!important;top:4vh!important;bottom:4vh!important;width:min(720px,92vw);border-radius:26px;transform:translate(-50%,110vh)!important;box-shadow:0 40px 120px rgba(0,0,0,.45)}
+  .sheet.open{transform:translate(-50%,0)!important}
+  .grid-auto{grid-template-columns:repeat(3,1fr)!important}
+}
+
+/* ============ COMPONENTS ============ */
+.h1{font-size:1.65rem;font-weight:800;letter-spacing:-.035em;line-height:1.15}
+.h2{font-size:1.06rem;font-weight:800;margin:24px 0 10px;display:flex;justify-content:space-between;align-items:center;letter-spacing:-.01em}
+.h2 small{font-weight:600;color:var(--mut);font-size:.76rem}
+.eyebrow{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--p2)}
+.mut{color:var(--mut)}
+.card{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);margin-bottom:12px;position:relative;overflow:hidden;border:1px solid var(--line)}
+.card.tap{cursor:pointer;transition:transform .15s}
+.card.tap:active{transform:scale(.985)}
+.btn{background:var(--grad);color:#fff;font-weight:800;padding:13px 20px;border-radius:15px;font-size:.92rem;box-shadow:0 5px 0 color-mix(in srgb,var(--p3) 45%,#000 10%);transition:transform .1s,box-shadow .1s;display:inline-flex;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--p3) 45%,#000 10%)}
+.btn.block{width:100%}
+.btn.ghost{background:var(--bg2);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.sm{padding:8px 13px;font-size:.8rem;border-radius:11px;box-shadow:0 3px 0 color-mix(in srgb,var(--p3) 45%,#000 10%)}
+.btn.ghost.sm{box-shadow:0 3px 0 var(--line)}
+.btn.green{background:linear-gradient(135deg,#34d399,#16a34a);box-shadow:0 5px 0 #0f6b33}
+.btn:disabled{opacity:.4;pointer-events:none}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s linear;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:8px 13px;border-radius:30px;background:var(--card);font-weight:700;font-size:.82rem;box-shadow:var(--shadow);margin:0 6px 8px 0;transition:.15s;border:1.5px solid var(--line);white-space:nowrap}
+.chip.on{border-color:var(--p2);background:color-mix(in srgb,var(--p2) 12%,var(--card));color:var(--p2)}
+.row{display:flex;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bar{height:9px;background:var(--bg2);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grad);border-radius:10px;transition:width .7s cubic-bezier(.2,.9,.3,1.1)}
+.hscroll{display:flex;overflow-x:auto;gap:8px;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.tg{font-size:.66rem;font-weight:800;padding:4px 9px;border-radius:20px;background:var(--bg2);color:var(--mut);text-transform:capitalize;display:inline-block}
+.seg{display:flex;background:var(--bg2);border-radius:14px;padding:4px;margin-bottom:14px;gap:2px}
+.seg button{flex:1;padding:9px 4px;border-radius:11px;font-weight:800;font-size:.78rem;color:var(--mut);transition:.2s;white-space:nowrap}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.inp{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.95rem;color:var(--ink);margin-bottom:10px;resize:none;transition:border .2s}
+.inp:focus{outline:none;border-color:var(--p2);box-shadow:0 0 0 4px color-mix(in srgb,var(--p2) 15%,transparent)}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.search input{flex:1;border:none;background:none;padding:13px 0;outline:none}
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.list-row:last-child{border-bottom:none}
+.list-row .ic{width:42px;height:42px;border-radius:13px;background:var(--bg2);display:grid;place-items:center;font-size:1.2rem;flex:none;font-weight:800}
+.list-row .t{flex:1;min-width:0}
+.list-row .t b{display:block;font-size:.93rem}
+.list-row .t small{color:var(--mut);font-size:.76rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chev{color:var(--mut);font-weight:800}
+
+/* SKELETON */
+.sk{background:linear-gradient(90deg,var(--bg2) 25%,color-mix(in srgb,var(--line) 70%,var(--card)) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shim 1.1s infinite;border-radius:18px;margin-bottom:12px}
+@keyframes shim{to{background-position:-200% 0}}
+
+/* HERO VERSE */
+.vod{background:var(--grad);color:#fff;padding:24px 20px 18px;border:none}
+.vod:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.12);top:-90px;right:-70px}
+.vod:after{content:"";position:absolute;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);bottom:-60px;left:-30px}
+.vod .lbl{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9;position:relative}
+.vod .txt{font-family:var(--vfont);font-size:1.24rem;line-height:1.5;margin:10px 0 8px;position:relative}
+.vod .ref{font-weight:800;opacity:.95;position:relative}
+.vod .acts{display:flex;gap:8px;margin-top:14px;position:relative;flex-wrap:wrap}
+.vod .acts button{background:rgba(255,255,255,.2);color:#fff;padding:9px 14px;border-radius:12px;font-weight:800;font-size:.8rem;backdrop-filter:blur(4px)}
+.vod .acts button.done{background:#fff;color:var(--p2)}
+
+/* QUESTS */
+.quest{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.quest:last-of-type{border:none}
+.quest .ic{width:42px;height:42px;border-radius:13px;background:var(--bg2);display:grid;place-items:center;font-size:1.25rem;flex:none}
+.quest .t{flex:1;font-weight:700;font-size:.9rem}
+.quest .t small{display:block;color:var(--mut);font-weight:600;font-size:.72rem}
+.quest .ck{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;font-size:.8rem;color:#fff;flex:none;transition:.3s}
+.quest.done .ck{background:var(--ok);border-color:var(--ok);animation:bump .4s}
+.quest.done .t{color:var(--mut);text-decoration:line-through}
+.chest{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#ffd76a,#ff9f43);color:#4a2500;border:none}
+.chest .big{font-size:2.6rem;animation:wobble 1.6s infinite}
+@keyframes wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+.ring{position:relative;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:.76rem;font-weight:800;text-align:center;line-height:1.1}
+.banner{border-radius:16px;padding:13px 15px;margin-bottom:12px;font-weight:700;font-size:.86rem;display:flex;gap:10px;align-items:center}
+.banner.warn{background:#fff1d6;color:#8a4b00}.banner.sad{background:#ffe4e6;color:#9f1239}.banner.win{background:#dcfce7;color:#14532d}
+body.dark .banner.warn{background:#3d2a0c;color:#ffd38a}body.dark .banner.sad{background:#3f1222;color:#fda4af}body.dark .banner.win{background:#0f3320;color:#86efac}
+
+/* FEED */
+.post{padding:0;margin-bottom:16px}
+.post .inner2{padding:20px}
+.post .why{font-size:.7rem;color:var(--mut);font-weight:700;padding:12px 18px 0}
+.post .type{font-size:.66rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--p2);margin-bottom:8px}
+.post.verse .inner2{color:#fff;min-height:250px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.post.verse .type{color:rgba(255,255,255,.85)}
+.post .vt{font-family:var(--vfont);font-size:1.3rem;line-height:1.5}
+.post .vr{font-weight:800;margin-top:12px;opacity:.95}
+.post h3{font-size:1.12rem;font-weight:800;margin-bottom:6px}
+.post p{font-size:.95rem;line-height:1.58}
+.post .bar2{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:5px}
+.post .bar2 button{padding:10px 12px;border-radius:12px;font-weight:800;font-size:.82rem;color:var(--mut);display:flex;gap:6px;align-items:center}
+.post .bar2 button.on{color:var(--p2)}
+.post.verse .tg{background:rgba(255,255,255,.2);color:#fff}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.burst{position:fixed;pointer-events:none;font-size:2rem;animation:burst .9s forwards;z-index:90}
+@keyframes burst{0%{transform:scale(.4) translateY(0);opacity:1}100%{transform:scale(1.6) translateY(-60px);opacity:0}}
+
+/* DIFFICULTY PULL */
+.diff{padding:18px 18px 14px}
+.diff .de{font-size:2.4rem;width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:var(--bg2)}
+.diff .dl{font-size:.64rem;font-weight:800;letter-spacing:.14em;color:var(--mut)}
+.diff .dn{font-size:1.3rem;font-weight:800;letter-spacing:-.02em}
+.diff .dd{font-size:.78rem;color:var(--mut);font-weight:600}
+.diff .dx{font-weight:900;font-size:1rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dslider{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:10px;background:linear-gradient(90deg,#22c55e,#a3e635,#facc15,#f97316,#e11d48);outline:none;margin:20px 0 6px;cursor:pointer}
+.dslider::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#fff;border:5px solid var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:grab;transition:transform .15s}
+.dslider::-webkit-slider-thumb:active{transform:scale(1.2);cursor:grabbing}
+.dslider::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:5px solid var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:grab}
+.dticks{display:flex;justify-content:space-between;font-size:.62rem;font-weight:800;color:var(--mut);text-align:center}
+.dticks span{flex:1;cursor:pointer;padding:4px 0;border-radius:8px;transition:.2s}
+.dticks span.on{color:var(--ink);background:var(--bg2)}
+.dstats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.dstats div{background:var(--bg2);border-radius:12px;padding:8px 4px;text-align:center}
+.dstats b{display:block;font-size:.78rem;font-weight:800}
+.dstats span{font-size:.6rem;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+
+/* GAMES */
+.game{display:flex;gap:14px;align-items:center;cursor:pointer}
+.game .gi{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;font-size:1.8rem;flex:none;color:#fff;box-shadow:var(--shadow)}
+.game h4{font-size:1rem;font-weight:800}
+.game p{font-size:.78rem;color:var(--mut);line-height:1.35}
+.game .best{font-size:.68rem;font-weight:800;color:var(--p3);margin-top:3px}
+.ggrid{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:620px){.ggrid{grid-template-columns:1fr 1fr;gap:0 12px}}
+.league-row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:12px;font-weight:700;font-size:.88rem}
+.league-row.me{background:color-mix(in srgb,var(--p2) 12%,transparent)}
+.league-row .rk{width:24px;text-align:center;font-weight:800;color:var(--mut)}
+.league-row .nm{flex:1}
+.league-row .xp{font-weight:800;color:var(--p3);font-variant-numeric:tabular-nums}
+.zone{font-size:.64rem;font-weight:800;text-align:center;padding:4px;color:var(--ok);letter-spacing:.12em}
+
+/* SHEET */
+.backdrop{position:fixed;inset:0;background:rgba(10,6,20,.5);z-index:39;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(3px)}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:40;transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column;overflow:hidden}
+.sheet.open{transform:none}
+.sheet .sh-top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--line)}
+.sheet .x{width:38px;height:38px;border-radius:12px;background:var(--bg2);font-size:1rem;font-weight:800;flex:none;display:grid;place-items:center}
+.sheet .sh-body{flex:1;overflow-y:auto;padding:16px 18px calc(30px + env(safe-area-inset-bottom))}
+.sh-body > .wrap{max-width:640px;margin:0 auto}
+.hearts{font-size:1rem;letter-spacing:1px}
+.qopt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;padding:15px 16px;border-radius:16px;font-weight:700;font-size:.98rem;margin-bottom:10px;transition:transform .1s}
+.qopt:active{transform:translateY(2px)}
+.qopt.right{border-color:var(--ok);background:#dcfce7;color:#14532d}
+.qopt.wrong{border-color:var(--bad);background:#fee2e2;color:#7f1d1d;animation:shake .4s}
+.qopt.dim{opacity:.5}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tfrow .qopt{text-align:center;font-size:1.2rem;padding:24px 10px}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.combo{background:var(--grad);color:#fff;font-weight:800;padding:5px 11px;border-radius:20px;font-size:.78rem;animation:bump .4s}
+.timer{height:7px;background:var(--bg2);border-radius:6px;overflow:hidden;margin:12px 0 20px}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);transition:width .1s linear}
+.floatxp{position:absolute;font-weight:900;color:var(--ok);font-size:1.6rem;animation:burst 1s forwards;pointer-events:none}
+.explain{background:var(--bg2);border-radius:14px;padding:12px 14px;font-size:.85rem;font-weight:600;margin-top:4px;animation:fadeUp .3s}
+.clue{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;font-weight:600;font-size:.93rem;animation:fadeUp .3s;display:flex;gap:10px}
+.clue b{color:var(--p2)}
+.built{font-family:var(--vfont);font-size:1.18rem;line-height:1.6;min-height:130px;background:var(--card);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin:12px 0 18px;border:1px solid var(--line)}
+.built .ph{display:inline-block;min-width:60px;border-bottom:3px dashed var(--p2);margin-left:4px;animation:pulse 1.4s infinite}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;padding:10px 13px;border-radius:14px;font-weight:700;font-size:.9rem;transition:transform .1s}
+.tile:active{transform:translateY(2px)}
+.tile.bad{animation:shake .4s;border-color:var(--bad)}
+.tile.okk{border-color:var(--ok);background:#dcfce7;color:#14532d}
+.breath{width:210px;height:210px;margin:26px auto;border-radius:50%;background:radial-gradient(circle,#ffe4f0,#c4b5fd 60%,#a78bfa);display:grid;place-items:center;animation:breathe 10s ease-in-out infinite;box-shadow:0 0 80px rgba(167,139,250,.6)}
+@keyframes breathe{0%,100%{transform:scale(.72)}50%{transform:scale(1)}}
+.breath b{font-size:2.2rem;color:#3b0764;font-weight:800}
+.reveal-card{width:230px;height:320px;margin:20px auto;border-radius:24px;padding:22px;color:#fff;display:flex;flex-direction:column;justify-content:center;text-align:center;animation:flip .8s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes flip{from{transform:rotateY(180deg) scale(.5);opacity:0}to{transform:none;opacity:1}}
+.r-common{background:linear-gradient(135deg,#64748b,#334155)}
+.r-rare{background:linear-gradient(135deg,#3b82f6,#1e3a8a);box-shadow:0 0 30px rgba(59,130,246,.6)}
+.r-epic{background:linear-gradient(135deg,#a855f7,#6b21a8);box-shadow:0 0 40px rgba(168,85,247,.7)}
+.r-legendary{background:linear-gradient(135deg,#fbbf24,#f97316,#db2777);box-shadow:0 0 50px rgba(251,191,36,.9)}
+.mini-card{height:120px;border-radius:14px;padding:10px;color:#fff;font-size:.66rem;display:flex;flex-direction:column;justify-content:space-between;font-weight:700}
+.mini-card .r{font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+
+/* BIBLE */
+.chapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px}
+.chap{aspect-ratio:1;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:800;font-size:.85rem;transition:.15s}
+.chap.done{background:var(--grad);color:#fff;border-color:transparent;animation:bump .3s}
+.bookrow .prog{width:54px;flex:none}
+.bookrow .prog .bar{height:6px}
+.word-hero{background:var(--grad);color:#fff;border:none;text-align:center;padding:28px 20px}
+.word-hero .orig{font-size:2.6rem;font-family:var(--vfont);line-height:1.2}
+.word-hero .tr{font-size:1.15rem;font-weight:800;margin-top:6px}
+.word-hero .lang{font-size:.68rem;letter-spacing:.16em;font-weight:800;opacity:.85;text-transform:uppercase}
+.tl{position:relative;padding-left:26px}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--p1),var(--p3));border-radius:2px}
+.tl .ev{position:relative;margin-bottom:16px}
+.tl .ev:before{content:"";position:absolute;left:-23px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--p2)}
+.tl .ev .d{font-size:.7rem;font-weight:800;color:var(--p2);letter-spacing:.06em}
+.tl .ev b{display:block;font-size:.95rem}
+.tl .ev small{color:var(--mut);font-weight:600}
+.tl .era{font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:20px 0 10px -26px;padding-left:26px}
+
+/* PRAY */
+.wall-item .who{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:800;font-size:.88rem}
+.wall-item .who small{color:var(--mut);font-weight:600}
+.wall-item p{font-size:.94rem;line-height:1.5;margin-bottom:12px}
+.praise{background:#fef3c7;color:#92400e;font-size:.62rem;font-weight:800;padding:3px 8px;border-radius:10px}
+.jitem{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--line)}
+.jitem p{flex:1;font-size:.9rem}
+.jitem.ans p{text-decoration:line-through;color:var(--mut)}
+.av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+
+/* ME */
+.avatar{width:76px;height:76px;border-radius:26px;background:var(--grad);display:grid;place-items:center;font-size:2.4rem;box-shadow:var(--shadow);flex:none}
+.stat{background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.stat b{font-size:1.3rem;font-weight:800;display:block;font-variant-numeric:tabular-nums}
+.stat span{font-size:.66rem;color:var(--mut);font-weight:800;letter-spacing:.06em}
+.heat{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--bg2)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:130px;padding-top:10px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart i{width:100%;border-radius:8px 8px 4px 4px;background:var(--grad);min-height:4px;transition:height .8s cubic-bezier(.2,.9,.3,1.1)}
+.chart span{font-size:.64rem;font-weight:800;color:var(--mut)}
+.chart em{font-style:normal;font-size:.62rem;font-weight:800}
+.badge{text-align:center;padding:12px 6px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);border:1px solid var(--line)}
+.badge .e{font-size:1.9rem;display:block}
+.badge b{font-size:.66rem;display:block;margin-top:4px;line-height:1.2}
+.badge.locked{filter:grayscale(1);opacity:.38}
+.aff-row{display:grid;grid-template-columns:90px 1fr 34px;gap:8px;align-items:center;font-size:.78rem;font-weight:700;margin:6px 0;text-transform:capitalize}
+.shop-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.shop-item:last-child{border:none}
+.shop-item .e{font-size:1.8rem}
+.shop-item div{flex:1}
+.shop-item b{display:block;font-size:.9rem}
+.shop-item small{color:var(--mut);font-size:.74rem}
+table.gt{width:100%;border-collapse:collapse;font-size:.82rem}
+table.gt th{text-align:left;font-size:.64rem;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.gt td{padding:9px 4px;border-bottom:1px solid var(--line);font-weight:700}
+
+/* SETTINGS */
+.set-sec{margin-bottom:18px}
+.set-sec h5{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 4px 8px}
+.set-card{background:var(--card);border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);padding:2px 16px}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:.9rem;gap:12px}
+.set-row:last-child{border:none}
+.set-row .lab{flex:1}
+.set-row .lab small{display:block;color:var(--mut);font-weight:600;font-size:.74rem;margin-top:2px}
+.set-col{padding:13px 0;border-bottom:1px solid var(--line)}
+.set-col:last-child{border:none}
+.set-col .lab{font-weight:700;font-size:.9rem;margin-bottom:10px;display:flex;justify-content:space-between}
+.set-col .lab span{color:var(--p2);font-weight:800}
+.tog{width:50px;height:30px;border-radius:20px;background:var(--line);position:relative;transition:.25s;flex:none}
+.tog:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.25s cubic-bezier(.3,1.4,.5,1);box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.tog.on{background:var(--ok)}.tog.on:after{left:23px}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:var(--bg2);outline:none}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--p2);border:4px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.rng::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--p2);border:4px solid #fff}
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:42px;height:42px;border-radius:14px;border:3px solid transparent;box-shadow:var(--shadow);position:relative}
+.sw.on{border-color:var(--ink)}
+.sw.on:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900}
+.emojis{display:flex;flex-wrap:wrap;gap:8px}
+.emojis button{width:44px;height:44px;border-radius:14px;background:var(--bg2);font-size:1.4rem;border:2px solid transparent}
+.emojis button.on{border-color:var(--p2);background:color-mix(in srgb,var(--p2) 12%,var(--card))}
+.ver{text-align:center;color:var(--mut);font-size:.72rem;margin-top:10px;line-height:1.6}
+
+/* TOAST */
+.toasts{position:fixed;top:calc(64px + env(safe-area-inset-top));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:150;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:16px;font-weight:700;font-size:.84rem;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:tin .35s cubic-bezier(.2,.9,.3,1.4);max-width:88%;text-align:center}
+@keyframes tin{from{transform:translateY(-20px) scale(.9);opacity:0}}
+canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:160}
+
+/* ONBOARDING */
+.onb{position:fixed;inset:0;z-index:120;background:var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;overflow-y:auto}
+.onb .wrap{width:100%;max-width:520px;flex:1;display:flex;flex-direction:column;padding:calc(36px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom))}
+.onb .step{flex:1;display:flex;flex-direction:column;justify-content:center;animation:fadeUp .4s}
+.onb h1{font-size:2.1rem;font-weight:900;letter-spacing:-.035em;line-height:1.1;margin-bottom:12px}
+.onb p{opacity:.92;font-size:1rem;margin-bottom:22px}
+.onb .inp{background:rgba(255,255,255,.96);color:#1c1530;border:none;font-size:1.08rem;padding:16px}
+.onb .chip{background:rgba(255,255,255,.16);color:#fff;box-shadow:none;border-color:transparent}
+.onb .chip.on{background:#fff;color:var(--p2)}
+.onb .btn{background:#fff;color:var(--p2);box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.onb .emojis button{background:rgba(255,255,255,.16)}
+.onb .emojis button.on{background:#fff;border-color:#fff}
+.onb .diff{color:var(--ink)}
+.goalopt{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.15);border-radius:16px;padding:16px;margin-bottom:10px;font-weight:800;width:100%;color:#fff;font-size:1rem;transition:.2s}
+.goalopt.on{background:#fff;color:var(--p2)}
+.dots{display:flex;gap:6px;justify-content:center;margin:18px 0}
+.dots i{width:8px;height:8px;border-radius:5px;background:rgba(255,255,255,.4);transition:.3s}
+.dots i.on{width:26px;background:#fff}
+.dove{font-size:4rem;animation:float 3s ease-in-out infinite;margin-bottom:10px}
+@keyframes float{50%{transform:translateY(-10px)}}
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="rays"></div>
+  <div class="sp-logo"><div class="glow"></div>
+    <svg viewBox="0 0 120 120"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc07a"/><stop offset=".5" stop-color="#ff5f97"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+      <circle class="c" cx="60" cy="60" r="52" fill="none" stroke="url(#spg)" stroke-width="5" stroke-linecap="round"/>
+      <path class="x" d="M60 26 V94 M38 50 H82" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="sp-title"><span style="animation-delay:.5s">M</span><span style="animation-delay:.58s">a</span><span style="animation-delay:.66s">n</span><span style="animation-delay:.74s">n</span><span style="animation-delay:.82s">a</span></div>
+  <div class="sp-sub">Daily bread for the soul</div>
+  <div class="sp-bar"><i id="spBar"></i></div>
+  <div class="sp-step" id="spStep">Preparing your daily bread…</div>
+  <div class="sp-verse">“Man shall not live by bread alone, but by every word that proceedeth out of the mouth of God.” — Matthew 4:4</div>
+</div>
+
+<div class="app" id="app">
+  <nav class="nav" id="nav">
+    <div class="brand nbrand"><div class="lg"><svg viewBox="0 0 24 24" class="i" style="stroke:#fff;stroke-width:2.6"><path d="M12 3v18M6 9h12"/></svg></div>Manna</div>
+    <button class="nb on" data-t="home" onclick="go('home')"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button class="nb" data-t="feed" onclick="go('feed')"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>For You</span></button>
+    <button class="nb" data-t="bible" onclick="go('bible')"><svg class="i" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M12 6.5v6M9.5 8.8h5"/></svg><span>Bible</span></button>
+    <button class="nb" data-t="play" onclick="go('play')"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="18" cy="13.5" r=".6"/></svg><span>Play</span></button>
+    <button class="nb" data-t="pray" onclick="go('pray')"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.5 6c-2 4.4-9.5 9-9.5 9z"/></svg><span>Pray</span></button>
+    <button class="nb" data-t="me" onclick="go('me')"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Me</span></button>
+    <div class="nfoot" id="nfoot"></div>
+  </nav>
+  <div class="main">
+    <header class="top" id="top">
+      <div class="brand"><div class="lg"><svg viewBox="0 0 24 24" class="i" style="stroke:#fff;stroke-width:2.6"><path d="M12 3v18M6 9h12"/></svg></div>Manna</div>
+      <div class="ptitle" id="ptitle">Home</div>
+      <div class="pills">
+        <div class="pill fire" id="pStreak" onclick="go('me')" title="Streak">🔥 <span>0</span></div>
+        <div class="pill gem" id="pGem" onclick="openShop()" title="Gems">💎 <span>0</span></div>
+        <div class="pill lv" id="pLv" onclick="go('me')" title="Level">⭐ <span>1</span></div>
+        <button class="iconbtn" onclick="openSettings()" aria-label="Settings"><svg class="i" viewBox="0 0 24 24" style="width:19px;height:19px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+    </header>
+    <div class="content" id="scroller"><div class="inner" id="content"></div></div>
+  </div>
+</div>
+<div class="backdrop" id="backdrop" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"><div class="sh-top"><button class="x" onclick="closeSheet()" aria-label="Close">✕</button><div id="shTitle" style="flex:1;font-weight:800;min-width:0"></div><div id="shRight"></div></div><div class="sh-body" id="shBody"></div></div>
+<div class="toasts" id="toasts"></div>
+<canvas id="cf"></canvas>
+<div class="onb" id="onb" style="display:none"></div>
+<input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(this)">
+<script>
+const TOPICS=["peace","comfort","hope","strength","courage","love","joy","gratitude","faith","forgiveness","guidance","wisdom","purpose","identity"];
+const VERSES=[
+["John 3:16","For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",["love","faith","hope"]],
+["Philippians 4:13","I can do all things through Christ which strengtheneth me.",["strength","courage"]],
+["Jeremiah 29:11","For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.",["hope","purpose","peace"]],
+["Proverbs 3:5-6","Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.",["guidance","faith","wisdom"]],
+["Isaiah 41:10","Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.",["courage","strength","comfort"]],
+["Psalm 23:1","The LORD is my shepherd; I shall not want.",["comfort","peace","faith"]],
+["Matthew 11:28","Come unto me, all ye that labour and are heavy laden, and I will give you rest.",["peace","comfort"]],
+["Romans 8:28","And we know that all things work together for good to them that love God, to them who are the called according to his purpose.",["hope","purpose","faith"]],
+["Philippians 4:6-7","Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.",["peace","gratitude"]],
+["Joshua 1:9","Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.",["courage","strength"]],
+["Psalm 46:1","God is our refuge and strength, a very present help in trouble.",["strength","comfort"]],
+["Psalm 34:18","The LORD is nigh unto them that are of a broken heart; and saveth such as be of a contrite spirit.",["comfort","hope"]],
+["1 Peter 5:7","Casting all your care upon him; for he careth for you.",["peace","comfort","love"]],
+["Lamentations 3:22-23","It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.",["hope","gratitude","forgiveness"]],
+["Psalm 118:24","This is the day which the LORD hath made; we will rejoice and be glad in it.",["joy","gratitude"]],
+["1 Thessalonians 5:16-18","Rejoice evermore. Pray without ceasing. In every thing give thanks: for this is the will of God in Christ Jesus concerning you.",["joy","gratitude","purpose"]],
+["Psalm 100:4","Enter into his gates with thanksgiving, and into his courts with praise: be thankful unto him, and bless his name.",["gratitude","joy"]],
+["Isaiah 40:31","But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.",["strength","hope"]],
+["Matthew 6:33","But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.",["purpose","faith","guidance"]],
+["2 Timothy 1:7","For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.",["courage","identity","strength"]],
+["Romans 12:2","And be not conformed to this world: but be ye transformed by the renewing of your mind, that ye may prove what is that good, and acceptable, and perfect, will of God.",["identity","wisdom","purpose"]],
+["Galatians 5:22-23","But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, meekness, temperance: against such there is no law.",["love","joy","peace"]],
+["1 John 1:9","If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.",["forgiveness"]],
+["Psalm 51:10","Create in me a clean heart, O God; and renew a right spirit within me.",["forgiveness","identity"]],
+["Romans 8:1","There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit.",["forgiveness","identity"]],
+["Ephesians 2:8","For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:",["faith","forgiveness","gratitude"]],
+["Psalm 119:105","Thy word is a lamp unto my feet, and a light unto my path.",["guidance","wisdom"]],
+["Psalm 37:4","Delight thyself also in the LORD; and he shall give thee the desires of thine heart.",["joy","purpose"]],
+["John 14:27","Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.",["peace","courage"]],
+["John 16:33","These things I have spoken unto you, that in me ye might have peace. In the world ye shall have tribulation: but be of good cheer; I have overcome the world.",["peace","courage","hope"]],
+["James 1:5","If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.",["wisdom","guidance"]],
+["Proverbs 16:3","Commit thy works unto the LORD, and thy thoughts shall be established.",["purpose","guidance"]],
+["Colossians 3:23","And whatsoever ye do, do it heartily, as to the Lord, and not unto men;",["purpose"]],
+["Psalm 27:1","The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?",["courage","strength","faith"]],
+["Deuteronomy 31:6","Be strong and of a good courage, fear not, nor be afraid of them: for the LORD thy God, he it is that doth go with thee; he will not fail thee, nor forsake thee.",["courage","comfort"]],
+["John 13:34","A new commandment I give unto you, That ye love one another; as I have loved you, that ye also love one another.",["love","purpose"]],
+["1 John 4:19","We love him, because he first loved us.",["love","identity"]],
+["Romans 5:8","But God commendeth his love toward us, in that, while we were yet sinners, Christ died for us.",["love","forgiveness"]],
+["Zephaniah 3:17","The LORD thy God in the midst of thee is mighty; he will save, he will rejoice over thee with joy; he will rest in his love, he will joy over thee with singing.",["love","joy","identity"]],
+["Hebrews 11:1","Now faith is the substance of things hoped for, the evidence of things not seen.",["faith","hope"]],
+["Psalm 139:14","I will praise thee; for I am fearfully and wonderfully made: marvellous are thy works; and that my soul knoweth right well.",["identity","gratitude"]],
+["Matthew 5:16","Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.",["purpose","identity"]],
+["Psalm 91:1","He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty.",["peace","comfort","faith"]],
+["Nehemiah 8:10","For the joy of the LORD is your strength.",["joy","strength"]],
+["Psalm 55:22","Cast thy burden upon the LORD, and he shall sustain thee: he shall never suffer the righteous to be moved.",["comfort","strength","peace"]],
+["2 Corinthians 5:17","Therefore if any man be in Christ, he is a new creature: old things are passed away; behold, all things are become new.",["identity","forgiveness","hope"]],
+["Matthew 19:26","With men this is impossible; but with God all things are possible.",["faith","hope"]],
+["Psalm 46:10","Be still, and know that I am God.",["peace","faith"]],
+["Hebrews 13:5","For he hath said, I will never leave thee, nor forsake thee.",["comfort","love"]],
+["Micah 6:8","He hath shewed thee, O man, what is good; and what doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?",["purpose","wisdom"]]
+].map((v,i)=>({id:"v"+i,type:"verse",ref:v[0],text:v[1],topics:v[2]}));
+
+const DEVOS=[
+["New Mercies, New Morning","Lamentations 3:22-23","Yesterday's failures do not get the final word. God's compassion resets with every sunrise, not because you earned it, but because He is faithful. Start today by receiving what He already prepared for you.",["hope","forgiveness"]],
+["Carry Less","1 Peter 5:7","Worry is carrying tomorrow's weight with today's strength. Name one burden right now and hand it to God in prayer. You were never designed to hold it alone.",["peace","comfort"]],
+["Strength for the Weary","Isaiah 40:31","Waiting on God is not wasted time. It is where strength is renewed. If you feel empty today, that is not the end of the story; it is often where God begins.",["strength","hope"]],
+["Known and Loved","Psalm 139:14","Before anyone liked, followed or approved of you, God called you wonderfully made. Your worth was settled at creation and sealed at the cross.",["identity","love"]],
+["The Lamp, Not the Floodlight","Psalm 119:105","God's Word often lights the next step, not the whole road. Faithfulness is simply taking the step you can see, trusting Him with the ones you cannot.",["guidance","wisdom"]],
+["No Condemnation","Romans 8:1","Guilt says you are what you did. Grace says you are who He made you. Confess honestly, then walk forward lightly. The verdict over you is already in.",["forgiveness","identity"]],
+["Be Still","Psalm 46:10","Stillness is an act of trust. Put the phone down for sixty seconds, breathe, and remind your soul who is God, and who is not.",["peace","faith"]],
+["Seek First","Matthew 6:33","Priorities shape peace. When God gets the first part of your day, the rest of the day is held in better perspective.",["purpose","faith"]],
+["Courage in the Unknown","Joshua 1:9","Courage is not the absence of fear. It is obedience in the presence of fear, because the One who commands also accompanies.",["courage","strength"]],
+["Joy as Strength","Nehemiah 8:10","Joy in God is not denial of pain. It is a deeper current underneath it. Ask Him today for joy that does not depend on circumstances.",["joy","strength"]],
+["Love Out Loud","John 13:34","The world will not recognise Jesus' followers by their opinions, but by their love. Who needs that love from you today?",["love","purpose"]],
+["Ask for Wisdom","James 1:5","God is not annoyed by your questions. He gives wisdom generously. Bring Him the decision you are stuck on and ask plainly.",["wisdom","guidance"]]
+].map((d,i)=>({id:"d"+i,type:"devo",title:d[0],ref:d[1],body:d[2],topics:d[3]}));
+
+const PROMPTS=[
+["Thank God for three people who shaped your faith. Say their names out loud.",["gratitude","love"]],
+["Pray for someone who hurt you. Ask God to bless them today.",["forgiveness","love"]],
+["Ask God: what is one step of obedience for me today?",["guidance","purpose"]],
+["Pray for your leaders and your nation (1 Timothy 2:1-2).",["purpose","faith"]],
+["Confess one thing honestly and receive His forgiveness (1 John 1:9).",["forgiveness"]],
+["Bring one fear to God and replace it with one of His promises.",["courage","peace"]],
+["Pray for each member of your family by name.",["love","comfort"]],
+["Praise God for one of His attributes: faithful, patient, kind, holy.",["joy","faith"]]
+].map((p,i)=>({id:"p"+i,type:"prayer",body:p[0],topics:p[1]}));
+
+const CHALLENGES=[
+["Send an encouraging verse to a friend today.",["love","joy"]],
+["Buy someone lunch or coffee, no strings attached.",["love","purpose"]],
+["Spend 10 phone-free minutes in silence with God.",["peace","faith"]],
+["Write a thank-you note to a pastor, teacher or mentor.",["gratitude"]],
+["Forgive a small offence before the day ends.",["forgiveness","peace"]],
+["Offer to pray with someone in person.",["faith","courage"]],
+["Read a whole Psalm out loud.",["joy","faith"]],
+["Do a chore at home without being asked.",["love","purpose"]],
+["Call someone who is sick or lonely.",["love","comfort"]],
+["Fast from complaining for 24 hours.",["gratitude","joy"]]
+].map((c,i)=>({id:"c"+i,type:"challenge",body:c[0],topics:c[1]}));
+
+const FACTS=[
+"The Protestant Bible has 66 books: 39 in the Old Testament and 27 in the New Testament.",
+"Psalm 119 is the longest chapter in the Bible, with 176 verses.",
+"Psalm 117 is the shortest chapter in the Bible, with just 2 verses.",
+"\"Jesus wept\" (John 11:35) is the shortest verse in the King James Bible.",
+"The book of Esther never directly mentions the name of God.",
+"Methuselah is the oldest person recorded in the Bible, living 969 years (Genesis 5:27).",
+"The word Bible comes from the Greek biblia, meaning books.",
+"The full Bible has been translated into over 700 languages.",
+"Thirteen New Testament letters are traditionally attributed to the apostle Paul.",
+"The Psalms contain 150 chapters, the most of any book in the Bible."
+].map((f,i)=>({id:"f"+i,type:"fact",body:f,topics:["wisdom","faith"]}));
+
+const CONTENT=[...VERSES,...DEVOS,...PROMPTS,...CHALLENGES,...FACTS];
+const BYID=Object.fromEntries(CONTENT.map(c=>[c.id,c]));
+
+const QZ0=[
+["Who built the ark?",["Noah","Moses","Abraham","Elijah"],0],
+["How many days and nights did it rain during the flood?",["40","7","12","100"],0],
+["What is the first book of the Bible?",["Genesis","Exodus","Matthew","Psalms"],0],
+["Who defeated Goliath?",["David","Saul","Samson","Jonathan"],0],
+["In which town was Jesus born?",["Bethlehem","Nazareth","Jerusalem","Capernaum"],0],
+["Which disciple denied Jesus three times?",["Peter","John","Thomas","Andrew"],0],
+["How many disciples did Jesus choose?",["12","7","10","70"],0],
+["Who was swallowed by a great fish?",["Jonah","Job","Jeremiah","Joel"],0],
+["What was Jesus' first recorded miracle?",["Turning water into wine","Walking on water","Healing a blind man","Feeding 5,000"],0],
+["Who led the Israelites out of Egypt?",["Moses","Joshua","Aaron","Joseph"],0],
+["Whose strength was connected to his uncut hair?",["Samson","Gideon","David","Elisha"],0],
+["Who was thrown into the lions' den?",["Daniel","Shadrach","Ezekiel","Nehemiah"],0],
+["Who betrayed Jesus for thirty pieces of silver?",["Judas Iscariot","Peter","Barabbas","Pilate"],0],
+["Which book has the most chapters?",["Psalms","Isaiah","Genesis","Jeremiah"],0],
+["How many books are in the Protestant Bible?",["66","72","39","73"],0],
+["What was the apostle Paul's name before his conversion?",["Saul","Silas","Simon","Stephen"],0],
+["Where did Jesus pray before His arrest?",["Gethsemane","Eden","Galilee","Bethany"],0],
+["Who was the first king of Israel?",["Saul","David","Solomon","Samuel"],0],
+["Who interpreted Pharaoh's dreams?",["Joseph","Daniel","Moses","Benjamin"],0],
+["What did God create on the first day?",["Light","Animals","Man","The sun"],0],
+["Which sea did God part for Moses?",["The Red Sea","The Dead Sea","The Sea of Galilee","The Mediterranean"],0],
+["On which mountain were the Ten Commandments given?",["Mount Sinai","Mount Zion","Mount Carmel","Mount of Olives"],0],
+["Which tax collector climbed a tree to see Jesus?",["Zacchaeus","Matthew","Nicodemus","Bartimaeus"],0],
+["What is the last book of the Bible?",["Revelation","Jude","Malachi","Acts"],0],
+["How many loaves fed the 5,000?",["Five","Seven","Twelve","Two"],0],
+["Who was Abraham's wife?",["Sarah","Rebekah","Rachel","Leah"],0],
+["Who killed his brother Abel?",["Cain","Seth","Esau","Lamech"],0],
+["How many fruits of the Spirit are listed in Galatians 5?",["9","7","12","10"],0],
+["Who baptised Jesus?",["John the Baptist","Peter","Andrew","James"],0],
+["Esther became queen of which empire?",["Persia","Egypt","Babylon","Rome"],0],
+["Who was Ruth's mother-in-law?",["Naomi","Orpah","Hannah","Deborah"],0],
+["Who was taken to heaven in a whirlwind?",["Elijah","Enoch","Elisha","Moses"],0],
+["Which garden did Adam and Eve live in?",["Eden","Gethsemane","Babylon","Goshen"],0],
+["Who wrote many of the Psalms?",["David","Solomon","Moses","Asaph only"],0],
+["What is the shortest verse in the KJV Bible?",["Jesus wept","God is love","Pray without ceasing","Rejoice evermore"],0,"John 11:35"]
+];
+
+const MEMSET=["v1","v5","v6","v12","v26","v0","v19","v28","v3","v17","v9","v40","v47","v13"];
+
+const PLANS=[
+{id:"peace",name:"Peace for Anxious Hearts",e:"🕊️",days:["Philippians 4:4-9","Matthew 6:25-34","Psalm 23","Psalm 46","John 14:1-27","1 Peter 5:6-11","Isaiah 26:3-4"]},
+{id:"john",name:"The Gospel of John",e:"📜",days:Array.from({length:21},(_,i)=>"John "+(i+1))},
+{id:"prov",name:"Proverbs: 31 Days of Wisdom",e:"🦉",days:Array.from({length:31},(_,i)=>"Proverbs "+(i+1))},
+{id:"david",name:"The Life of David",e:"👑",days:["1 Samuel 16","1 Samuel 17","1 Samuel 18","1 Samuel 24","2 Samuel 5","2 Samuel 6","2 Samuel 7","2 Samuel 11","2 Samuel 12","Psalm 51"]}
+];
+
+const MOODS={
+anxious:{e:"😰",l:"Anxious",t:["peace","comfort"]},sad:{e:"😢",l:"Sad",t:["comfort","hope"]},
+grateful:{e:"🙏",l:"Grateful",t:["gratitude","joy"]},joyful:{e:"😄",l:"Joyful",t:["joy","gratitude"]},
+lonely:{e:"🥺",l:"Lonely",t:["love","comfort"]},tired:{e:"😴",l:"Tired",t:["strength","peace"]},
+fearful:{e:"😨",l:"Afraid",t:["courage","strength"]},guilty:{e:"😔",l:"Guilty",t:["forgiveness","identity"]},
+confused:{e:"🤔",l:"Confused",t:["guidance","wisdom"]},loved:{e:"🥰",l:"Loved",t:["love","joy"]}
+};
+
+const QUESTS0={
+verse:{t:"Read today's verse",ic:"📖",s:"Tap Amen on the Verse of the Day"},
+mood:{t:"Check in with God",ic:"💛",s:"Share how you feel today"},
+quiz:{t:"Play a Bible Quiz",ic:"🧠",s:"Any score counts"},
+memory:{t:"Practise a memory verse",ic:"🧩",s:"Rebuild one verse"},
+pray:{t:"Pray for 1 minute",ic:"🙏",s:"Use the guided prayer timer"},
+grat:{t:"Write 3 gratitudes",ic:"🌻",s:"Count your blessings"},
+amen:{t:"Amen 3 posts",ic:"🙌",s:"In your For You feed"},
+plan:{t:"Read today's plan",ic:"🗺️",s:"Continue a reading plan"},
+wall:{t:"Pray for someone",ic:"🤝",s:"On the Prayer Wall"}
+};
+
+const PEOPLE=["Grace W.","Brian O.","Amani K.","Daniel M.","Faith N.","Joy A.","Samuel T.","Esther W.","Kevin O.","Mercy C.","David K.","Ruth M."];
+const COLORS=["#f97316","#ec4899","#8b5cf6","#3b82f6","#10b981","#eab308","#ef4444","#14b8a6","#6366f1","#d946ef","#0ea5e9","#84cc16"];
+const LEAGUES=["Mustard Seed","Bronze","Silver","Gold","Sapphire","Ruby","Emerald","Diamond","Jubilee","Crown"];
+const TITLES=["Seeker","Believer","Follower","Disciple","Servant","Steward","Shepherd","Elder","Messenger","Apostle"];
+const GRADS=["linear-gradient(135deg,#ff8a4c,#ff4f8b)","linear-gradient(135deg,#8b5cf6,#3b82f6)","linear-gradient(135deg,#10b981,#0ea5e9)","linear-gradient(135deg,#f59e0b,#ef4444)","linear-gradient(135deg,#ec4899,#8b5cf6)","linear-gradient(135deg,#0f172a,#6d28d9)","linear-gradient(135deg,#14b8a6,#84cc16)"];
+
+
+/* =========================================================
+   DEEP BIBLE LIBRARY
+   ========================================================= */
+const GENRES=["Law","History","Poetry & Wisdom","Major Prophets","Minor Prophets","Gospels","Church History","Pauline Epistles","General Epistles","Prophecy"];
+const GENRE_E={"Law":"📜","History":"🏛️","Poetry & Wisdom":"🎵","Major Prophets":"📣","Minor Prophets":"🔔","Gospels":"✝️","Church History":"🔥","Pauline Epistles":"✉️","General Epistles":"📨","Prophecy":"👁️"};
+// [name, testament, genre, chapters, traditional author, summary]
+const BOOKS=[
+["Genesis","OT","Law",50,"Moses (traditional)","Creation, the fall, the flood and the patriarchs Abraham, Isaac, Jacob and Joseph."],
+["Exodus","OT","Law",40,"Moses (traditional)","God delivers Israel from Egypt, gives the Law at Sinai and dwells among them in the tabernacle."],
+["Leviticus","OT","Law",27,"Moses (traditional)","Laws of holiness, sacrifice and worship for a priestly people."],
+["Numbers","OT","Law",36,"Moses (traditional)","Israel is numbered and wanders forty years in the wilderness."],
+["Deuteronomy","OT","Law",34,"Moses (traditional)","Moses’ farewell sermons renewing the covenant before Israel enters Canaan."],
+["Joshua","OT","History",24,"Joshua (traditional)","The conquest and division of the Promised Land."],
+["Judges","OT","History",21,"Samuel (traditional)","Cycles of sin, oppression and deliverance through judges like Deborah, Gideon and Samson."],
+["Ruth","OT","History",4,"Unknown (Samuel, traditional)","A Moabite widow’s loyalty and redemption through Boaz, ancestor of King David."],
+["1 Samuel","OT","History",31,"Samuel, Nathan & Gad (traditional)","Samuel, King Saul and the rise of David."],
+["2 Samuel","OT","History",24,"Nathan & Gad (traditional)","David’s reign, his triumphs and failures, and God’s covenant with David."],
+["1 Kings","OT","History",22,"Jeremiah (traditional)","Solomon’s wisdom and temple, the kingdom divided, and the prophet Elijah."],
+["2 Kings","OT","History",25,"Jeremiah (traditional)","Elisha, the decline of Israel and Judah, and exile to Assyria and Babylon."],
+["1 Chronicles","OT","History",29,"Ezra (traditional)","Genealogies from Adam and David’s reign retold with a focus on worship."],
+["2 Chronicles","OT","History",36,"Ezra (traditional)","Solomon and the kings of Judah, ending with Cyrus’ decree to rebuild."],
+["Ezra","OT","History",10,"Ezra","Return from exile, the rebuilt temple and spiritual renewal."],
+["Nehemiah","OT","History",13,"Nehemiah","Rebuilding Jerusalem’s walls and renewing the covenant."],
+["Esther","OT","History",10,"Unknown","A Jewish queen in Persia saves her people: God’s hidden providence."],
+["Job","OT","Poetry & Wisdom",42,"Unknown","A righteous man’s suffering and God’s answer out of the whirlwind."],
+["Psalms","OT","Poetry & Wisdom",150,"David and others","150 songs and prayers of praise, lament, trust and thanksgiving."],
+["Proverbs","OT","Poetry & Wisdom",31,"Solomon and others","Practical wisdom for godly living. “The fear of the LORD is the beginning of knowledge.”"],
+["Ecclesiastes","OT","Poetry & Wisdom",12,"Solomon (traditional)","The search for meaning “under the sun”: fear God and keep his commandments."],
+["Song of Solomon","OT","Poetry & Wisdom",8,"Solomon (traditional)","A poetic celebration of love between bride and bridegroom."],
+["Isaiah","OT","Major Prophets",66,"Isaiah","Judgment and comfort; prophecies of Immanuel and the suffering servant."],
+["Jeremiah","OT","Major Prophets",52,"Jeremiah","The weeping prophet warns Judah and promises a new covenant."],
+["Lamentations","OT","Major Prophets",5,"Jeremiah (traditional)","Poems of grief over fallen Jerusalem, with hope in God’s new-every-morning mercies."],
+["Ezekiel","OT","Major Prophets",48,"Ezekiel","Visions of God’s glory, the valley of dry bones and a restored temple."],
+["Daniel","OT","Major Prophets",12,"Daniel","Faithfulness in Babylon and visions of God’s everlasting kingdom."],
+["Hosea","OT","Minor Prophets",14,"Hosea","The prophet’s marriage pictures God’s faithful love for unfaithful Israel."],
+["Joel","OT","Minor Prophets",3,"Joel","A locust plague, the day of the LORD and the promised outpouring of the Spirit."],
+["Amos","OT","Minor Prophets",9,"Amos","A shepherd prophet calls for justice: “let judgment run down as waters.”"],
+["Obadiah","OT","Minor Prophets",1,"Obadiah","Judgment on Edom for its pride and violence against Judah."],
+["Jonah","OT","Minor Prophets",4,"Jonah","A reluctant prophet, a great fish and God’s mercy on Nineveh."],
+["Micah","OT","Minor Prophets",7,"Micah","Do justly, love mercy, walk humbly; Bethlehem foretold as the ruler’s birthplace."],
+["Nahum","OT","Minor Prophets",3,"Nahum","The fall of Nineveh and the justice of God."],
+["Habakkuk","OT","Minor Prophets",3,"Habakkuk","A prophet’s questions answered: “the just shall live by his faith.”"],
+["Zephaniah","OT","Minor Prophets",3,"Zephaniah","The day of the LORD, and God rejoicing over his people with singing."],
+["Haggai","OT","Minor Prophets",2,"Haggai","A call to finish rebuilding the temple."],
+["Zechariah","OT","Minor Prophets",14,"Zechariah","Visions of restoration and prophecies of the coming King."],
+["Malachi","OT","Minor Prophets",4,"Malachi","A call back to covenant faithfulness and the promise of Elijah’s coming."],
+["Matthew","NT","Gospels",28,"Matthew","Jesus the promised Messiah-King: the Sermon on the Mount to the Great Commission."],
+["Mark","NT","Gospels",16,"Mark","The fast-paced Gospel of Jesus, the Servant who came to give his life a ransom."],
+["Luke","NT","Gospels",24,"Luke","An orderly account of Jesus, Saviour of all, rich in unique parables."],
+["John","NT","Gospels",21,"John","Signs and “I am” sayings revealing Jesus as the Son of God, that ye might believe."],
+["Acts","NT","Church History",28,"Luke","The Holy Spirit empowers the church from Jerusalem to Rome."],
+["Romans","NT","Pauline Epistles",16,"Paul","The gospel of righteousness by faith for Jew and Gentile alike."],
+["1 Corinthians","NT","Pauline Epistles",16,"Paul","Correction for a divided church; the love chapter and the resurrection."],
+["2 Corinthians","NT","Pauline Epistles",13,"Paul","Paul defends his ministry: strength made perfect in weakness."],
+["Galatians","NT","Pauline Epistles",6,"Paul","Freedom in Christ: justified by faith, not by the works of the law."],
+["Ephesians","NT","Pauline Epistles",6,"Paul","Riches in Christ, unity of the church and the whole armour of God."],
+["Philippians","NT","Pauline Epistles",4,"Paul","Joy in every circumstance and the humility of Christ."],
+["Colossians","NT","Pauline Epistles",4,"Paul","The supremacy and sufficiency of Christ."],
+["1 Thessalonians","NT","Pauline Epistles",5,"Paul","Encouragement in faith and the hope of the Lord’s return."],
+["2 Thessalonians","NT","Pauline Epistles",3,"Paul","Clarity about the day of the Lord and a call to faithful work."],
+["1 Timothy","NT","Pauline Epistles",6,"Paul","Guidance for church leadership, worship and sound doctrine."],
+["2 Timothy","NT","Pauline Epistles",4,"Paul","Paul’s final letter: “I have fought a good fight, I have finished my course.”"],
+["Titus","NT","Pauline Epistles",3,"Paul","Sound teaching and good works for the church on Crete."],
+["Philemon","NT","Pauline Epistles",1,"Paul","A plea to receive the runaway slave Onesimus as a beloved brother."],
+["Hebrews","NT","General Epistles",13,"Unknown","Jesus is greater than angels, Moses and the old covenant; the great faith chapter."],
+["James","NT","General Epistles",5,"James","Faith that works: “faith without works is dead.”"],
+["1 Peter","NT","General Epistles",5,"Peter","Living hope and holiness in the midst of suffering."],
+["2 Peter","NT","General Epistles",3,"Peter","Grow in grace, beware false teachers, and trust the Lord’s patience."],
+["1 John","NT","General Epistles",5,"John","Assurance through love, truth and obedience: “God is love.”"],
+["2 John","NT","General Epistles",1,"John","Walk in truth and love; beware of deceivers."],
+["3 John","NT","General Epistles",1,"John","Commendation of hospitality toward faithful workers."],
+["Jude","NT","General Epistles",1,"Jude","Earnestly contend for the faith against false teachers."],
+["Revelation","NT","Prophecy",22,"John","Visions of the risen Christ, the defeat of evil and a new heaven and earth."]
+];
+const TOTAL_CH=BOOKS.reduce((a,b)=>a+b[3],0); // 1189
+
+// [word, language, original script, transliteration, meaning, key reference, insight]
+const WORDS=[
+["Hesed","Hebrew","חֶסֶד","kheh-sed","Steadfast love, lovingkindness, covenant loyalty","Psalm 136:1","Often translated mercy or lovingkindness in the KJV. It describes love that keeps its promises: Psalm 136 repeats “for his mercy endureth for ever” in all 26 verses."],
+["Shalom","Hebrew","שָׁלוֹם","shah-lohm","Peace, wholeness, completeness, well-being","Numbers 6:26","Shalom is more than the absence of conflict; it is everything being as God intended. The priestly blessing ends: “The LORD lift up his countenance upon thee, and give thee peace.”"],
+["Agapē","Greek","ἀγάπη","ah-GAH-pay","Self-giving, unconditional love","1 Corinthians 13:4","The KJV renders agapē as “charity” in 1 Corinthians 13. The verb form agapaō appears in John 3:16: God so loved the world."],
+["Logos","Greek","λόγος","LOH-goss","Word, message, reason","John 1:1","“In the beginning was the Word.” John presents Jesus as God’s full self-expression, the Word made flesh (John 1:14)."],
+["Charis","Greek","χάρις","KHAH-rees","Grace, favour, undeserved gift","Ephesians 2:8","Grace is God’s generosity toward people who cannot earn it: “For by grace are ye saved through faith.”"],
+["Pistis","Greek","πίστις","PIS-tis","Faith, trust, faithfulness","Hebrews 11:1","Pistis carries both believing and being trustworthy. Hebrews 11 lists heroes who trusted God’s promises before they saw them."],
+["Metanoia","Greek","μετάνοια","meh-TAH-noy-ah","Repentance; a change of mind and direction","Matthew 3:2","Literally “change of mind.” Biblical repentance is turning around: new thinking that leads to a new way of living."],
+["Ruach","Hebrew","רוּחַ","ROO-akh","Spirit, wind, breath","Genesis 1:2","The same word means breath, wind and Spirit. At creation “the Spirit of God moved upon the face of the waters.”"],
+["Emunah","Hebrew","אֱמוּנָה","eh-moo-NAH","Faithfulness, steadiness, firmness","Habakkuk 2:4","“The just shall live by his faith.” The root idea is firm and steady, like Moses’ hands held up until sunset (Exodus 17:12)."],
+["Koinōnia","Greek","κοινωνία","koy-noh-NEE-ah","Fellowship, sharing, participation","Acts 2:42","The early church “continued stedfastly in the apostles’ doctrine and fellowship.” It means shared life, not just meeting together."],
+["Hallelujah","Hebrew","הַלְלוּיָהּ","hah-leh-loo-YAH","Praise ye the LORD (praise Yah)","Psalm 150:1","A command to praise: hallelu (praise ye) + Yah (short for the divine name). Greek form “Alleluia” appears in Revelation 19:1."],
+["Amen","Hebrew","אָמֵן","ah-MEN","Truly, so be it, it is firm","2 Corinthians 1:20","From a root meaning firm and reliable. “All the promises of God in him are yea, and in him Amen.”"],
+["Sōzō","Greek","σῴζω","SODE-zoh","To save, heal, rescue, make whole","Mark 5:34","Jesus told the healed woman, “thy faith hath made thee whole.” Salvation in Scripture touches the whole person."],
+["Dunamis","Greek","δύναμις","DOO-nah-mis","Power, ability, mighty work","Acts 1:8","“Ye shall receive power, after that the Holy Ghost is come upon you.” Also used for Jesus’ miracles (“mighty works”)."],
+["Ekklēsia","Greek","ἐκκλησία","ek-klay-SEE-ah","Assembly, congregation, church","Matthew 16:18","Literally “called-out ones.” The church is a people gathered by God, not a building."],
+["Tetelestai","Greek","τετέλεσται","teh-TEL-es-tie","It is finished, completed, accomplished","John 19:30","Jesus’ cry from the cross. The perfect tense signals a finished work with lasting results."],
+["Abba","Aramaic","אַבָּא","AH-bah","Father (intimate family word)","Romans 8:15","Jesus prayed “Abba, Father” in Gethsemane (Mark 14:36), and the Spirit lets believers cry the same."],
+["Immanuel","Hebrew","עִמָּנוּאֵל","ih-MAH-noo-el","God with us","Matthew 1:23","Foretold in Isaiah 7:14 and fulfilled in Jesus’ birth: “they shall call his name Emmanuel, which being interpreted is, God with us.”"],
+["Selah","Hebrew","סֶלָה","SEH-lah","Likely a pause or musical direction","Psalm 46:3","Appears 71 times in Psalms and 3 in Habakkuk. Its exact meaning is uncertain; many read it as “pause and reflect.”"],
+["Parakletos","Greek","παράκλητος","pah-RAH-klay-tos","Comforter, advocate, helper","John 14:16","“One called alongside.” Jesus promised “another Comforter, that he may abide with you for ever.”"],
+["Kavod","Hebrew","כָּבוֹד","kah-VODE","Glory, weight, honour","Exodus 33:18","The root means heavy or weighty. Moses prayed, “I beseech thee, shew me thy glory.”"],
+["Euangelion","Greek","εὐαγγέλιον","yoo-ang-GEL-ee-on","Good news, gospel","Mark 1:1","“The beginning of the gospel of Jesus Christ.” The word was used for royal announcements of victory."]
+];
+
+// [name, meaning, reference]
+const NAMES=[
+["Elohim","God, the mighty Creator","Genesis 1:1"],
+["YHWH (Jehovah / the LORD)","I AM; the self-existent, covenant-keeping God","Exodus 3:14-15"],
+["Adonai","Lord, Master","Psalm 8:1"],
+["El Shaddai","God Almighty","Genesis 17:1"],
+["El Elyon","The most high God","Genesis 14:18"],
+["El Roi","The God who sees me","Genesis 16:13"],
+["El Olam","The everlasting God","Genesis 21:33"],
+["Jehovah-jireh","The LORD will provide","Genesis 22:14"],
+["Jehovah-rapha","The LORD that healeth thee","Exodus 15:26"],
+["Jehovah-nissi","The LORD my banner","Exodus 17:15"],
+["Jehovah-shalom","The LORD is peace","Judges 6:24"],
+["Jehovah-raah","The LORD my shepherd","Psalm 23:1"],
+["Jehovah-tsidkenu","The LORD our righteousness","Jeremiah 23:6"],
+["Jehovah-shammah","The LORD is there","Ezekiel 48:35"],
+["Immanuel","God with us","Isaiah 7:14"],
+["Abba","Father","Romans 8:15"]
+];
+
+// {n, clues (hard -> easy), ref, sum}
+const CHARS=[
+{n:"Moses",e:"🔥",clues:["I was raised in a royal palace, though born to a Hebrew slave family.","I fled to Midian and kept my father-in-law's sheep for years.","God spoke to me from a burning bush."],ref:"Exodus 2–3",sum:"Led Israel out of Egypt and received the Law at Sinai."},
+{n:"Abraham",e:"⭐",clues:["I left Ur of the Chaldees when God called me.","God changed my name and promised descendants as many as the stars.","I was tested to offer my son Isaac on a mountain in Moriah."],ref:"Genesis 12–22",sum:"Father of the faithful; God's covenant began with him."},
+{n:"David",e:"👑",clues:["I was the youngest son of Jesse of Bethlehem.","I played the harp to soothe a troubled king.","I defeated a giant with a sling and a stone."],ref:"1 Samuel 16–17",sum:"Shepherd, psalmist and king; a man after God's own heart."},
+{n:"Joseph",e:"🧥",clues:["I was thrown into prison after being falsely accused by my master's wife.","I interpreted the dreams of a butler and a baker.","My father gave me a coat of many colours."],ref:"Genesis 37–50",sum:"Sold by his brothers, raised to rule Egypt, saved his family."},
+{n:"Esther",e:"👸",clues:["I was raised by my cousin Mordecai.","I became queen in Shushan the palace.","I said: if I perish, I perish."],ref:"Esther 4:16",sum:"Persian queen who risked her life to save the Jews."},
+{n:"Ruth",e:"🌾",clues:["I was a Moabite widow.","I told my mother-in-law: whither thou goest, I will go.","I gleaned in the fields of Boaz."],ref:"Ruth 1–4",sum:"Loyal convert who became great-grandmother of King David."},
+{n:"Daniel",e:"🦁",clues:["I was taken captive to Babylon as a young man.","I purposed not to defile myself with the king's meat.","I was cast into a den of lions for praying."],ref:"Daniel 1, 6",sum:"Faithful prophet and statesman in Babylon and Persia."},
+{n:"Elijah",e:"🌪️",clues:["Ravens fed me by the brook Cherith.","I challenged the prophets of Baal on Mount Carmel.","I went up by a whirlwind into heaven."],ref:"1 Kings 17–2 Kings 2",sum:"Bold prophet who called Israel back to the LORD."},
+{n:"Paul",e:"✉️",clues:["I was born in Tarsus and taught at the feet of Gamaliel.","I was blinded by a light on the road to Damascus.","I wrote letters to churches in Rome, Corinth and Galatia."],ref:"Acts 9; 22:3",sum:"Persecutor turned apostle to the Gentiles."},
+{n:"Peter",e:"🎣",clues:["I was a fisherman, brother of Andrew.","I walked on water until I began to sink.","I denied Jesus three times before the cock crew."],ref:"Matthew 14; 26",sum:"Impulsive disciple who became a pillar of the early church."},
+{n:"Noah",e:"🌈",clues:["I was six hundred years old when the waters came.","I sent forth a raven and a dove.","I built an ark of gopher wood."],ref:"Genesis 6–9",sum:"Righteous man saved with his family through the flood."},
+{n:"Jonah",e:"🐋",clues:["I boarded a ship to Tarshish to flee from the presence of the LORD.","I was angry when God spared a great city.","I spent three days and nights in the belly of a great fish."],ref:"Jonah 1–4",sum:"Reluctant prophet who learned the breadth of God's mercy."},
+{n:"Gideon",e:"🎺",clues:["I threshed wheat by a winepress to hide it from the Midianites.","I asked God for a sign with a fleece.","God reduced my army to three hundred men."],ref:"Judges 6–7",sum:"Fearful farmer turned mighty man of valour."},
+{n:"Deborah",e:"🌴",clues:["I judged Israel under a palm tree.","I was a prophetess, the wife of Lapidoth.","I went with Barak to battle against Sisera."],ref:"Judges 4–5",sum:"Prophetess and judge who led Israel to victory."},
+{n:"Samuel",e:"🛐",clues:["My mother prayed for me at Shiloh.","As a child I heard the LORD call my name in the night.","I anointed both Saul and David as king."],ref:"1 Samuel 1–16",sum:"Prophet, priest and last of the judges."},
+{n:"Solomon",e:"🏛️",clues:["I asked God for an understanding heart rather than riches.","I built the first temple in Jerusalem.","The queen of Sheba came to prove me with hard questions."],ref:"1 Kings 3–10",sum:"King famous for wisdom; wrote many proverbs."},
+{n:"Nehemiah",e:"🧱",clues:["I was cupbearer to King Artaxerxes.","I wept when I heard Jerusalem's walls were broken down.","The wall was finished in fifty and two days under my leadership."],ref:"Nehemiah 1–6",sum:"Leader who rebuilt Jerusalem's walls and renewed the covenant."},
+{n:"Joshua",e:"⚔️",clues:["I was one of the twelve spies and brought a good report.","I succeeded Moses as leader of Israel.","The walls of Jericho fell after we compassed the city."],ref:"Numbers 14; Joshua 6",sum:"Courageous leader who brought Israel into Canaan."},
+{n:"John the Baptist",e:"🏞️",clues:["My father was a priest named Zacharias.","I ate locusts and wild honey and wore camel's hair.","I baptised Jesus in the Jordan."],ref:"Luke 1; Matthew 3",sum:"Forerunner who prepared the way of the Lord."},
+{n:"Mary, mother of Jesus",e:"💙",clues:["I was espoused to a man named Joseph.","The angel Gabriel visited me in Nazareth.","I brought forth my firstborn son in Bethlehem and laid him in a manger."],ref:"Luke 1–2",sum:"Humble servant of the Lord chosen to bear the Messiah."},
+{n:"Hannah",e:"🙏",clues:["I prayed so intensely that the priest thought I was drunk.","I vowed to give my son to the LORD all the days of his life.","I am the mother of Samuel."],ref:"1 Samuel 1–2",sum:"Woman of prayer whose song praised God's reversals."},
+{n:"Mary Magdalene",e:"🌅",clues:["Jesus cast seven devils out of me.","I stood by the cross of Jesus.","I was the first to see the risen Lord, according to Mark."],ref:"Mark 16:9; John 20",sum:"Devoted follower and first witness of the resurrection."},
+{n:"Lydia",e:"🟣",clues:["I was a seller of purple from the city of Thyatira.","I met Paul by a riverside in Philippi.","The Lord opened my heart and my household was baptised."],ref:"Acts 16:14-15",sum:"First recorded convert in Europe; opened her home to the church."},
+{n:"Barnabas",e:"🤝",clues:["My name means son of consolation.","I sold land and laid the money at the apostles' feet.","I brought Saul to the apostles and travelled with him."],ref:"Acts 4:36; 9:27",sum:"Encourager and missionary partner of Paul."},
+{n:"Timothy",e:"📖",clues:["My mother Eunice and grandmother Lois had unfeigned faith.","Paul called me his own son in the faith.","Two New Testament letters are addressed to me."],ref:"2 Timothy 1:5",sum:"Young pastor mentored by Paul."},
+{n:"Elisha",e:"🧥",clues:["I was ploughing with twelve yoke of oxen when I was called.","I asked for a double portion of my master's spirit.","I picked up Elijah's mantle after he was taken up."],ref:"1 Kings 19; 2 Kings 2",sum:"Prophet who succeeded Elijah and performed many miracles."}
+];
+
+// [date, event, reference, era]
+const TIMELINE=[
+["Beginning","Creation and the fall of man","Genesis 1–3","Primeval History"],
+["Early history","The flood and God's covenant with Noah","Genesis 6–9","Primeval History"],
+["c. 2000 BC","God calls Abram out of Ur","Genesis 12","Patriarchs"],
+["c. 1900–1800 BC","Joseph rises to power in Egypt","Genesis 37–50","Patriarchs"],
+["c. 1446 or c. 1260 BC","The Exodus from Egypt (scholars debate the date)","Exodus 12–14","Exodus & Conquest"],
+["40 years later","Israel enters Canaan under Joshua","Joshua 3–6","Exodus & Conquest"],
+["c. 1375–1050 BC","The period of the Judges","Judges","Exodus & Conquest"],
+["c. 1050 BC","Saul anointed first king of Israel","1 Samuel 10","United Kingdom"],
+["c. 1010–970 BC","Reign of King David","2 Samuel","United Kingdom"],
+["c. 960s BC","Solomon builds the first temple","1 Kings 6","United Kingdom"],
+["c. 930 BC","The kingdom divides into Israel and Judah","1 Kings 12","Divided Kingdom"],
+["722 BC","Northern Israel falls to Assyria","2 Kings 17","Divided Kingdom"],
+["586 BC","Jerusalem and the temple destroyed by Babylon","2 Kings 25","Exile & Return"],
+["538 BC","Cyrus' decree: exiles begin to return","Ezra 1","Exile & Return"],
+["516 BC","Second temple completed","Ezra 6:15","Exile & Return"],
+["c. 445 BC","Nehemiah rebuilds Jerusalem's walls","Nehemiah 6:15","Exile & Return"],
+["c. 430 BC","Malachi, the last Old Testament prophet","Malachi","Exile & Return"],
+["c. 430–5 BC","The intertestamental period","Between the Testaments","Between the Testaments"],
+["c. 6–4 BC","Birth of Jesus in Bethlehem","Luke 2","Life of Christ"],
+["c. AD 27–30","Jesus' public ministry","Matthew–John","Life of Christ"],
+["c. AD 30–33","Crucifixion, resurrection and ascension","Luke 23–24; Acts 1","Life of Christ"],
+["Fifty days later","Pentecost: the Holy Spirit is poured out","Acts 2","Early Church"],
+["c. AD 34–36","Saul converted on the Damascus road","Acts 9","Early Church"],
+["c. AD 46–57","Paul's missionary journeys","Acts 13–21","Early Church"],
+["AD 70","Rome destroys the temple in Jerusalem","Foretold in Matthew 24:2","Early Church"],
+["c. AD 95","John receives the Revelation on Patmos","Revelation 1:9","Early Church"]
+];
+
+/* ---------- QUESTION BANKS (tiers 1-3; tier 0 = QZ0) ---------- */
+const QZ1=[
+["Who was the father of John the Baptist?",["Zacharias","Joseph","Simeon","Eli"],0,"Luke 1:13"],
+["What was the name of Moses' brother?",["Aaron","Caleb","Joshua","Levi"],0,"Exodus 4:14"],
+["Which prophet confronted David about Bathsheba?",["Nathan","Samuel","Gad","Elijah"],0,"2 Samuel 12:7"],
+["For how many pieces of silver was Joseph sold?",["Twenty","Thirty","Ten","Fifty"],0,"Genesis 37:28"],
+["Which city's walls fell after Israel compassed it?",["Jericho","Ai","Jerusalem","Hebron"],0,"Joshua 6:20"],
+["Which disciple doubted until he saw Jesus' wounds?",["Thomas","Philip","Bartholomew","James"],0,"John 20:27"],
+["Who replaced Judas Iscariot as an apostle?",["Matthias","Barnabas","Silas","Stephen"],0,"Acts 1:26"],
+["What did Esau sell to Jacob for a meal?",["His birthright","His land","His flocks","His bow"],0,"Genesis 25:33"],
+["Which of Jacob's wives did he love more?",["Rachel","Leah","Bilhah","Zilpah"],0,"Genesis 29:30"],
+["How many plagues did God send on Egypt?",["Ten","Seven","Twelve","Five"],0,"Exodus 7–12"],
+["Which apostle had been a tax collector (publican)?",["Matthew","Peter","Andrew","Jude"],0,"Matthew 9:9"],
+["Who was the first Christian martyr?",["Stephen","James","Peter","Philip"],0,"Acts 7:59"],
+["In what language was most of the Old Testament written?",["Hebrew","Greek","Latin","Aramaic"],0,""],
+["In what language was the New Testament originally written?",["Greek","Hebrew","Latin","Syriac"],0,""],
+["Which judge of Israel was a woman?",["Deborah","Miriam","Huldah","Jael"],0,"Judges 4:4"],
+["What food did God send Israel each morning in the wilderness?",["Manna","Quail","Figs","Barley bread"],0,"Exodus 16:15"],
+["Who hid the Israelite spies in Jericho?",["Rahab","Ruth","Tamar","Abigail"],0,"Joshua 2:4"],
+["Which king saw handwriting on the wall?",["Belshazzar","Nebuchadnezzar","Darius","Cyrus"],0,"Daniel 5:5"],
+["Who was Isaac's wife?",["Rebekah","Rachel","Leah","Sarah"],0,"Genesis 24:67"],
+["How many books are in the New Testament?",["27","39","66","22"],0,""],
+["Which Roman governor sentenced Jesus?",["Pontius Pilate","Herod","Felix","Festus"],0,"Matthew 27:26"],
+["Who challenged the prophets of Baal on Mount Carmel?",["Elijah","Elisha","Isaiah","Jeremiah"],0,"1 Kings 18:19"],
+["In which book are the Ten Commandments first given?",["Exodus","Genesis","Leviticus","Numbers"],0,"Exodus 20"],
+["What was the name of Abraham's son born to Hagar?",["Ishmael","Isaac","Esau","Midian"],0,"Genesis 16:15"],
+["In which town did Jesus grow up?",["Nazareth","Bethlehem","Capernaum","Jericho"],0,"Luke 2:51"],
+["Who was the mother of Samuel?",["Hannah","Peninnah","Naomi","Elisabeth"],0,"1 Samuel 1:20"]
+];
+const QZ2=[
+["Which left-handed judge killed King Eglon of Moab?",["Ehud","Othniel","Shamgar","Jephthah"],0,"Judges 3:15-21"],
+["Which prophet was told to take Gomer as his wife?",["Hosea","Amos","Joel","Micah"],0,"Hosea 1:3"],
+["How many men were in Gideon's final army?",["300","3,000","1,000","10,000"],0,"Judges 7:7"],
+["Who was the high priest that year at Jesus' trial?",["Caiaphas","Eli","Zadok","Abiathar"],0,"John 18:13"],
+["What was Paul's home city?",["Tarsus","Antioch","Ephesus","Damascus"],0,"Acts 22:3"],
+["Which church in Revelation was called lukewarm?",["Laodicea","Sardis","Ephesus","Smyrna"],0,"Revelation 3:14-16"],
+["Which king of Judah found the book of the law during temple repairs?",["Josiah","Hezekiah","Asa","Jehoshaphat"],0,"2 Kings 22:8"],
+["What was Daniel's Babylonian name?",["Belteshazzar","Shadrach","Abednego","Meshach"],0,"Daniel 1:7"],
+["Who was the father of Methuselah?",["Enoch","Lamech","Seth","Jared"],0,"Genesis 5:21"],
+["Who succeeded Elijah as prophet?",["Elisha","Obadiah","Micaiah","Jonah"],0,"2 Kings 2:15"],
+["What is the Hebrew name of the place where Jesus was crucified?",["Golgotha","Gabbatha","Bethesda","Gethsemane"],0,"John 19:17"],
+["Who was king of Salem and priest of the most high God?",["Melchizedek","Abimelech","Jethro","Balaam"],0,"Genesis 14:18"],
+["On which island did John receive the Revelation?",["Patmos","Crete","Cyprus","Melita"],0,"Revelation 1:9"],
+["Which young man fell from a window while Paul preached?",["Eutychus","Tychicus","Trophimus","Onesimus"],0,"Acts 20:9"],
+["Who was Timothy's mother?",["Eunice","Lois","Lydia","Priscilla"],0,"2 Timothy 1:5"],
+["Who was the first king of the northern kingdom of Israel?",["Jeroboam","Rehoboam","Omri","Ahab"],0,"1 Kings 12:20"],
+["What did Jacob name the place where he wrestled with God?",["Peniel","Bethel","Mahanaim","Shechem"],0,"Genesis 32:30"],
+["What trade did Paul share with Aquila and Priscilla?",["Tentmaking","Fishing","Carpentry","Tanning"],0,"Acts 18:3"],
+["Which prophet saw the Lord high and lifted up in the temple?",["Isaiah","Jeremiah","Ezekiel","Zechariah"],0,"Isaiah 6:1"],
+["Whose donkey spoke to him?",["Balaam","Balak","Saul","Gehazi"],0,"Numbers 22:28"],
+["Who was Moses' sister?",["Miriam","Zipporah","Jochebed","Deborah"],0,"Numbers 26:59"],
+["Which king had Daniel cast into the lions' den?",["Darius","Nebuchadnezzar","Belshazzar","Cyrus"],0,"Daniel 6:16"],
+["Goliath was from which Philistine city?",["Gath","Gaza","Ekron","Ashdod"],0,"1 Samuel 17:4"],
+["Which apostle is called Simon Zelotes?",["Simon the Zealot","Simon Peter","Simon of Cyrene","Simon the tanner"],0,"Luke 6:15"],
+["How many sons did Jacob have?",["12","10","7","13"],0,"Genesis 35:22"],
+["What was the name of Ruth's second husband?",["Boaz","Obed","Mahlon","Elimelech"],0,"Ruth 4:13"]
+];
+const QZ3=[
+["Which Old Testament book has only one chapter?",["Obadiah","Nahum","Haggai","Joel"],0,"Obadiah"],
+["How many chapters are in the book of Isaiah?",["66","52","48","40"],0,""],
+["Who was the father of the prophet Jonah?",["Amittai","Beeri","Pethuel","Amoz"],0,"Jonah 1:1"],
+["What was the name of Moses' wife?",["Zipporah","Miriam","Keturah","Elisheba"],0,"Exodus 2:21"],
+["Who was Moses' father-in-law, the priest of Midian?",["Jethro","Laban","Nahor","Terah"],0,"Exodus 3:1"],
+["Which aged prophetess gave thanks over baby Jesus in the temple?",["Anna","Elisabeth","Huldah","Phebe"],0,"Luke 2:36-38"],
+["Which king reigned fifty-five years in Jerusalem, the longest in Judah?",["Manasseh","Uzziah","Hezekiah","Josiah"],0,"2 Kings 21:1"],
+["Who was Absalom's sister?",["Tamar","Dinah","Michal","Maachah"],0,"2 Samuel 13:1"],
+["What did Paul call the last enemy to be destroyed?",["Death","Satan","Sin","The beast"],0,"1 Corinthians 15:26"],
+["Who served as Jeremiah's scribe?",["Baruch","Ezra","Shaphan","Seraiah"],0,"Jeremiah 36:4"],
+["Which disciple was also called Didymus?",["Thomas","Thaddaeus","Nathanael","Matthias"],0,"John 11:16"],
+["Who were Job's three friends?",["Eliphaz, Bildad and Zophar","Shadrach, Meshach and Abednego","Elihu, Uz and Buz","Hur, Caleb and Aaron"],0,"Job 2:11"],
+["Where were the disciples first called Christians?",["Antioch","Jerusalem","Rome","Corinth"],0,"Acts 11:26"],
+["What was the name of the servant whose ear Peter cut off?",["Malchus","Rhoda","Onesimus","Gehazi"],0,"John 18:10"],
+["Which prophet was set down in a valley full of dry bones?",["Ezekiel","Daniel","Zechariah","Joel"],0,"Ezekiel 37:1"],
+["How many verses are in Psalm 119?",["176","150","119","144"],0,""],
+["Which Persian king proclaimed that the Jews could rebuild the temple?",["Cyrus","Ahasuerus","Artaxerxes","Darius"],0,"Ezra 1:1-3"],
+["What was Esther's Hebrew name?",["Hadassah","Hannah","Huldah","Hagar"],0,"Esther 2:7"],
+["Who baptised the Ethiopian eunuch?",["Philip","Peter","Paul","Barnabas"],0,"Acts 8:38"],
+["Psalm 119 is an acrostic with how many sections, one per Hebrew letter?",["22","26","12","24"],0,"Psalm 119"],
+["What did Samuel say when naming the stone Ebenezer?",["Hitherto hath the LORD helped us","The LORD will provide","God is with us","The LORD is peace"],0,"1 Samuel 7:12"],
+["Who was Abraham's father?",["Terah","Nahor","Haran","Lot"],0,"Genesis 11:27"],
+["Which book comes between Micah and Habakkuk?",["Nahum","Zephaniah","Obadiah","Jonah"],0,""],
+["Which prophet was the son of Amoz?",["Isaiah","Jeremiah","Hosea","Amos"],0,"Isaiah 1:1"],
+["How many years did Methuselah live?",["969","950","930","912"],0,"Genesis 5:27"],
+["How many chapters does the whole Bible contain?",["1,189","1,066","1,260","929"],0,""]
+];
+const QTIERS=[QZ0,QZ1,QZ2,QZ3];
+
+// [statement, isTrue, reference]
+const TF=[
+["Moses entered the Promised Land.",false,"Deuteronomy 34:4"],
+["There are four Gospels in the New Testament.",true,""],
+["Paul was one of the original twelve disciples.",false,"Acts 9"],
+["Noah's ark rested upon the mountains of Ararat.",true,"Genesis 8:4"],
+["David was the first king of Israel.",false,"1 Samuel 10"],
+["Jesus was baptised in the river Jordan.",true,"Matthew 3:13"],
+["Lazarus had lain in the grave four days when Jesus raised him.",true,"John 11:39"],
+["Esther is a book of the New Testament.",false,"Old Testament history"],
+["Jesus' first miracle took place at a wedding in Cana.",true,"John 2:11"],
+["Sarah laughed when she heard she would have a son.",true,"Genesis 18:12"],
+["Peter wrote the letter to the Romans.",false,"Romans 1:1"],
+["Daniel was cast into a fiery furnace.",false,"Daniel 3 & 6"],
+["The Ten Commandments were written on two tables of stone.",true,"Exodus 31:18"],
+["Jacob had twelve sons.",true,"Genesis 35:22"],
+["Solomon built the first temple in Jerusalem.",true,"1 Kings 6"],
+["The Sermon on the Mount is found in Matthew 5–7.",true,"Matthew 5–7"],
+["Ruth was from Moab.",true,"Ruth 1:4"],
+["Goliath came from Gath.",true,"1 Samuel 17:4"],
+["The book of Job is in the New Testament.",false,"Old Testament poetry"],
+["Thomas betrayed Jesus.",false,"Matthew 26:14-16"],
+["Elijah went up by a whirlwind into heaven.",true,"2 Kings 2:11"],
+["Jonah was sent to preach to Babylon.",false,"Jonah 1:2"],
+["Abraham was originally called Abram.",true,"Genesis 17:5"],
+["The shortest verse in the KJV is in Psalms.",false,"John 11:35"],
+["Matthias was chosen to replace Judas.",true,"Acts 1:26"],
+["Revelation was written by the apostle Paul.",false,"Revelation 1:1"],
+["Joseph interpreted Pharaoh's dreams.",true,"Genesis 41"],
+["Hebrews names its author in its opening verse.",false,"Hebrews 1:1"],
+["Obadiah is the shortest book of the Old Testament.",true,"Obadiah"],
+["The book of Esther never directly names God.",true,"Esther"],
+["Melchizedek was king of Salem.",true,"Genesis 14:18"],
+["The disciples were first called Christians in Jerusalem.",false,"Acts 11:26"],
+["Psalm 117 is the shortest chapter in the Bible.",true,"Psalm 117"],
+["Luke wrote both the Gospel of Luke and Acts.",true,"Acts 1:1"],
+["Paul was born in Damascus.",false,"Acts 22:3"],
+["Josiah became king at eight years old.",true,"2 Kings 22:1"]
+];
+
+/* ---------- DIFFICULTY ---------- */
+const DIFF=[
+{n:"Lamb",e:"🐑",desc:"Gentle start: extra time, 5 hearts, 3 options.",timer:20,hearts:5,mult:0.8,pool:[0],chunk:4,opts:3,clues:3,hint:true,tiers:"Beginner"},
+{n:"Disciple",e:"📖",desc:"Balanced: everyday Bible knowledge.",timer:15,hearts:3,mult:1,pool:[0,1],chunk:3,opts:4,clues:3,hint:true,tiers:"Core"},
+{n:"Apostle",e:"⚔️",desc:"Deeper: intermediate & advanced questions.",timer:12,hearts:3,mult:1.3,pool:[1,2],chunk:2,opts:4,clues:2,hint:true,tiers:"Deep"},
+{n:"Prophet",e:"🔥",desc:"Hard: obscure details, faster clock, 2 hearts.",timer:9,hearts:2,mult:1.6,pool:[2,3],chunk:1,opts:5,clues:1,hint:true,tiers:"Advanced"},
+{n:"Theologian",e:"👑",desc:"Scholar: deepest questions, 7s, 1 heart, no hints.",timer:7,hearts:1,mult:2,pool:[3,3,2],chunk:1,opts:6,clues:1,hint:false,tiers:"Expert"}
+];
+
+const THEMES={sunrise:["#ff8a4c","#ff4f8b","#8b5cf6"],ocean:["#22d3ee","#3b82f6","#6366f1"],forest:["#a3e635","#10b981","#0f766e"],royal:["#c084fc","#7c3aed","#4338ca"],rose:["#fda4af","#e11d48","#9d174d"],gold:["#fcd34d","#f59e0b","#b45309"]};
+const AVATARS=["🙂","😇","🦁","🕊️","🐑","🌿","⭐","🔥","👑","🌻","⛪","📖","🎺","🌈","🙏","💎"];
+
+const QUESTS={...QUESTS0,
+ quiz:{t:"Play any Bible game",ic:"🎮",s:"Quiz, True/False, Who Am I and more"},
+ chapter:{t:"Read a Bible chapter",ic:"📖",s:"Tick a chapter in the Bible tab"},
+ study:{t:"Deep study a word",ic:"🔍",s:"Hebrew & Greek word studies"}};
+const QUEST_POOL=["quiz","memory","pray","grat","amen","plan","wall","chapter","study"];
+
+/* =========================================================
+   UTILITIES
+   ========================================================= */
+const KEY="manna_app_v1";
+const dkey=(d=new Date())=>{const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())};
+const today=()=>dkey();
+const addDays=(k,n)=>{const[y,m,d]=k.split("-").map(Number);return dkey(new Date(y,m-1,d+n))};
+const daysBetween=(a,b)=>Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5);
+function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const shuffle=(a,r=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const weekKey=(d=new Date())=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return dkey(x)};
+const $=id=>document.getElementById(id);
+const gw=r=>"https://www.biblegateway.com/passage/?search="+encodeURIComponent(r)+"&version=KJV";
+
+/* =========================================================
+   STATE
+   ========================================================= */
+function defaults(){return{
+  onb:false,name:"",avatar:"🙂",goals:[],goal:50,xp:0,gems:30,streak:0,best:0,last:null,freezes:1,lostStreak:0,
+  hist:{},weekXP:{},league:0,lastWeek:weekKey(),
+  q:{date:null,done:{},amen:0,chest:false},chests:0,
+  aff:Object.fromEntries(TOPICS.map(t=>[t,1])),seen:{},amens:{},saved:[],notes:{},totalAmens:0,
+  mood:null,moodDate:null,moodLog:[],
+  mem:{},quizzes:0,perfect:0,bestCombo:0,gs:{},wins:{},
+  journal:[],grat:[],prayMin:0,wallPrayed:0,wall:null,
+  plans:{},activePlan:null,cards:[],badges:[],boostUntil:0,
+  chap:{},chapEver:{},studied:{},
+  diff:1,qlen:7,timerOn:true,sound:true,volume:.7,haptics:true,
+  theme:"auto",accent:"sunrise",textScale:1,serif:true,reduceMotion:false,
+  explore:12,types:{verse:true,devo:true,prayer:true,challenge:true,fact:true},
+  sabbath:true,remindOn:true,remind:"07:00",remindShown:null,vodRead:null,version:2
+}}
+let S;
+(function load(){let raw={};try{raw=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
+  S=Object.assign(defaults(),raw);
+  if(raw.dark&&!raw.theme)S.theme="dark";
+  S.aff=Object.assign(defaults().aff,raw.aff||{});S.types=Object.assign(defaults().types,raw.types||{});
+})();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(!S.wall){S.wall=[
+ {id:"w1",name:"Grace W.",text:"Please pray for my mum's surgery on Friday. Trusting God for a full recovery.",n:23,h:2},
+ {id:"w2",name:"Brian O.",text:"Job interview tomorrow morning. Praying for favour and calm.",n:41,h:3},
+ {id:"w3",name:"Amani K.",text:"Struggling with anxiety lately. I need God's peace.",n:57,h:5},
+ {id:"w4",name:"Daniel M.",text:"Praise report! My visa was approved after 8 months of praying. God is faithful!",n:88,h:6,praise:true},
+ {id:"w5",name:"Faith N.",text:"Pray for restoration in my marriage.",n:34,h:9},
+ {id:"w6",name:"Joy A.",text:"Exams next week. Pray for focus, memory and peace.",n:19,h:12},
+ {id:"w7",name:"Samuel T.",text:"My dad is not yet a believer. Please pray for his heart to open.",n:62,h:20}
+]}
+const D=()=>DIFF[S.diff]||DIFF[1];
+
+/* =========================================================
+   APPEARANCE
+   ========================================================= */
+function applyPrefs(){
+  const dark=S.theme==="dark"||(S.theme==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+  document.body.classList.toggle("dark",dark);
+  const c=THEMES[S.accent]||THEMES.sunrise,r=document.documentElement.style;
+  r.setProperty("--p1",c[0]);r.setProperty("--p2",c[1]);r.setProperty("--p3",c[2]);
+  r.setProperty("--grad",`linear-gradient(135deg,${c[0]} 0%,${c[1]} 55%,${c[2]} 100%)`);
+  r.fontSize=(16*S.textScale)+"px";
+  document.body.classList.toggle("rm",!!S.reduceMotion);
+  document.body.classList.toggle("sans",!S.serif);
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?"#0f0b1a":"#fbf7f2";
+}
+if(window.matchMedia)try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if(S.theme==="auto")applyPrefs()})}catch(e){}
+
+/* =========================================================
+   CORE SYSTEMS: XP · levels · streaks · quests · badges
+   ========================================================= */
+const lvlOf=xp=>Math.floor(Math.sqrt(xp/40))+1;
+const lvlXP=l=>40*(l-1)*(l-1);
+const titleOf=l=>TITLES[Math.min(Math.floor((l-1)/2),TITLES.length-1)];
+const boostOn=()=>Date.now()<S.boostUntil;
+function addXP(n,why){
+  n=Math.round(n);if(n<=0)return;if(boostOn())n*=2;
+  const before=lvlOf(S.xp),t=today(),wasGoal=(S.hist[t]||0)>=S.goal;
+  S.xp+=n;S.hist[t]=(S.hist[t]||0)+n;rollWeek();S.weekXP[weekKey()]=(S.weekXP[weekKey()]||0)+n;touchStreak();
+  const after=lvlOf(S.xp);
+  if(after>before){S.gems+=20;setTimeout(()=>{confetti();sfx("level");toast(`🎉 Level ${after}! You're now a ${titleOf(after)} · +20 💎`)},300)}
+  if(!wasGoal&&S.hist[t]>=S.goal)setTimeout(()=>{confetti();sfx("win");toast("🏆 Daily goal reached! Well done, faithful one.")},700);
+  toast(`+${n} XP${why?" · "+why:""}${boostOn()?" (2×)":""}`);
+  checkBadges();save();updateTop();
+}
+function addGems(n){S.gems+=n;save();updateTop();bump("pGem")}
+function checkStreakBreak(){
+  if(!S.last)return;const gap=daysBetween(S.last,today());if(gap<=1)return;
+  let missed=0;for(let i=1;i<gap;i++){const d=new Date(addDays(S.last,i)+"T00:00");if(!(S.sabbath&&d.getDay()===0))missed++}
+  if(missed===0){S.last=addDays(today(),-1);return}
+  if(S.freezes>=missed){S.freezes-=missed;S.last=addDays(today(),-1);setTimeout(()=>toast(`🧊 ${missed} Streak Freeze used. Your streak is safe!`),800)}
+  else if(S.streak>0){S.lostStreak=S.streak;S.streak=0}
+  save();
+}
+function touchStreak(){
+  checkStreakBreak();const t=today();if(S.last===t)return;
+  S.streak++;S.last=t;S.best=Math.max(S.best,S.streak);S.lostStreak=0;bump("pStreak");
+  if([3,7,14,21,30,50,100,365].includes(S.streak)){S.gems+=S.streak;setTimeout(()=>{confetti();sfx("level");toast(`🔥 ${S.streak}-day streak! +${S.streak} 💎`)},1200)}
+}
+function ensureDay(){if(S.q.date!==today())S.q={date:today(),done:{},amen:0,chest:false}}
+function questsToday(){const r=rng(hash(today()+"q2"));return["verse","mood",...shuffle(QUEST_POOL.slice(),r).slice(0,3)]}
+function completeQuest(id){
+  ensureDay();const qs=questsToday();if(!qs.includes(id)||S.q.done[id])return;
+  S.q.done[id]=true;S.gems+=5;setTimeout(()=>toast(`✅ Quest complete: ${QUESTS[id].t} · +5 💎`),400);addXP(15,"Quest");
+  if(qs.every(q=>S.q.done[q])&&!S.q.chest){S.q.chest=true;S.chests++;setTimeout(()=>{confetti();sfx("win");toast("🎁 All quests done! A Treasure Chest is waiting")},1300)}
+  save();if(tab==="home"&&!sheetOpen())render(true);
+}
+const chapCount=()=>Object.values(S.chap).reduce((a,c)=>a+c.length,0);
+const totalGames=()=>Object.values(S.gs).reduce((a,g)=>a+g.p,0);
+const bookDone=i=>(S.chap[i]||[]).length>=BOOKS[i][3];
+const BADGES=[
+["first","🌱","First Steps",()=>S.xp>0],
+["s3","🔥","3-Day Streak",()=>S.best>=3],
+["s7","⚡","Week of Faith",()=>S.best>=7],
+["s30","🏅","30-Day Pilgrim",()=>S.best>=30],
+["l5","⭐","Level 5",()=>lvlOf(S.xp)>=5],
+["l10","🌟","Level 10",()=>lvlOf(S.xp)>=10],
+["quiz1","🎮","First Game",()=>S.quizzes>=1],
+["quiz25","🕹️","Gamer (25 games)",()=>S.quizzes>=25],
+["perfect","💯","Perfect Game",()=>S.perfect>=1],
+["combo","🎯","Combo ×7",()=>S.bestCombo>=7],
+["prophet","🔥","Prophet Victory",()=>(S.wins[3]||0)>=1],
+["theo","👑","Theologian Victory",()=>(S.wins[4]||0)>=1],
+["mem1","🧩","First Verse Hidden",()=>Object.keys(S.mem).length>=1],
+["mem5","📜","Word in Heart (5)",()=>Object.values(S.mem).filter(m=>m.reps>=2).length>=5],
+["ch10","📖","10 Chapters Read",()=>chapCount()>=10],
+["ch100","📚","100 Chapters",()=>chapCount()>=100],
+["book1","✅","Finished a Book",()=>BOOKS.some((b,i)=>bookDone(i))],
+["nt","✝️","New Testament Done",()=>BOOKS.every((b,i)=>b[1]!=="NT"||bookDone(i))],
+["bible","🏆","Whole Bible Read",()=>chapCount()>=TOTAL_CH],
+["words5","🔍","Word Scholar (5)",()=>Object.keys(S.studied).filter(k=>k[0]==="w").length>=5],
+["chars10","🕵️","Character Expert (10)",()=>Object.keys(S.studied).filter(k=>k[0]==="c").length>=10],
+["pray10","🙏","Prayer Warrior (10 min)",()=>S.prayMin>=10],
+["wall5","🤝","Intercessor (5)",()=>S.wallPrayed>=5],
+["grat7","🌻","Grateful Heart (7)",()=>S.grat.length>=7],
+["amen25","🙌","Encourager (25 Amens)",()=>S.totalAmens>=25],
+["cards10","🃏","Collector (10 cards)",()=>S.cards.length>=10],
+["legend","💫","Legendary Pull",()=>S.cards.some(c=>c.r==="legendary")],
+["plan","🗺️","Plan Finisher",()=>PLANS.some(p=>(S.plans[p.id]||[]).length>=p.days.length)],
+["answered","✨","Answered Prayer",()=>S.journal.some(j=>j.ans)],
+["scholar","🎓","Deep Diver (all study)",()=>WORDS.every((w,i)=>S.studied["w"+i])]
+];
+function checkBadges(){BADGES.forEach(([id,e,n,f])=>{if(!S.badges.includes(id)&&f()){S.badges.push(id);S.gems+=10;setTimeout(()=>{sfx("level");toast(`${e} Badge unlocked: ${n} · +10 💎`)},1800)}})}
+
+/* LEAGUE */
+function botsFor(wk,hours){const r=rng(hash(wk+"league"+S.league));
+  return PEOPLE.slice(0,9).map((n,i)=>{const rate=0.6+r()*(2.2+S.league*0.5),base=Math.floor(r()*40);return{n,c:COLORS[i],xp:Math.max(0,Math.floor(base+rate*hours*(0.7+0.3*Math.sin(i+hours/9))))}})}
+function standings(wk=weekKey(),hours){if(hours==null)hours=(Date.now()-new Date(wk+"T00:00"))/36e5;
+  const l=botsFor(wk,Math.max(0,hours));l.push({n:S.name||"You",c:"var(--p2)",xp:S.weekXP[wk]||0,me:true});return l.sort((a,b)=>b.xp-a.xp)}
+function rollWeek(){const wk=weekKey();if(S.lastWeek===wk)return;
+  const rank=standings(S.lastWeek,168).findIndex(x=>x.me)+1;
+  if(rank<=3&&S.league<LEAGUES.length-1){S.league++;setTimeout(()=>{confetti();toast(`🏆 Promoted to the ${LEAGUES[S.league]} League!`)},1500)}
+  else if(rank>=9&&S.league>0){S.league--;setTimeout(()=>toast(`Moved to ${LEAGUES[S.league]} League. Climb back this week!`),1500)}
+  S.lastWeek=wk;save()}
+
+/* =========================================================
+   FOR YOU ALGORITHM
+   ========================================================= */
+function timeTopics(){const h=new Date().getHours();
+  if(h>=5&&h<11)return{t:["joy","gratitude","purpose","strength"],l:"morning"};
+  if(h>=11&&h<17)return{t:["wisdom","guidance","courage","purpose"],l:"afternoon"};
+  if(h>=17&&h<22)return{t:["peace","gratitude","love","comfort"],l:"evening"};
+  return{t:["peace","comfort","hope"],l:"night"}}
+const moodToday=()=>S.moodDate===today()?S.mood:null;
+function scoreItem(it,recent){const c={},m=moodToday();
+  c.aff=2*it.topics.reduce((a,t)=>a+(S.aff[t]||1),0)/it.topics.length;
+  c.mood=m&&it.topics.some(t=>MOODS[m].t.includes(t))?1.5:0;
+  c.goal=S.goals.some(g=>it.topics.includes(g))?0.8:0;
+  c.time=it.topics.some(t=>timeTopics().t.includes(t))?0.6:0;
+  const rep=recent.length>=2&&recent.slice(-2).every(x=>x===it.type)?1.5:0;
+  return{s:c.aff+c.mood+c.goal+c.time-1.2*(S.seen[it.id]||0)-rep+Math.random()*0.7,comp:c}}
+function reasonFor(it,c){const m=moodToday(),top=it.topics.slice().sort((a,b)=>(S.aff[b]||1)-(S.aff[a]||1))[0],o=[];
+  if(c.mood)o.push([c.mood+.3,`Because you feel ${MOODS[m].l.toLowerCase()} today`]);
+  if((S.aff[top]||1)>1.25)o.push([c.aff/2,`You often engage with #${top}`]);
+  if(c.goal)o.push([c.goal+.2,`Matches your goal: ${it.topics.find(t=>S.goals.includes(t))}`]);
+  if(c.time)o.push([c.time+.1,`Picked for your ${timeTopics().l}`]);
+  o.sort((a,b)=>b[0]-a[0]);return o[0]?o[0][1]:"Popular in the community"}
+let feedSession=[],feedTypes=[];
+function nextBatch(n=6){const out=[];
+  for(let k=0;k<n;k++){let pool=CONTENT.filter(c=>S.types[c.type]!==false&&!feedSession.includes(c.id));
+    if(!pool.length){feedSession=[];pool=CONTENT.filter(c=>S.types[c.type]!==false);if(!pool.length)break}
+    let p,why;
+    if(Math.random()<S.explore/100){p=pick(pool);why="Exploring something new for you"}
+    else{let b=null;pool.forEach(it=>{const r=scoreItem(it,feedTypes);if(!b||r.s>b.s)b={it,...r}});p=b.it;why=reasonFor(p,b.comp)}
+    feedSession.push(p.id);feedTypes.push(p.type);out.push({it:p,why})}
+  return out}
+function learn(it,d){if(!it)return;it.topics.forEach(t=>{S.aff[t]=Math.max(.2,Math.min(5,(S.aff[t]||1)+d))});save()}
+function verseOfDay(){const r=rng(hash(today()+"vod"));const pool=S.goals.length&&r()<.6?VERSES.filter(v=>v.topics.some(t=>S.goals.includes(t))):VERSES;return pool[Math.floor(r()*pool.length)]}
+function verseForMood(m){const p=VERSES.filter(v=>v.topics.some(t=>MOODS[m].t.includes(t)));return p[hash(today()+m)%p.length]}
+const wordOfDay=()=>hash(today()+"word")%WORDS.length;
+
+/* =========================================================
+   UI HELPERS
+   ========================================================= */
+function toast(msg){const t=document.createElement("div");t.className="toast";t.innerHTML=msg;$("toasts").appendChild(t);
+  setTimeout(()=>{t.style.transition=".3s";t.style.opacity=0;t.style.transform="translateY(-10px)"},2400);setTimeout(()=>t.remove(),2800);
+  while($("toasts").children.length>3)$("toasts").firstChild.remove()}
+function bump(id){const e=$(id);if(!e)return;e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}
+let AC;
+function sfx(type){
+  if(S.haptics&&navigator.vibrate){try{if(type==="bad")navigator.vibrate(120);else if(type==="level"||type==="win")navigator.vibrate([30,40,30])}catch(e){}}
+  if(!S.sound||S.volume<=0)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const seq={tap:[[660,.04]],ok:[[660,.08],[880,.12]],bad:[[220,.18]],level:[[523,.1],[659,.1],[784,.1],[1047,.25]],win:[[784,.1],[988,.1],[1175,.25]],coin:[[988,.06],[1319,.14]]}[type]||[[440,.1]];
+  let t=AC.currentTime;seq.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.2*S.volume,t);g.gain.exponentialRampToValueAtTime(.001,t+d+.05);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.06);t+=d})}catch(e){}
+}
+function confetti(){if(S.reduceMotion)return;
+  const c=$("cf"),x=c.getContext("2d");if(!x)return;const W=c.width=innerWidth,H=c.height=innerHeight;
+  const ps=Array.from({length:140},()=>({x:W/2,y:H/3,vx:(Math.random()-.5)*14,vy:Math.random()*-13-4,s:Math.random()*7+4,c:["#ff4f8b","#8b5cf6","#ffc23d","#22c55e","#3b82f6","#ff7a59"][Math.floor(Math.random()*6)],r:Math.random()*6}));
+  let f=0;(function loop(){x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++f<110)requestAnimationFrame(loop);else x.clearRect(0,0,W,H)})()}
+function ring(pct,size,label){const r=size/2-6,C=2*Math.PI*r;return`<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}"><defs><linearGradient id="rg${size}"><stop offset="0" style="stop-color:var(--p1)"/><stop offset="1" style="stop-color:var(--p3)"/></linearGradient></defs><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="var(--bg2)" stroke-width="7" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="url(#rg${size})" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(Math.max(pct,0),1))}" style="transition:stroke-dashoffset .9s"/></svg><b>${label}</b></div>`}
+const av=(n,c,s=34)=>`<div class="av" style="background:${c};width:${s}px;height:${s}px;font-size:${s/40}rem">${esc((n||"?")[0])}</div>`;
+const sheetOpen=()=>$("sheet").classList.contains("open");
+function openSheet(title,html,right=""){$("shTitle").innerHTML=title;$("shBody").innerHTML=`<div class="wrap">${html}</div>`;$("shRight").innerHTML=right;$("shBody").scrollTop=0;$("sheet").classList.add("open");$("backdrop").classList.add("on")}
+function setSheet(html){$("shBody").innerHTML=`<div class="wrap">${html}</div>`}
+function stopActive(){if(G){clearInterval(G.timer);G=null}if(P){clearInterval(P.iv);P=null}}
+function closeSheet(){stopActive();$("sheet").classList.remove("open");$("backdrop").classList.remove("on");if(tab==="feed")updateTop();else render(true)}
+function greet(){const h=new Date().getHours();return h<5?"Peaceful night":h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest(".btn");if(!b||S.reduceMotion)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement("span");sp.className="ripple";sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
+function skeleton(){return`<div class="sk" style="height:34px;width:60%;margin-top:8px"></div><div class="sk" style="height:180px"></div><div class="grid2"><div class="sk" style="height:110px"></div><div class="sk" style="height:110px"></div></div><div class="sk" style="height:70px"></div><div class="sk" style="height:70px"></div>`}
+
+/* =========================================================
+   NAVIGATION
+   ========================================================= */
+let tab="home",navTok=0;
+const TITLES_TAB={home:"Home",feed:"For You",bible:"The Bible",play:"Play & Grow",pray:"Prayer",me:"Profile"};
+function go(t){if(t===tab&&$("content").innerHTML)return render(true);tab=t;sfx("tap");
+  document.querySelectorAll(".nav .nb").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  $("ptitle").textContent=TITLES_TAB[t];$("scroller").scrollTop=0;
+  const tok=++navTok;$("content").innerHTML=skeleton();setTimeout(()=>{if(tok===navTok)render()},S.reduceMotion?0:180)}
+function render(keep){ensureDay();rollWeek();const c=$("content"),y=$("scroller").scrollTop;
+  c.innerHTML=`<div class="${keep?"":"fade"}">${VIEWS[tab]()}</div>`;if(tab==="feed")initFeed();if(tab==="bible"&&typeof lastQ!=="undefined"&&lastQ.trim().length>1)doSearch(lastQ);if(keep)$("scroller").scrollTop=y;updateTop()}
+function updateTop(){
+  checkStreakBreak();
+  $("pStreak").querySelector("span").textContent=S.streak;$("pStreak").classList.toggle("dead",S.last!==today());
+  $("pGem").querySelector("span").textContent=S.gems;$("pLv").querySelector("span").textContent=lvlOf(S.xp);
+  ensureDay();const pending=questsToday().some(q=>!S.q.done[q])||S.chests>0;const hb=document.querySelector('.nav [data-t="home"]');let dot=hb.querySelector(".dot");
+  if(pending&&!dot){dot=document.createElement("i");dot.className="dot";hb.appendChild(dot)}if(!pending&&dot)dot.remove();
+  const L=lvlOf(S.xp);$("nfoot").innerHTML=`<b style="color:var(--ink)">${esc(S.avatar)} ${esc(S.name||"Friend")}</b><br>Lv ${L} ${titleOf(L)} · ${D().e} ${D().n}<div class="bar" style="margin-top:8px"><i style="width:${Math.min((S.hist[today()]||0)/S.goal,1)*100}%"></i></div><small>${S.hist[today()]||0}/${S.goal} XP today</small>`;
+}
+$("scroller").addEventListener("scroll",()=>$("top").classList.toggle("scrolled",$("scroller").scrollTop>4));
+const VIEWS={};
+
+/* =========================================================
+   HOME
+   ========================================================= */
+VIEWS.home=()=>{
+  const v=verseOfDay(),t=today(),qs=questsToday(),done=qs.filter(q=>S.q.done[q]).length,tx=S.hist[t]||0,L=lvlOf(S.xp);
+  const lvP=(S.xp-lvlXP(L))/(lvlXP(L+1)-lvlXP(L)),m=moodToday(),h=new Date().getHours();
+  let ban="";
+  if(S.lostStreak)ban+=`<div class="banner sad">💔<div style="flex:1">You lost your ${S.lostStreak}-day streak. His mercies are new every morning. Start again today!</div><button class="btn sm" onclick="repairStreak()">Repair 💎150</button></div>`;
+  else if(S.streak>0&&S.last!==t&&h>=16)ban+=`<div class="banner warn">⏳<div>Your <b>${S.streak}-day streak</b> ends at midnight. One activity keeps it alive!</div></div>`;
+  if(tx>=S.goal)ban+=`<div class="banner win">🏆<div>Daily goal complete! Now go live it out: “Let your light so shine…”</div></div>`;
+  if(boostOn())ban+=`<div class="banner win">⚡<div>Double XP active: ${Math.ceil((S.boostUntil-Date.now())/60000)} min left</div></div>`;
+  const plan=S.activePlan&&PLANS.find(p=>p.id===S.activePlan),pd=plan?(S.plans[plan.id]||[]).length:0;
+  const st=standings(),rank=st.findIndex(x=>x.me)+1,wi=wordOfDay(),w=WORDS[wi],cc=chapCount();
+  return`
+  <div class="row" style="justify-content:space-between;margin:6px 0 14px">
+    <div style="min-width:0"><div class="mut" style="font-weight:700;font-size:.84rem">${greet()},</div><div class="h1">${esc(S.name||"Friend")} ${esc(S.avatar)}</div><div class="mut" style="font-size:.76rem;font-weight:700;margin-top:3px">Level ${L} · ${titleOf(L)} · ${D().e} ${D().n} mode</div></div>
+    ${ring(tx/S.goal,74,`${Math.min(tx,9999)}<br><small style="font-size:.6rem;color:var(--mut)">/${S.goal} XP</small>`)}
+  </div>
+  <div class="bar" style="margin-bottom:16px"><i style="width:${lvP*100}%"></i></div>
+  ${ban}
+  ${S.chests>0?`<div class="card chest tap" onclick="openChest()"><div class="big">🎁</div><div style="flex:1"><b style="font-size:1.05rem">Treasure Chest ×${S.chests}</b><div style="font-size:.8rem;font-weight:700">Tap to open: gems + collectible verse card</div></div><b>›</b></div>`:""}
+  <div class="card vod">
+    <div class="lbl">☀️ Verse of the Day · ${new Date().toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}</div>
+    <div class="txt">“${v.text}”</div><div class="ref">— ${v.ref} (KJV)</div>
+    <div class="acts"><button class="${S.vodRead===t?"done":""}" onclick="readVOD()">${S.vodRead===t?"✓ Amen":"🙌 Amen"}</button><button onclick="shareItem('${v.id}')">📤 Share</button><button onclick="saveItem('${v.id}',this)">${S.saved.includes(v.id)?"🔖 Saved":"🔖 Save"}</button><a href="${gw(v.ref)}" target="_blank"><button>📖 Context ↗</button></a></div>
+  </div>
+  <div class="h2">How is your heart today? <small>${m?MOODS[m].e+" "+MOODS[m].l:""}</small></div>
+  <div class="hscroll">${Object.entries(MOODS).map(([k,o])=>`<button class="chip ${m===k?"on":""}" onclick="setMood('${k}')">${o.e} ${o.l}</button>`).join("")}</div>
+  ${m?(()=>{const mv=verseForMood(m);return`<div class="card" style="border-left:5px solid var(--p3)"><div class="eyebrow" style="color:var(--p3)">A word for when you feel ${MOODS[m].l.toLowerCase()}</div><p style="font-family:var(--vfont);font-size:1.08rem;line-height:1.5;margin:8px 0">“${mv.text}”</p><b style="font-size:.84rem">— ${mv.ref}</b></div>`})():""}
+  <div class="h2">Daily Quests <small>${done}/${qs.length} · resets at midnight</small></div>
+  <div class="card" style="padding:4px 16px 2px">
+    ${qs.map(q=>`<div class="quest ${S.q.done[q]?"done":""}" onclick="doQuest('${q}')"><div class="ic">${QUESTS[q].ic}</div><div class="t">${QUESTS[q].t}<small>${q==="amen"&&!S.q.done[q]?`${S.q.amen}/3 · `:""}${QUESTS[q].s} · +15 XP +5 💎</small></div><div class="ck">${S.q.done[q]?"✓":""}</div></div>`).join("")}
+    <div class="bar" style="margin:8px 0 14px"><i style="width:${done/qs.length*100}%"></i></div>
+  </div>
+  <div class="h2">Deep Dive of the Day <small>${w[1]} word study</small></div>
+  <div class="card tap" onclick="openWord(${wi})" style="display:flex;gap:16px;align-items:center">
+    <div style="font-family:var(--vfont);font-size:2.1rem;min-width:84px;text-align:center;color:var(--p2)">${w[2]}</div>
+    <div style="flex:1"><b style="font-size:1.05rem">${w[0]}</b> <span class="mut" style="font-size:.8rem">· ${w[3]}</span><div style="font-size:.86rem;margin-top:2px">${w[4]}</div><small class="mut" style="font-weight:700">📖 ${w[5]}${S.studied["w"+wi]?" · ✓ studied":""}</small></div>
+  </div>
+  <div class="h2">Continue</div>
+  <div class="grid2">
+    <div class="card tap" style="margin:0" onclick="go('bible')"><div style="font-size:1.6rem">📖</div><b style="font-size:.88rem;display:block;margin:6px 0 4px">Bible progress</b><div class="bar"><i style="width:${cc/TOTAL_CH*100}%"></i></div><small class="mut" style="font-weight:700">${cc}/${TOTAL_CH} chapters · ${(cc/TOTAL_CH*100).toFixed(1)}%</small></div>
+    <div class="card tap" style="margin:0" onclick="${plan?`openPlan('${plan.id}')`:"go('play')"}"><div style="font-size:1.6rem">${plan?plan.e:"🗺️"}</div><b style="font-size:.88rem;display:block;margin:6px 0 4px">${plan?plan.name:"Start a reading plan"}</b>${plan?`<div class="bar"><i style="width:${pd/plan.days.length*100}%"></i></div><small class="mut" style="font-weight:700">Day ${Math.min(pd+1,plan.days.length)} of ${plan.days.length}</small>`:`<small class="mut">4 plans available</small>`}</div>
+    <div class="card tap" style="margin:0" onclick="go('play')"><div style="font-size:1.6rem">🏆</div><b style="font-size:.88rem;display:block;margin:6px 0 4px">${LEAGUES[S.league]} League</b><small class="mut" style="font-weight:700">#${rank} of 10 this week</small><div style="font-size:.7rem;font-weight:800;color:${rank<=3?"var(--ok)":"var(--p2)"};margin-top:3px">${rank<=3?"In promotion zone ↑":`${Math.max(1,st[2].xp-(S.weekXP[weekKey()]||0)+1)} XP to top 3`}</div></div>
+    <div class="card tap" style="margin:0" onclick="startMemory()"><div style="font-size:1.6rem">🧩</div><b style="font-size:.88rem;display:block;margin:6px 0 4px">Memory review</b><small class="mut" style="font-weight:700">${memDue().length} verses due today</small></div>
+  </div>
+  <p class="mut" style="text-align:center;font-size:.74rem;margin-top:22px;font-family:var(--vfont);font-style:italic">“Thy word is a lamp unto my feet, and a light unto my path.” — Psalm 119:105</p>`;
+};
+function readVOD(){if(S.vodRead===today())return;S.vodRead=today();sfx("ok");learn(verseOfDay(),.2);completeQuest("verse");addXP(5,"Daily verse");render(true)}
+function setMood(k){const first=moodToday()==null;S.mood=k;S.moodDate=today();S.moodLog.push({d:today(),m:k});sfx("tap");save();if(first)completeQuest("mood");render(true)}
+function doQuest(q){if(S.q.done[q])return;({verse:readVOD,mood:()=>toast("Pick a feeling above 💛"),quiz:()=>go("play"),memory:()=>startMemory(),pray:()=>{prayTab="timer";go("pray")},grat:()=>{prayTab="grat";go("pray")},amen:()=>go("feed"),plan:()=>S.activePlan?openPlan(S.activePlan):go("play"),wall:()=>{prayTab="wall";go("pray")},chapter:()=>{bibleTab="books";go("bible")},study:()=>openWord(wordOfDay())})[q]()}
+function repairStreak(){if(S.gems<150)return toast("Not enough 💎. Complete quests to earn more!");S.gems-=150;S.streak=S.lostStreak;S.last=addDays(today(),-1);S.lostStreak=0;save();sfx("coin");confetti();toast(`🔥 Streak repaired: ${S.streak} days!`);render(true)}
+
+/* =========================================================
+   FEED
+   ========================================================= */
+VIEWS.feed=()=>{const m=moodToday();return`
+  <div class="h1" style="margin:6px 0 4px">For You ✨</div>
+  <p class="mut" style="font-size:.84rem;margin-bottom:12px">Personalised by your goals, mood, time of day and what you engage with. <a onclick="go('me');setTimeout(()=>$('algo')&&$('algo').scrollIntoView({behavior:'smooth'}),400)" style="font-weight:800;cursor:pointer">How it works</a></p>
+  <div class="hscroll">${Object.entries(MOODS).map(([k,o])=>`<button class="chip ${m===k?"on":""}" onclick="setMoodFeed('${k}')">${o.e} ${o.l}</button>`).join("")}</div>
+  <div id="feedList"></div><div id="feedMore"><div class="sk" style="height:220px"></div></div>`};
+function setMoodFeed(k){const first=moodToday()==null;S.mood=k;S.moodDate=today();save();if(first)completeQuest("mood");render();toast(`Feed tuned for ${MOODS[k].l.toLowerCase()} ${MOODS[k].e}`)}
+let feedObs,dwell={},feedLoading=false;
+function initFeed(){feedSession=[];feedTypes=[];appendFeed(6,true);
+  $("scroller").onscroll=()=>{if(tab!=="feed")return;const c=$("scroller");if(c.scrollTop+c.clientHeight>c.scrollHeight-600)appendFeed(4)}}
+function postHTML({it,why}){
+  const am=S.amens[it.id],sv=S.saved.includes(it.id),base=40+(hash(it.id)%900);let inner;
+  const tags=`<div class="tagrow" ${it.type==="verse"?'style="justify-content:center"':""}>${it.topics.map(t=>`<span class="tg">#${t}</span>`).join("")}</div>`;
+  if(it.type==="verse")inner=`<div class="inner2" style="background:${GRADS[hash(it.id)%GRADS.length]}"><div class="type">📖 Scripture</div><div class="vt">“${it.text}”</div><div class="vr">— ${it.ref}</div>${tags}</div>`;
+  else if(it.type==="devo")inner=`<div class="inner2"><div class="type">☕ Devotional · 1 min</div><h3>${it.title}</h3><p>${it.body}</p><p class="mut" style="font-size:.8rem;font-weight:800;margin-top:8px">📖 ${it.ref}</p>${tags}</div>`;
+  else if(it.type==="prayer")inner=`<div class="inner2" style="background:linear-gradient(135deg,color-mix(in srgb,var(--p3) 12%,transparent),color-mix(in srgb,var(--p2) 8%,transparent))"><div class="type">🙏 Prayer Prompt</div><p style="font-size:1.06rem;font-weight:700">${it.body}</p><button class="btn sm" style="margin-top:12px" onclick="prayTab='timer';go('pray')">Pray now · 1 min</button></div>`;
+  else if(it.type==="challenge")inner=`<div class="inner2" style="background:linear-gradient(135deg,rgba(255,194,61,.18),rgba(255,122,89,.1))"><div class="type">⚡ Faith-in-Action Challenge</div><p style="font-size:1.06rem;font-weight:700">${it.body}</p><button class="btn sm green" style="margin-top:12px" onclick="doChallenge('${it.id}',this)">${S.amens["done_"+it.id]===today()?"✓ Done today":"I did it! +20 XP"}</button></div>`;
+  else inner=`<div class="inner2"><div class="type">💡 Did you know?</div><p style="font-size:1.04rem;font-weight:700">${esc(it.body)}</p></div>`;
+  return`<div class="card post ${it.type} fade" data-id="${it.id}"><div class="why">✨ ${why}</div><div style="margin-top:10px">${inner}</div>
+  <div class="bar2"><button class="${am?"on":""}" onclick="amen('${it.id}',this)">🙌 <span>${base+(am?1:0)}</span></button><button class="${sv?"on":""}" onclick="saveItem('${it.id}',this)">🔖 ${sv?"Saved":"Save"}</button><button onclick="shareItem('${it.id}')">📤 Share</button></div></div>`}
+function appendFeed(n,now){if(feedLoading)return;const list=$("feedList");if(!list)return;feedLoading=true;
+  setTimeout(()=>{feedLoading=false;const l=$("feedList");if(!l||tab!=="feed")return;const d=document.createElement("div");d.innerHTML=nextBatch(n).map(postHTML).join("");[...d.children].forEach(el=>{l.appendChild(el);observe(el)})},now?50:350)}
+function observe(el){
+  if(!window.IntersectionObserver)return;
+  if(!feedObs)feedObs=new IntersectionObserver(es=>es.forEach(e=>{const id=e.target.dataset.id;
+    if(e.isIntersecting){dwell[id]=Date.now();S.seen[id]=(S.seen[id]||0)+1}
+    else if(dwell[id]){const s=(Date.now()-dwell[id])/1000;delete dwell[id];const it=BYID[id];if(!it)return;if(s>5)learn(it,.15);else if(s<1.2)learn(it,-.08)}}),{root:$("scroller"),threshold:.6});
+  feedObs.observe(el)}
+function amen(id,btn){const it=BYID[id];if(S.amens[id])return;S.amens[id]=1;S.totalAmens++;learn(it,.4);sfx("ok");
+  btn.classList.add("on");const sp=btn.querySelector("span");sp.textContent=+sp.textContent+1;
+  const r=btn.getBoundingClientRect(),b=document.createElement("div");b.className="burst";b.textContent="🙌";b.style.left=(r.left+10)+"px";b.style.top=(r.top-20)+"px";document.body.appendChild(b);setTimeout(()=>b.remove(),900);
+  ensureDay();S.q.amen++;if(S.q.amen>=3)completeQuest("amen");addXP(2);save()}
+function saveItem(id,btn){const it=BYID[id],i=S.saved.indexOf(id);if(i>=0){S.saved.splice(i,1);if(btn){btn.innerHTML="🔖 Save";btn.classList.remove("on")}}else{S.saved.push(id);learn(it,.6);if(btn){btn.innerHTML="🔖 Saved";btn.classList.add("on")}sfx("ok");toast("Saved to your collection")}save()}
+function shareItem(id){const it=BYID[id],txt=it.type==="verse"?`“${it.text}” — ${it.ref} (shared from Manna)`:(it.body||it.title);
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast("📋 Copied! Paste it to a friend"),()=>toast("Copy blocked here: try the downloaded app"));
+  addXP(3,"Shared the Word")}
+function doChallenge(id,btn){if(S.amens["done_"+id]===today())return;S.amens["done_"+id]=today();btn.textContent="✓ Done today";confetti();sfx("win");learn(BYID[id],.3);addXP(20,"Faith in action")}
+
+/* =========================================================
+   DIFFICULTY PULL
+   ========================================================= */
+function diffInfo(){const d=D();return`<div class="row"><div class="de">${d.e}</div><div style="flex:1;min-width:0"><div class="dl">CHALLENGE LEVEL ${S.diff+1}/5</div><div class="dn">${d.n}</div><div class="dd">${d.desc}</div></div><div class="dx">×${d.mult} XP</div></div>`}
+function diffStats(){const d=D();return`<div><b>${S.timerOn?d.timer+"s":"Off"}</b><span>Timer</span></div><div><b>${d.hearts}❤️</b><span>Hearts</span></div><div><b>${d.tiers}</b><span>Questions</span></div><div><b>${d.chunk===1?"1 word":d.chunk+" words"}</b><span>Verse tiles</span></div>`}
+function diffHTML(){return`<div class="card diff diffwrap">
+  <div class="dinfo">${diffInfo()}</div>
+  <input type="range" class="dslider" min="0" max="4" step="1" value="${S.diff}" oninput="setDiff(this.value,true)" aria-label="Difficulty">
+  <div class="dticks">${DIFF.map((x,i)=>`<span class="${i===S.diff?"on":""}" onclick="setDiff(${i})">${x.e}<br>${x.n}</span>`).join("")}</div>
+  <div class="dstats">${diffStats()}</div></div>`}
+function setDiff(v,fromSlider){v=+v;if(v===S.diff&&fromSlider)return;S.diff=v;save();sfx("tap");if(S.haptics&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+  document.querySelectorAll(".diffwrap").forEach(w=>{w.querySelector(".dinfo").innerHTML=diffInfo();w.querySelector(".dstats").innerHTML=diffStats();
+    w.querySelectorAll(".dticks span").forEach((s,i)=>s.classList.toggle("on",i===v));const sl=w.querySelector(".dslider");if(!fromSlider||sl!==document.activeElement)sl.value=v});
+  updateTop()}
+
+/* =========================================================
+   GAMES
+   ========================================================= */
+const GAMES={
+ quiz:{n:"Quiz Blitz",e:"🧠",d:"4 tiers of questions, from Sunday school to seminary",g:"linear-gradient(135deg,#ff8a4c,#ff4f8b)",gen:genQuiz,tm:1},
+ tf:{n:"True or False Rush",e:"⚡",d:"Rapid-fire statements on a short clock",g:"linear-gradient(135deg,#facc15,#f97316)",gen:genTF,tm:.6},
+ who:{n:"Who Am I?",e:"🕵️",d:"Identify the Bible character from first-person clues",g:"linear-gradient(135deg,#8b5cf6,#3b82f6)",gen:genWho,tm:1.6},
+ fill:{n:"Fill the Verse",e:"✍️",d:"Find the missing word in Scripture",g:"linear-gradient(135deg,#10b981,#0ea5e9)",gen:genFill,tm:1.3},
+ ref:{n:"Reference Master",e:"🎯",d:"Match the verse to its exact reference",g:"linear-gradient(135deg,#ec4899,#8b5cf6)",gen:genRef,tm:1.4},
+ order:{n:"Books in Order",e:"📚",d:"Arrange the books of the Bible in canonical order",g:"linear-gradient(135deg,#0ea5e9,#6366f1)",custom:()=>startOrder()},
+ memory:{n:"Verse Builder",e:"🧩",d:"Memorise Scripture with spaced repetition",g:"linear-gradient(135deg,#14b8a6,#84cc16)",custom:()=>startMemory()}
+};
+function trimOpts(opts,a,k){const c=opts[a],o=shuffle(opts.filter((x,i)=>i!==a)).slice(0,Math.max(1,k-1)),all=shuffle([c,...o]);return{opts:all,a:all.indexOf(c)}}
+function genQuiz(n){const d=D();let pool=[];d.pool.forEach(t=>pool.push(...QTIERS[t]));pool=shuffle([...new Set(pool)]);
+  return pool.slice(0,n).map(q=>{const o=trimOpts(q[1],q[2],Math.min(d.opts,q[1].length));return{q:esc(q[0]),opts:o.opts,a:o.a,ex:q[3]?"📖 "+q[3]:""}})}
+function genTF(n){return shuffle(TF.slice()).slice(0,n).map(([s,t,r])=>({q:esc(s),opts:["True","False"],a:t?0:1,tf:true,ex:(t?"✅ True":"❌ False")+(r?" · 📖 "+r:"")}))}
+function genWho(n){const d=D();return shuffle(CHARS.slice()).slice(0,n).map(c=>{const others=shuffle(CHARS.filter(x=>x!==c)).slice(0,Math.min(d.opts,6)-1).map(x=>x.n);const all=shuffle([c.n,...others]);
+  return{clues:c.clues,opts:all,a:all.indexOf(c.n),ex:`${c.e} <b>${c.n}</b>: ${c.sum} · 📖 ${c.ref}`,cid:CHARS.indexOf(c)}})}
+const STOP=new Set("the and of to in that for with unto shall his him he they them thee thy thou not but all are was be is it my me by have hath from which who will this as ye you your our we us their there were when what so".split(" "));
+const clean=w=>w.replace(/[^A-Za-z']/g,"").replace(/'s$/,"");
+function genFill(n){const d=D(),minL=[3,4,5,5,6][S.diff];const all=[];VERSES.forEach(v=>v.text.split(" ").forEach(w=>{const c=clean(w);if(c.length>=3&&!STOP.has(c.toLowerCase()))all.push(c)}));
+  const out=[];for(const v of shuffle(VERSES.slice())){if(out.length>=n)break;const ws=v.text.split(" ");
+    const cand=ws.map((w,i)=>[clean(w),i]).filter(([c])=>c.length>=minL&&!STOP.has(c.toLowerCase()));if(!cand.length)continue;
+    const[ans,idx]=pick(cand);const caps=ans===ans.toUpperCase(),cap1=/^[A-Z]/.test(ans);
+    const fmt=w=>caps?w.toUpperCase():cap1?w[0].toUpperCase()+w.slice(1).toLowerCase():w.toLowerCase();
+    const ds=shuffle([...new Set(all.filter(w=>w.toLowerCase()!==ans.toLowerCase()&&Math.abs(w.length-ans.length)<=2).map(w=>fmt(w)))]).filter(w=>w!==ans).slice(0,Math.min(d.opts,6)-1);
+    const opts=shuffle([ans,...ds]);
+    const shown=ws.map((w,i)=>i===idx?w.replace(ans,'<span style="display:inline-block;min-width:70px;border-bottom:3px solid var(--p2);color:var(--p2)">&nbsp;?&nbsp;</span>'):esc(w)).join(" ");
+    out.push({q:`“${shown}”<div style="font-family:inherit;font-weight:800;font-size:.85rem;margin-top:10px;color:var(--mut)">— ${v.ref}</div>`,opts,a:opts.indexOf(ans),ex:`📖 ${v.ref}: “…${esc(ans)}…”`})}
+  return out}
+function bookOf(ref){const b=ref.replace(/ \d+:.*$/,"").replace(/^Psalm$/,"Psalms");return BOOKS.findIndex(x=>x[0]===b)}
+function nearRefs(ref){const m=ref.match(/^(.*) (\d+):(\d+)(?:-(\d+))?$/);if(!m)return[];const[_,b,c,v]=m,ch=+c,vs=+v,bi=bookOf(ref),max=bi>=0?BOOKS[bi][3]:150,out=new Set();
+  [1,-1,2,-2,3].forEach(k=>{if(ch+k>=1&&ch+k<=max)out.add(`${b} ${ch+k}:${vs}`)});[1,-1,2,3,-2,4].forEach(k=>{if(vs+k>=1)out.add(`${b} ${ch}:${vs+k}`)});
+  if(vs<=max&&vs!==ch)out.add(`${b} ${vs}:${ch}`);out.delete(ref);return shuffle([...out])}
+function genRef(n){const d=D(),k=Math.min(d.opts,5);return shuffle(VERSES.slice()).slice(0,n).map(v=>{const bi=bookOf(v.ref),tst=bi>=0?BOOKS[bi][1]:"OT";let ds=[];
+  const others=shuffle(VERSES.filter(x=>x!==v&&bookOf(x.ref)!==bi));
+  if(S.diff<=1)ds=others.map(x=>x.ref);
+  else if(S.diff===2)ds=others.filter(x=>{const j=bookOf(x.ref);return j>=0&&BOOKS[j][1]===tst}).map(x=>x.ref);
+  else ds=[...nearRefs(v.ref).slice(0,S.diff===3?k-2:k-1),...others.map(x=>x.ref)];
+  ds=[...new Set(ds.concat(others.map(x=>x.ref)))].filter(r=>r!==v.ref).slice(0,k-1);const opts=shuffle([v.ref,...ds]);
+  return{q:`“${v.text}”`,opts,a:opts.indexOf(v.ref),ex:`📖 ${v.ref}`}})}
+
+let G=null;
+function startGame(key){stopActive();const g=GAMES[key];if(g.custom)return g.custom();
+  G={key,items:g.gen(S.qlen),i:0,hearts:D().hearts,combo:0,best:0,xp:0,correct:0};renderG()}
+function renderG(keep){
+  if(!G)return;clearInterval(G.timer);if(G.i>=G.items.length||G.hearts<=0)return endG();
+  const it=G.items[G.i],g=GAMES[G.key];
+  if(!keep){G.locked=false;G.tmax=S.timerOn?D().timer*(g.tm||1):0;G.t=G.tmax}
+  if(it.clues&&it.shown==null)it.shown=D().clues;
+  const verse=G.key==="ref"||G.key==="fill";
+  const head=`<div class="row" style="justify-content:space-between"><span class="hearts">${"❤️".repeat(G.hearts)}${"🤍".repeat(Math.max(0,D().hearts-G.hearts))}</span>${G.combo>1?`<span class="combo">🔥 Combo ×${G.combo}</span>`:""}<b style="color:var(--p3)">${G.xp} XP</b></div>
+   ${G.tmax?`<div class="timer"><i id="gt" style="width:${G.t/G.tmax*100}%"></i></div>`:'<div style="height:18px"></div>'}
+   <div class="eyebrow" style="color:var(--mut)">${g.e} ${g.n} · ${G.i+1} of ${G.items.length} · ${D().e} ${D().n}</div>`;
+  let body;
+  if(G.key==="who")body=`<div style="font-size:1.3rem;font-weight:800;margin:8px 0 12px">Who am I?</div>${it.clues.slice(0,it.shown).map((c,i)=>`<div class="clue"><b>${i+1}</b><span>${esc(c)}</span></div>`).join("")}${it.shown<it.clues.length&&D().hint?`<button class="btn ghost sm" style="margin:4px 0 14px" onclick="moreClue()">💡 Reveal another clue (−3 XP)</button>`:'<div style="height:8px"></div>'}`;
+  else body=`<div style="font-size:${verse?"1.14rem":"1.3rem"};font-weight:${verse?500:800};margin:10px 0 20px;line-height:1.5;${verse?"font-family:var(--vfont)":""}">${G.key==="ref"?'<div class="eyebrow" style="font-family:-apple-system,sans-serif;margin-bottom:8px">Where is this verse found?</div>':G.key==="fill"?'<div class="eyebrow" style="font-family:-apple-system,sans-serif;margin-bottom:8px">Complete the verse</div>':""}${it.q}</div>`;
+  const opts=it.tf?`<div class="tfrow">${it.opts.map((o,i)=>`<button class="qopt" onclick="answerG(${i})">${i===0?"✅":"❌"}<br>${o}</button>`).join("")}</div>`:it.opts.map((o,i)=>`<button class="qopt" onclick="answerG(${i})"><span class="mut" style="font-weight:800;margin-right:8px">${"ABCDEF"[i]}</span>${esc(o)}</button>`).join("");
+  const html=`${head}${body}<div id="gopts">${opts}</div><div id="gex"></div><div style="position:relative" id="gfx"></div>`;
+  if(keep)setSheet(html);else openSheet(`<div class="bar" style="height:10px"><i style="width:${G.i/G.items.length*100}%"></i></div>`,html);
+  if(G.tmax&&!G.locked)G.timer=setInterval(()=>{if(!G)return;G.t-=.1;const e=$("gt");if(e)e.style.width=Math.max(0,G.t/G.tmax*100)+"%";if(G.t<=0)answerG(-1)},100);
+}
+function moreClue(){const it=G.items[G.i];if(!G||G.locked||it.shown>=it.clues.length)return;it.shown++;it.pen=(it.pen||0)+3;sfx("tap");renderG(true)}
+function answerG(i){if(!G||G.locked)return;G.locked=true;clearInterval(G.timer);const it=G.items[G.i];
+  const bs=document.querySelectorAll("#gopts .qopt");bs.forEach((b,k)=>{if(k!==it.a&&k!==i)b.classList.add("dim")});if(bs[it.a])bs[it.a].classList.add("right");
+  if(i===it.a){G.combo++;G.best=Math.max(G.best,G.combo);G.correct++;
+    let gain=10*(1+Math.min(G.combo-1,4)*.25)+(G.tmax?Math.floor(G.t/3):2)-(it.pen||0)+(it.clues?(3-it.shown)*4:0);gain=Math.max(2,Math.round(gain*D().mult));G.xp+=gain;sfx("ok");
+    const f=document.createElement("div");f.className="floatxp";f.textContent="+"+gain;f.style.left="45%";f.style.top="-50px";$("gfx")&&$("gfx").appendChild(f)}
+  else{if(i>=0&&bs[i])bs[i].classList.add("wrong");else toast("⏰ Time's up!");G.hearts--;G.combo=0;sfx("bad")}
+  if(it.ex&&$("gex"))$("gex").innerHTML=`<div class="explain">${it.ex}</div>`;
+  if(it.cid!=null)S.studied["c"+it.cid]=S.studied["c"+it.cid]||today();
+  const cur=G;setTimeout(()=>{if(G===cur){G.i++;renderG()}},it.ex?1800:1000)}
+function recordGame(key,correct,total,xp){S.quizzes++;const g=S.gs[key]=S.gs[key]||{p:0,c:0,t:0,best:0};g.p++;g.c+=correct;g.t+=total;g.best=Math.max(g.best,xp);
+  const acc=total?correct/total:0;if(acc>=.8)S.wins[S.diff]=(S.wins[S.diff]||0)+1;if(correct===total&&total>0){S.perfect++;S.gems+=10}return acc}
+function resultsHTML(key,correct,total,xp,extra){const acc=Math.round(correct/Math.max(total,1)*100),perfect=correct===total,d=S.diff;
+  const sugg=acc>=90&&d<4?`<button class="btn block green" style="margin-top:10px" onclick="setDiff(${d+1});startGame('${key}')">${DIFF[d+1].e} Level up to ${DIFF[d+1].n} (×${DIFF[d+1].mult} XP)</button>`:acc<40&&d>0?`<button class="btn ghost block" style="margin-top:10px" onclick="setDiff(${d-1});startGame('${key}')">${DIFF[d-1].e} Try ${DIFF[d-1].n} level</button>`:"";
+  return`<div style="text-align:center;padding-top:16px"><div style="font-size:4.4rem">${perfect?"🏆":acc>=80?"🌟":acc>=50?"👏":"💪"}</div>
+   <div class="h1" style="margin:8px 0">${perfect?"Perfect!":acc>=80?"Excellent!":acc>=50?"Well done!":"Keep growing!"}</div>
+   <p class="mut">${GAMES[key].e} ${GAMES[key].n} · ${D().e} ${D().n}${perfect?" · +10 💎":""}</p>
+   <div class="grid3" style="margin:22px 0"><div class="stat"><b style="color:var(--p3)">+${xp}</b><span>XP</span></div><div class="stat"><b>${acc}%</b><span>ACCURACY</span></div><div class="stat"><b>${correct}/${total}</b><span>${extra||"CORRECT"}</span></div></div>
+   <button class="btn block" onclick="startGame('${key}')">Play again ↻</button>${sugg}<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Done</button></div>`}
+function endG(){clearInterval(G.timer);const r=G;G=null;const n=r.items.length;recordGame(r.key,r.correct,n,r.xp);S.bestCombo=Math.max(S.bestCombo,r.best);
+  if(r.correct/n>=.7)confetti();sfx(r.correct===n?"win":"level");
+  openSheet("Results",resultsHTML(r.key,r.correct,n,r.xp));completeQuest("quiz");addXP(r.xp,GAMES[r.key].n)}
+
+/* BOOKS IN ORDER */
+let O=null;
+function startOrder(){stopActive();O={round:0,rounds:3,hearts:D().hearts,xp:0,ok:0};newRound()}
+function newRound(){const d=S.diff,n=[4,5,5,6,8][d];let idx;
+  if(d<=1){const s=Math.floor(Math.random()*(66-n));idx=Array.from({length:n},(_,k)=>s+k)}
+  else if(d===2){const r=Math.random()<.5?[39,65]:[0,38];idx=shuffle(Array.from({length:r[1]-r[0]+1},(_,k)=>r[0]+k)).slice(0,n)}
+  else idx=shuffle(Array.from({length:66},(_,k)=>k)).slice(0,n);
+  O.target=idx.slice().sort((a,b)=>a-b);O.pos=0;O.tiles=shuffle(idx.slice());renderO()}
+function renderO(){openSheet(`📚 Books in Order · Round ${O.round+1}/${O.rounds}`,`
+  <div class="row" style="justify-content:space-between"><span class="hearts" id="ohearts">${"❤️".repeat(O.hearts)}${"🤍".repeat(Math.max(0,D().hearts-O.hearts))}</span><b style="color:var(--p3)">${O.xp} XP</b></div>
+  <p class="mut" style="font-weight:700;font-size:.84rem;margin:12px 0 0">Tap the books in the order they appear in the Bible.${S.diff>=3?" Mixed from both Testaments!":""}</p>
+  <div class="built" style="font-family:inherit;font-size:1rem;min-height:90px">${O.target.slice(0,O.pos).map((b,k)=>`<span class="tile okk" style="display:inline-block;margin:3px">${k+1}. ${BOOKS[b][0]}</span>`).join("")}<span class="ph"></span></div>
+  <div class="tiles">${O.tiles.filter(b=>O.target.indexOf(b)>=O.pos).map(b=>`<button class="tile" onclick="tapBook(${b},this)">${BOOKS[b][0]}</button>`).join("")}</div>`)}
+function tapBook(b,el){if(!O||O.hearts<=0)return;
+  if(b===O.target[O.pos]){O.pos++;sfx("tap");if(O.pos>=O.target.length){const g=Math.round((10+O.target.length*2)*D().mult);O.xp+=g;O.ok++;O.round++;sfx("ok");toast(`✅ Round complete +${g} XP`);
+      if(O.round>=O.rounds)return setTimeout(endO,500);return setTimeout(newRound,600)}renderO()}
+  else{O.hearts--;sfx("bad");el.classList.remove("bad");void el.offsetWidth;el.classList.add("bad");$("ohearts").textContent="❤️".repeat(O.hearts)+"🤍".repeat(Math.max(0,D().hearts-O.hearts));
+    const right=BOOKS[O.target[O.pos]][0];toast(`Next was <b>${right}</b>`);if(O.hearts<=0)setTimeout(endO,700)}}
+function endO(){if(!O)return;const r=O;O=null;recordGame("order",r.ok,r.rounds,r.xp);if(r.ok===r.rounds)confetti();sfx("level");
+  openSheet("Results",resultsHTML("order",r.ok,r.rounds,r.xp,"ROUNDS"));completeQuest("quiz");addXP(r.xp,"Books in Order")}
+
+/* MEMORY (SM-2 spaced repetition) */
+let M=null;
+function memDue(){return MEMSET.filter(id=>{const m=S.mem[id];return!m||m.due<=today()})}
+function startMemory(id){stopActive();id=id||memDue()[0]||pick(MEMSET);const v=BYID[id],w=v.text.split(" ");
+  const size=Math.max(1,D().chunk+(w.length>30&&D().chunk>1?1:0)),chunks=[];for(let i=0;i<w.length;i+=size)chunks.push(w.slice(i,i+size).join(" "));
+  M={id,chunks,pos:0,mistakes:0,order:shuffle(chunks.map((c,i)=>i))};const st=S.mem[id];
+  openSheet("🧩 Verse Builder",`<div class="eyebrow" style="color:var(--mut)">Step 1 · Read it twice, out loud</div>
+   <div class="built" style="min-height:0">“${v.text}”<div style="font-family:inherit;font-weight:800;font-size:.9rem;margin-top:10px">— ${v.ref}</div></div>
+   <div class="grid3" style="margin-bottom:16px"><div class="stat"><b>${chunks.length}</b><span>TILES</span></div><div class="stat"><b>${st?st.reps:0}</b><span>REVIEWS</span></div><div class="stat"><b>${st?st.interval+"d":"New"}</b><span>INTERVAL</span></div></div>
+   <p class="mut" style="font-size:.8rem;margin-bottom:14px">${D().e} ${D().n}: ${size===1?"word-by-word":size+"-word tiles"}${D().hint?"":" · no hints"}. Reviews are spaced over days so verses stick for life.</p>
+   <button class="btn block" onclick="renderM()">I'm ready → Build it</button>`)}
+function renderM(){const v=BYID[M.id];if(M.pos>=M.chunks.length)return endMemory();
+  setSheet(`<div class="row" style="justify-content:space-between"><b>${v.ref}</b><span class="mut" style="font-weight:800;font-size:.8rem">Mistakes: ${M.mistakes}</span></div>
+   <div class="bar" style="margin-top:10px"><i style="width:${M.pos/M.chunks.length*100}%"></i></div>
+   <div class="built">${M.chunks.slice(0,M.pos).join(" ")}<span class="ph"></span></div>
+   <div class="eyebrow" style="color:var(--mut);margin-bottom:8px">Tap the next words</div>
+   <div class="tiles">${M.order.filter(i=>i>=M.pos).map(i=>`<button class="tile" onclick="tapTile(${i},this)">${M.chunks[i]}</button>`).join("")}</div>
+   ${D().hint?`<button class="btn ghost sm" style="margin-top:18px" onclick="M.mistakes++;tapTile(M.pos)">💡 Hint</button>`:""}`)}
+function tapTile(i,el){if(i===M.pos){M.pos++;sfx("tap");renderM()}else{M.mistakes++;sfx("bad");if(el){el.classList.remove("bad");void el.offsetWidth;el.classList.add("bad")}}}
+function endMemory(){const q=M.mistakes===0?5:M.mistakes<=2?4:M.mistakes<=4?3:2,m=S.mem[M.id]||{reps:0,interval:0,ease:2.5,due:today()};
+  if(q>=3){m.reps++;m.interval=m.reps===1?1:m.reps===2?3:Math.round(m.interval*m.ease)}else{m.reps=0;m.interval=1}
+  m.ease=Math.max(1.3,m.ease+.1-(5-q)*(.08+(5-q)*.02));m.due=addDays(today(),m.interval);S.mem[M.id]=m;
+  const xp=Math.round((10+(5-Math.min(M.mistakes,5))*3)*D().mult);sfx(q>=4?"win":"ok");if(q===5)confetti();
+  const g=S.gs.memory=S.gs.memory||{p:0,c:0,t:0,best:0};g.p++;g.t+=M.chunks.length+M.mistakes;g.c+=M.chunks.length;g.best=Math.max(g.best,xp);S.quizzes++;
+  const v=BYID[M.id],due=memDue();
+  setSheet(`<div style="text-align:center;padding-top:20px"><div style="font-size:4rem">${q===5?"🌟":q>=4?"✨":"💪"}</div><div class="h1" style="margin:10px 0">${q===5?"Flawless!":q>=4?"Great memory!":"Keep practising!"}</div>
+   <p class="mut">${v.ref} · ${M.mistakes} mistake(s)</p><p style="margin:16px 0;font-weight:700">Next review in <span style="color:var(--p2)">${m.interval} day${m.interval>1?"s":""}</span></p>
+   <button class="btn block" onclick="startMemory(${due.length?"":`'${pick(MEMSET)}'`})">${due.length?`Next verse (${due.length} due) →`:"Practise another →"}</button>
+   <button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Done</button></div>`);
+  completeQuest("memory");addXP(xp,"Memory verse")}
+
+/* PLANS */
+function openPlan(id){stopActive();const p=PLANS.find(x=>x.id===id),d=S.plans[id]||[];
+  openSheet(p.e+" "+p.name,`<p class="mut" style="margin-bottom:12px">${d.length}/${p.days.length} days complete</p><div class="bar" style="margin-bottom:16px"><i style="width:${d.length/p.days.length*100}%"></i></div>
+   ${S.activePlan!==id?`<button class="btn block" style="margin-bottom:14px" onclick="S.activePlan='${id}';save();openPlan('${id}');toast('Plan started! 📚')">Make this my active plan</button>`:""}
+   <div class="card" style="padding:2px 16px">${p.days.map((r,i)=>{const dn=d.includes(i),nx=!dn&&i===d.length;return`<div class="quest ${dn?"done":""}" style="cursor:default"><div class="ic" style="font-size:.85rem;font-weight:800">${i+1}</div><div class="t">${r}<small><a href="${gw(r)}" target="_blank">Open passage ↗</a></small></div>${dn?'<div class="ck">✓</div>':nx?`<button class="btn sm" onclick="planDay('${id}',${i})">Mark read</button>`:'<div class="ck">🔒</div>'}</div>`}).join("")}</div>`)}
+function planDay(id,i){S.plans[id]=S.plans[id]||[];if(!S.plans[id].includes(i))S.plans[id].push(i);S.activePlan=S.activePlan||id;sfx("ok");completeQuest("plan");addXP(20,"Reading plan");
+  const p=PLANS.find(x=>x.id===id);if(S.plans[id].length===p.days.length){confetti();addGems(50);toast("🎉 Plan complete! +50 💎")}openPlan(id)}
+
+/* CHESTS & CARDS */
+function openChest(){stopActive();if(S.chests<=0)return;S.chests--;const g=10+Math.floor(Math.random()*21);S.gems+=g;
+  const x=Math.random(),r=x<.04?"legendary":x<.16?"epic":x<.45?"rare":"common",v=pick(VERSES),isNew=!S.cards.some(c=>c.v===v.id);S.cards.push({v:v.id,r});
+  checkBadges();save();updateTop();sfx(r==="legendary"||r==="epic"?"win":"coin");if(r!=="common")confetti();
+  openSheet("🎁 Treasure Chest",`<div style="text-align:center"><div class="reveal-card r-${r}"><div style="font-size:.7rem;letter-spacing:.2em;font-weight:800;text-transform:uppercase">${r}${isNew?" · NEW!":""}</div><div style="font-family:var(--vfont);font-size:${v.text.length>140?".85rem":"1.04rem"};line-height:1.45;margin:14px 0">“${v.text}”</div><b>${v.ref}</b></div>
+   <div class="h1" style="font-size:1.3rem">+${g} 💎 & a ${r} card!</div><p class="mut" style="margin:6px 0 20px;font-size:.84rem">Odds: Common 55% · Rare 29% · Epic 12% · Legendary 4%</p>
+   ${S.chests>0?`<button class="btn block" onclick="openChest()">Open next chest (${S.chests})</button>`:""}<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Awesome!</button></div>`)}
+function openAlbum(){stopActive();const rk=["common","rare","epic","legendary"],own={};S.cards.forEach(c=>{if(!own[c.v]||rk.indexOf(c.r)>rk.indexOf(own[c.v]))own[c.v]=c.r});
+  openSheet("🃏 Verse Card Collection",`<p class="mut" style="margin-bottom:14px">${Object.keys(own).length}/${VERSES.length} unique cards · ${S.cards.length} pulls. Complete all daily quests to earn chests.</p>
+   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px">${VERSES.map(v=>own[v.id]?`<div class="mini-card r-${own[v.id]}"><span class="r">${own[v.id]}</span><span>${v.ref}</span></div>`:`<div class="mini-card" style="background:var(--bg2);color:var(--mut);align-items:center;justify-content:center;font-size:1.6rem">?</div>`).join("")}</div>`)}
+
+/* =========================================================
+   PLAY VIEW
+   ========================================================= */
+VIEWS.play=()=>{const st=standings(),end=new Date(weekKey()+"T00:00");end.setDate(end.getDate()+7);const dl=Math.max(1,Math.ceil((end-Date.now())/864e5));
+  return`<div class="h1" style="margin:6px 0 4px">Play & Grow 🎮</div><p class="mut" style="font-size:.84rem;margin-bottom:14px">Pull the slider to set your challenge. Harder levels pay more XP.</p>
+  ${diffHTML()}
+  <div class="h2">Games <small>${S.quizzes} played</small></div>
+  <div class="ggrid">${Object.entries(GAMES).map(([k,g])=>{const s=S.gs[k];return`<div class="card game tap" onclick="startGame('${k}')"><div class="gi" style="background:${g.g}">${g.e}</div><div style="flex:1;min-width:0"><h4>${g.n}</h4><p>${k==="memory"?`${memDue().length} due today · `:""}${g.d}</p>${s?`<div class="best">Best ${s.best} XP · ${Math.round(s.c/Math.max(s.t,1)*100)}% accuracy · ${s.p} played</div>`:'<div class="best">New · tap to play</div>'}</div><b class="chev">›</b></div>`}).join("")}</div>
+  <div class="card game tap" onclick="openAlbum()"><div class="gi" style="background:linear-gradient(135deg,#fbbf24,#db2777)">🃏</div><div style="flex:1"><h4>Verse Card Collection</h4><p>${new Set(S.cards.map(c=>c.v)).size}/${VERSES.length} collected · earn from chests</p></div><b class="chev">›</b></div>
+  <div class="h2">🏆 ${LEAGUES[S.league]} League <small>${dl} day${dl>1?"s":""} left</small></div>
+  <div class="card" style="padding:10px">${st.map((p,i)=>`${i===3?'<div class="zone">▲ PROMOTION ZONE ▲</div>':""}${i===8?'<div class="zone" style="color:var(--bad)">▼ DEMOTION ZONE ▼</div>':""}<div class="league-row ${p.me?"me":""}"><span class="rk">${i<3?["🥇","🥈","🥉"][i]:i+1}</span>${p.me?`<div class="av" style="background:var(--grad);width:34px;height:34px;font-size:1.1rem">${esc(S.avatar)}</div>`:av(p.n,p.c)}<span class="nm">${esc(p.n)}${p.me?" (you)":""}</span><span class="xp">${p.xp} XP</span></div>`).join("")}</div>
+  <div class="h2">📚 Reading Plans</div>
+  ${PLANS.map(p=>{const d=(S.plans[p.id]||[]).length;return`<div class="card game tap" onclick="openPlan('${p.id}')"><div class="gi" style="background:var(--bg2);font-size:1.7rem">${p.e}</div><div style="flex:1"><h4>${p.name}</h4><p>${p.days.length} days${S.activePlan===p.id?" · <b style='color:var(--p2)'>Active</b>":""}</p><div class="bar" style="margin-top:6px"><i style="width:${d/p.days.length*100}%"></i></div></div></div>`}).join("")}`};
+
+/* =========================================================
+   BIBLE VIEW
+   ========================================================= */
+let bibleTab="books",bookFilter="all";
+VIEWS.bible=()=>{const cc=chapCount(),ot=BOOKS.reduce((a,b,i)=>a+(b[1]==="OT"?(S.chap[i]||[]).length:0),0),done=BOOKS.filter((b,i)=>bookDone(i)).length;
+  return`<div class="row" style="justify-content:space-between;margin:6px 0 14px"><div><div class="h1">The Bible 📖</div><div class="mut" style="font-size:.8rem;font-weight:700;margin-top:3px">66 books · 1,189 chapters · ${done} books finished</div></div>${ring(cc/TOTAL_CH,74,`${(cc/TOTAL_CH*100).toFixed(cc&&cc<TOTAL_CH/100?1:0)}%`)}</div>
+  <div class="grid2" style="margin-bottom:14px"><div class="stat"><b>${ot}<small class="mut" style="font-size:.7rem">/929</small></b><span>OLD TESTAMENT CH.</span><div class="bar" style="margin-top:6px"><i style="width:${ot/929*100}%"></i></div></div><div class="stat"><b>${cc-ot}<small class="mut" style="font-size:.7rem">/260</small></b><span>NEW TESTAMENT CH.</span><div class="bar" style="margin-top:6px"><i style="width:${(cc-ot)/260*100}%"></i></div></div></div>
+  <div class="search"><svg class="i" viewBox="0 0 24 24" style="color:var(--mut)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bq" placeholder="Search verses, books, characters, Hebrew & Greek…" oninput="doSearch(this.value)" autocomplete="off" value="${esc(lastQ)}"></div>
+  <div id="bres"></div><div id="bmain">
+  <div class="seg">${[["books","📚 Books"],["study","🔍 Deep Study"],["saved","🔖 Saved"]].map(([k,l])=>`<button class="${bibleTab===k?"on":""}" onclick="bibleTab='${k}';render(true)">${l}</button>`).join("")}</div>
+  ${bibleTab==="books"?booksView():bibleTab==="study"?studyView():savedView()}</div>`};
+function booksView(){const f=bookFilter,list=BOOKS.map((b,i)=>[b,i]).filter(([b])=>f==="all"||b[1]===f||b[2]===f);
+  const chips=[["all","All"],["OT","Old Testament"],["NT","New Testament"],...GENRES.map(g=>[g,GENRE_E[g]+" "+g])];
+  let html=`<div class="hscroll">${chips.map(([k,l])=>`<button class="chip ${f===k?"on":""}" onclick="bookFilter='${k}';render(true)">${l}</button>`).join("")}</div>`,cur="";
+  list.forEach(([b,i])=>{if(b[2]!==cur){if(cur)html+="</div>";cur=b[2];html+=`<div class="h2" style="margin-top:14px">${GENRE_E[cur]} ${cur} <small>${b[1]==="OT"?"Old":"New"} Testament</small></div><div class="card" style="padding:2px 14px">`}
+    const r=(S.chap[i]||[]).length,p=r/b[3];
+    html+=`<div class="list-row bookrow" onclick="openBook(${i})"><div class="ic" style="${p>=1?"background:var(--grad);color:#fff":""}">${p>=1?"✓":i+1}</div><div class="t"><b>${b[0]}</b><small>${b[3]} chapter${b[3]>1?"s":""} · ${b[4]}</small></div><div class="prog"><div class="bar"><i style="width:${p*100}%"></i></div><small class="mut" style="font-size:.64rem;font-weight:800">${r}/${b[3]}</small></div><b class="chev">›</b></div>`});
+  return html+(cur?"</div>":"")}
+function studyView(){const sw=Object.keys(S.studied).filter(k=>k[0]==="w").length,sc=Object.keys(S.studied).filter(k=>k[0]==="c").length;
+  const tiles=[["openWords()","🔤","Hebrew & Greek Word Studies",`${WORDS.length} words · ${sw} studied`,"linear-gradient(135deg,#8b5cf6,#3b82f6)"],["openNames()","✨","Names of God",`${NAMES.length} names & meanings`,"linear-gradient(135deg,#f59e0b,#ef4444)"],["openChars()","👥","Bible Characters",`${CHARS.length} profiles · ${sc} explored`,"linear-gradient(135deg,#10b981,#0ea5e9)"],["openTimeline()","⏳","Timeline of Redemption",`${TIMELINE.length} key events`,"linear-gradient(135deg,#ec4899,#8b5cf6)"]];
+  return`<div class="ggrid">${tiles.map(([f,e,n,s,g])=>`<div class="card game tap" onclick="${f}"><div class="gi" style="background:${g}">${e}</div><div style="flex:1"><h4>${n}</h4><p>${s}</p></div><b class="chev">›</b></div>`).join("")}</div>
+  <div class="h2">Bible by the numbers</div>
+  <div class="grid3">${[["66","Books"],["1,189","Chapters"],["39 / 27","OT / NT books"],["3","Original languages"],["150","Psalms"],["176","Verses in Ps 119"]].map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b.toUpperCase()}</span></div>`).join("")}</div>
+  <p class="mut" style="font-size:.74rem;margin-top:10px">Original languages: Hebrew, Aramaic (parts of Daniel and Ezra) and Greek.</p>`}
+function savedView(){if(!S.saved.length)return`<div class="card" style="text-align:center;padding:30px"><div style="font-size:2.4rem">🔖</div><b>No saved items yet</b><p class="mut" style="font-size:.86rem;margin-top:4px">Tap Save on any verse or post to build your personal collection, then add notes here.</p></div>`;
+  return S.saved.slice().reverse().map(id=>{const it=BYID[id];if(!it)return"";return`<div class="card"><div class="eyebrow">${it.type==="verse"?"📖 "+it.ref:it.type}</div><p style="font-family:${it.type==="verse"?"var(--vfont)":"inherit"};font-size:1.02rem;line-height:1.5;margin:8px 0 10px">${it.type==="verse"?"“"+it.text+"”":it.title?`<b>${it.title}</b><br>${it.body}`:esc(it.body)}</p>
+   <textarea class="inp" rows="2" placeholder="Add a personal note or reflection…" onchange="S.notes['${id}']=this.value;save();toast('Note saved ✍️')">${esc(S.notes[id]||"")}</textarea>
+   <div class="row"><button class="btn ghost sm" onclick="shareItem('${id}')">📤 Share</button>${it.ref?`<a href="${gw(it.ref)}" target="_blank" class="btn ghost sm">📖 Context ↗</a>`:""}<button class="btn ghost sm" style="margin-left:auto;color:var(--bad)" onclick="saveItem('${id}');render(true)">Remove</button></div></div>`}).join("")}
+let lastQ="";
+function doSearch(q){lastQ=q;q=q.trim().toLowerCase();const res=$("bres"),main=$("bmain");if(!res||!main)return;if(q.length<2){res.innerHTML="";main.style.display="";return}main.style.display="none";
+  const R=[];
+  BOOKS.forEach((b,i)=>{if(b[0].toLowerCase().includes(q))R.push(`<div class="list-row" onclick="openBook(${i})"><div class="ic">${GENRE_E[b[2]]}</div><div class="t"><b>${b[0]}</b><small>Book · ${b[3]} chapters · ${b[2]}</small></div><b class="chev">›</b></div>`)});
+  VERSES.forEach(v=>{if(v.text.toLowerCase().includes(q)||v.ref.toLowerCase().includes(q))R.push(`<div class="list-row" onclick="openVerse('${v.id}')"><div class="ic">📖</div><div class="t"><b>${v.ref}</b><small>${esc(v.text)}</small></div><b class="chev">›</b></div>`)});
+  CHARS.forEach((c,i)=>{if(c.n.toLowerCase().includes(q)||c.sum.toLowerCase().includes(q))R.push(`<div class="list-row" onclick="openChar(${i})"><div class="ic">${c.e}</div><div class="t"><b>${c.n}</b><small>Character · ${esc(c.sum)}</small></div><b class="chev">›</b></div>`)});
+  WORDS.forEach((w,i)=>{if((w[0]+" "+w[4]+" "+w[1]).toLowerCase().includes(q))R.push(`<div class="list-row" onclick="openWord(${i})"><div class="ic" style="font-family:var(--vfont);font-size:.9rem">${w[2].slice(0,4)}</div><div class="t"><b>${w[0]}</b><small>${w[1]} word · ${w[4]}</small></div><b class="chev">›</b></div>`)});
+  NAMES.forEach(n=>{if((n[0]+" "+n[1]).toLowerCase().includes(q))R.push(`<div class="list-row" onclick="openNames()"><div class="ic">✨</div><div class="t"><b>${n[0]}</b><small>Name of God · ${n[1]}</small></div><b class="chev">›</b></div>`)});
+  res.innerHTML=R.length?`<div class="h2" style="margin-top:0">${R.length} result${R.length>1?"s":""}</div><div class="card" style="padding:2px 14px">${R.slice(0,60).join("")}</div>`:`<div class="card" style="text-align:center"><b>No results for “${esc(q)}”</b><p class="mut" style="font-size:.84rem">Try a word like peace, Moses, grace or Psalm.</p></div>`}
+function openVerse(id){stopActive();const v=BYID[id];openSheet("📖 "+v.ref,`<div class="card vod"><div class="lbl">${v.topics.map(t=>"#"+t).join(" ")}</div><div class="txt">“${v.text}”</div><div class="ref">— ${v.ref} (KJV)</div></div>
+  <div class="row" style="flex-wrap:wrap"><button class="btn sm" onclick="saveItem('${id}',this)">${S.saved.includes(id)?"🔖 Saved":"🔖 Save"}</button><button class="btn ghost sm" onclick="shareItem('${id}')">📤 Share</button><a class="btn ghost sm" href="${gw(v.ref)}" target="_blank">Read in context ↗</a>${MEMSET.includes(id)?`<button class="btn ghost sm" onclick="startMemory('${id}')">🧩 Memorise</button>`:""}</div>`)}
+function bookHTML(i){const b=BOOKS[i],read=S.chap[i]||[],nx=Array.from({length:b[3]},(_,k)=>k+1).find(c=>!read.includes(c))||1;
+  return`<div class="card" style="background:var(--grad);color:#fff;border:none"><div class="eyebrow" style="color:#fff;opacity:.85">${b[1]==="OT"?"Old":"New"} Testament · ${b[2]} · Book ${i+1} of 66</div><div class="h1" style="margin:6px 0">${GENRE_E[b[2]]} ${b[0]}</div><p style="opacity:.95;line-height:1.5">${b[5]}</p></div>
+  <div class="grid3"><div class="stat"><b>${b[3]}</b><span>CHAPTERS</span></div><div class="stat"><b>${read.length}</b><span>READ</span></div><div class="stat"><b>${Math.round(read.length/b[3]*100)}%</b><span>COMPLETE</span></div></div>
+  <div class="card" style="margin-top:12px;padding:14px 16px"><div class="eyebrow" style="color:var(--mut)">Traditional author</div><div style="font-weight:700;margin-top:2px">${b[4]}</div></div>
+  <a class="btn block" href="${gw(b[0]+" "+nx)}" target="_blank">📖 Read ${b[0]} ${nx} (KJV) ↗</a>
+  <div class="h2">Chapters <small>tap to mark read · +5 XP each</small></div>
+  <div class="chapgrid">${Array.from({length:b[3]},(_,k)=>k+1).map(c=>`<button class="chap ${read.includes(c)?"done":""}" onclick="toggleChap(${i},${c})">${c}</button>`).join("")}</div>
+  <div class="row" style="margin-top:16px"><button class="btn ghost sm" onclick="markAll(${i},true)">✓ Mark all read</button><button class="btn ghost sm" onclick="markAll(${i},false)">Clear</button></div>
+  <div class="row" style="margin-top:18px;justify-content:space-between">${i>0?`<button class="btn ghost sm" onclick="openBook(${i-1})">‹ ${BOOKS[i-1][0]}</button>`:"<span></span>"}${i<65?`<button class="btn ghost sm" onclick="openBook(${i+1})">${BOOKS[i+1][0]} ›</button>`:""}</div>`}
+function openBook(i){stopActive();openSheet(BOOKS[i][0],bookHTML(i))}
+function refreshBook(i){const y=$("shBody").scrollTop;setSheet(bookHTML(i));$("shBody").scrollTop=y}
+function toggleChap(i,c){const a=S.chap[i]=S.chap[i]||[],k=a.indexOf(c);
+  if(k>=0){a.splice(k,1);sfx("tap")}else{a.push(c);sfx("ok");const key=i+":"+c;if(!S.chapEver[key]){S.chapEver[key]=1;completeQuest("chapter");addXP(5,BOOKS[i][0]+" "+c)}
+    if(a.length===BOOKS[i][3]){confetti();sfx("win");addGems(25);toast(`🎉 You finished ${BOOKS[i][0]}! +25 💎`)}}
+  save();checkBadges();refreshBook(i)}
+function markAll(i,on){if(on){if(!confirm(`Mark all ${BOOKS[i][3]} chapters of ${BOOKS[i][0]} as read?`))return;let fresh=0;S.chap[i]=Array.from({length:BOOKS[i][3]},(_,k)=>k+1);S.chap[i].forEach(c=>{const key=i+":"+c;if(!S.chapEver[key]){S.chapEver[key]=1;fresh++}});
+  if(fresh){completeQuest("chapter");addXP(fresh*2,"Bulk reading")}confetti();addGems(25)}else S.chap[i]=[];save();checkBadges();refreshBook(i)}
+
+/* DEEP STUDY */
+function studyMark(key,xp,label){if(S.studied[key])return;S.studied[key]=today();sfx("win");completeQuest("study");addXP(xp,label);checkBadges();save()}
+function openWords(){stopActive();openSheet("🔤 Word Studies",`<p class="mut" style="margin-bottom:12px">The Old Testament was written mostly in Hebrew, the New Testament in Greek. These words unlock layers that translation can hide.</p>
+  <div class="card" style="padding:2px 14px">${WORDS.map((w,i)=>`<div class="list-row" onclick="openWord(${i})"><div class="ic" style="font-family:var(--vfont);font-size:.85rem;${S.studied["w"+i]?"background:var(--grad);color:#fff":""}">${S.studied["w"+i]?"✓":w[1][0]}</div><div class="t"><b>${w[0]} <span style="font-family:var(--vfont);font-weight:400;color:var(--p2)">${w[2]}</span></b><small>${w[1]} · ${w[4]}</small></div><b class="chev">›</b></div>`).join("")}</div>`)}
+function openWord(i){stopActive();const w=WORDS[i],v=VERSES.find(x=>x.ref===w[5]),done=S.studied["w"+i];
+  openSheet(`🔤 ${w[0]}`,`<div class="card word-hero"><div class="lang">${w[1]} · Word ${i+1} of ${WORDS.length}</div><div class="orig" style="margin-top:10px">${w[2]}</div><div class="tr">${w[0]}</div><div style="opacity:.85;font-size:.85rem">pronounced: ${w[3]}</div></div>
+  <div class="card"><div class="eyebrow">Meaning</div><div style="font-size:1.08rem;font-weight:700;margin-top:4px">${w[4]}</div></div>
+  <div class="card"><div class="eyebrow">Insight</div><p style="line-height:1.6;margin-top:6px">${w[6]}</p></div>
+  <div class="card" style="border-left:5px solid var(--p3)"><div class="eyebrow" style="color:var(--p3)">Key verse · ${w[5]}</div>${v?`<p style="font-family:var(--vfont);font-size:1.05rem;line-height:1.5;margin-top:6px">“${v.text}”</p>`:`<p style="margin-top:6px"><a href="${gw(w[5])}" target="_blank">Read ${w[5]} (KJV) ↗</a></p>`}</div>
+  <button class="btn block ${done?"ghost":""}" onclick="studyMark('w${i}',10,'Word study');openWord(${i})">${done?"✓ Studied":"✓ Mark as studied · +10 XP"}</button>
+  <div class="row" style="margin-top:12px;justify-content:space-between">${i>0?`<button class="btn ghost sm" onclick="openWord(${i-1})">‹ ${WORDS[i-1][0]}</button>`:"<span></span>"}${i<WORDS.length-1?`<button class="btn ghost sm" onclick="openWord(${i+1})">${WORDS[i+1][0]} ›</button>`:""}</div>`)}
+function openNames(){stopActive();openSheet("✨ Names of God",`<p class="mut" style="margin-bottom:12px">In Scripture, God reveals His character through His names. Each one is a promise you can pray.</p>
+  ${NAMES.map(n=>`<div class="card" style="padding:14px 16px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b style="font-size:1.02rem">${n[0]}</b><div style="font-size:.9rem;margin-top:2px">${n[1]}</div></div><a href="${gw(n[2])}" target="_blank" class="tg" style="white-space:nowrap">📖 ${n[2]}</a></div></div>`).join("")}`)}
+function openChars(){stopActive();openSheet("👥 Bible Characters",`<button class="btn block" style="margin-bottom:14px" onclick="startGame('who')">🕵️ Play Who Am I?</button>
+  <div class="card" style="padding:2px 14px">${CHARS.map((c,i)=>`<div class="list-row" onclick="openChar(${i})"><div class="ic">${c.e}</div><div class="t"><b>${c.n}${S.studied["c"+i]?" <span style='color:var(--ok)'>✓</span>":""}</b><small>${esc(c.sum)}</small></div><b class="chev">›</b></div>`).join("")}</div>`)}
+function openChar(i){stopActive();const c=CHARS[i];openSheet(`${c.e} ${c.n}`,`<div class="card" style="text-align:center;background:var(--grad);color:#fff;border:none;padding:26px"><div style="font-size:3.4rem">${c.e}</div><div class="h1" style="margin-top:6px">${c.n}</div><p style="opacity:.95;margin-top:6px">${c.sum}</p></div>
+  <div class="h2">Known for</div>${c.clues.map(x=>`<div class="clue"><b>“</b><span style="font-style:italic">${esc(x)}</span></div>`).join("")}
+  <a class="btn ghost block" href="${gw(c.ref.split(";")[0])}" target="_blank" style="margin-top:8px">📖 Read ${c.ref} ↗</a>
+  <button class="btn block" style="margin-top:10px" onclick="studyMark('c${i}',5,'Character study');openChar(${i})">${S.studied["c"+i]?"✓ Explored":"✓ Mark explored · +5 XP"}</button>`)}
+function openTimeline(){stopActive();let era="",h='<div class="tl">';TIMELINE.forEach(([d,e,r,er])=>{if(er!==era){era=er;h+=`<div class="era">${er}</div>`}h+=`<div class="ev"><div class="d">${d}</div><b>${e}</b><small>📖 ${r}</small></div>`});
+  openSheet("⏳ Timeline of Redemption",`<p class="mut" style="margin-bottom:6px">The big story of the Bible, from creation to the early church. Dates are approximate and some are debated by scholars.</p>${h}</div>`)}
+
+/* =========================================================
+   PRAY VIEW
+   ========================================================= */
+let prayTab="timer",P=null;
+VIEWS.pray=()=>{const seg=`<div class="seg">${[["timer","⏱ Pray"],["wall","🤝 Wall"],["journal","📓 Journal"],["grat","🌻 Thanks"]].map(([k,l])=>`<button class="${prayTab===k?"on":""}" onclick="prayTab='${k}';render(true)">${l}</button>`).join("")}</div>`;let b="";
+  if(prayTab==="timer")b=`<div class="card" style="text-align:center;background:linear-gradient(160deg,#f5f3ff,#fdf2f8);color:#3b0764;border:none"><div style="font-size:3rem">🕊️</div><div class="h1" style="font-size:1.3rem">Guided Prayer</div><p style="color:#6b5b85;font-size:.86rem;margin:6px 0 16px">Breathe, be still, and walk through Adoration, Confession, Thanksgiving & Supplication.</p><div class="grid3">${[1,3,5].map(m=>`<button class="btn" onclick="startPray(${m})">${m} min</button>`).join("")}</div><div class="grid2" style="margin-top:10px">${[10,15].map(m=>`<button class="btn ghost sm" onclick="startPray(${m})">${m} min deep prayer</button>`).join("")}</div></div>
+   <div class="grid2"><div class="stat"><b>${S.prayMin}</b><span>MINUTES PRAYED</span></div><div class="stat"><b>${S.journal.filter(j=>j.ans).length}</b><span>ANSWERED PRAYERS</span></div></div>
+   <div class="h2">Today's prayer focus</div><div class="card"><p style="font-weight:700">${PROMPTS[hash(today())%PROMPTS.length].body}</p></div>
+   <div class="h2">Pray the names of God</div><div class="card tap" onclick="openNames()"><b>${NAMES[hash(today()+"n")%NAMES.length][0]}</b><div class="mut" style="font-size:.86rem">${NAMES[hash(today()+"n")%NAMES.length][1]} · tap for all ${NAMES.length} names</div></div>`;
+  if(prayTab==="wall")b=`<div class="card"><textarea class="inp" id="wallIn" rows="2" placeholder="Share a prayer request or praise report…" maxlength="280"></textarea><div class="row"><label style="font-size:.8rem;font-weight:700;flex:1"><input type="checkbox" id="wallPraise"> 🎉 Praise report</label><button class="btn sm" onclick="postWall()">Post</button></div></div>
+   ${S.wall.map(w=>`<div class="card wall-item"><div class="who">${w.mine?`<div class="av" style="background:var(--grad);width:34px;height:34px;font-size:1.1rem">${esc(S.avatar)}</div>`:av(w.name,COLORS[hash(w.name)%COLORS.length])}<div style="flex:1">${esc(w.name)}${w.mine?" (you)":""}<br><small>${w.mine?"just now":w.h+"h ago"}</small></div>${w.praise?'<span class="praise">PRAISE</span>':""}</div><p>${esc(w.text)}</p><button class="btn sm ${w.prayed||w.mine?"ghost":""}" onclick="prayWall('${w.id}')">${w.prayed?"✓ You prayed":w.mine?"🙏 Praying":"🙏 I prayed"} · ${w.n}</button></div>`).join("")}`;
+  if(prayTab==="journal")b=`<div class="card"><textarea class="inp" id="jIn" rows="2" placeholder="Write a prayer request…"></textarea><button class="btn block sm" onclick="addJournal()">Add to my prayer list</button></div>
+   <div class="card" style="padding:4px 16px">${S.journal.length?S.journal.slice().reverse().map(j=>`<div class="jitem ${j.ans?"ans":""}"><span>${j.ans?"✨":"🙏"}</span><p>${esc(j.text)}<br><small class="mut">${j.d}${j.ans?" · answered "+j.ans:""}</small></p>${j.ans?"":`<button class="btn sm green" onclick="answerJ('${j.id}')">Answered</button>`}</div>`).join(""):'<p class="mut" style="padding:16px 0;text-align:center">Your prayer list is empty. Write your first request above.</p>'}</div>`;
+  if(prayTab==="grat"){const dn=S.grat.some(g=>g.d===today());b=`<div class="card" style="background:linear-gradient(135deg,#fef9c3,#ffedd5);color:#713f12;border:none"><div style="font-size:2.2rem">🌻</div><div class="h1" style="font-size:1.25rem">Count your blessings</div><p style="color:#92400e;font-size:.84rem;margin:4px 0 14px">“In every thing give thanks.” — 1 Thessalonians 5:18</p>
+   ${dn?'<b style="color:#14532d">✓ Done for today. See you tomorrow!</b>':`${[1,2,3].map(i=>`<input class="inp" id="g${i}" style="background:#fff;color:#1c1530" placeholder="${["Today I'm thankful for…","Someone I'm grateful for…","A small blessing I noticed…"][i-1]}">`).join("")}<button class="btn block" onclick="saveGrat()">Give thanks · +15 XP</button>`}</div>
+   <div class="h2">Gratitude history <small>${S.grat.length} days</small></div>${S.grat.slice().reverse().slice(0,14).map(g=>`<div class="card"><small class="mut" style="font-weight:800">${g.d}</small><ul style="padding-left:18px;margin-top:6px;font-size:.9rem">${g.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}`}
+  return`<div class="h1" style="margin:6px 0 14px">Prayer 🙏</div>${seg}${b}`};
+const ACTS=["🙌 Adoration: praise God for who He is, faithful, loving and holy.","💧 Confession: honestly bring anything that stands between you and Him.","🌻 Thanksgiving: thank Him for three specific gifts from this week.","🤲 Supplication: bring your needs and the needs of others to Him.","🕊️ “Be still, and know that I am God.” (Psalm 46:10)"];
+function startPray(min){stopActive();P={left:min*60,total:min*60,min,i:0};
+  openSheet("🕊️ Guided Prayer",`<div style="text-align:center"><div class="breath"><b id="pt">${min}:00</b></div><p id="pbreath" style="font-weight:800;color:var(--p3);letter-spacing:.14em;font-size:.78rem">BREATHE IN…</p><div class="card" style="margin-top:20px;min-height:90px;display:grid;place-items:center"><p id="pp" style="font-weight:700;font-size:1rem">${ACTS[0]}</p></div><button class="btn ghost" onclick="closeSheet()">End early</button></div>`);
+  P.iv=setInterval(()=>{if(!P||!$("pt"))return;P.left--;$("pt").textContent=Math.floor(P.left/60)+":"+String(P.left%60).padStart(2,"0");
+    $("pbreath").textContent=(P.total-P.left)%10<5?"BREATHE IN…":"BREATHE OUT…";
+    const sg=Math.floor((P.total-P.left)/Math.max(P.total/ACTS.length,1));if(sg!==P.i&&sg<ACTS.length){P.i=sg;$("pp").textContent=ACTS[sg];sfx("tap")}
+    if(P.left<=0){clearInterval(P.iv);const m=P.min;P=null;S.prayMin+=m;sfx("win");confetti();
+      setSheet(`<div style="text-align:center;padding-top:40px"><div style="font-size:4rem">🕊️</div><div class="h1" style="margin:10px 0">Amen.</div><p class="mut">You spent ${m} minute${m>1?"s":""} with God. “The effectual fervent prayer of a righteous man availeth much.” (James 5:16)</p><button class="btn block" style="margin-top:24px" onclick="closeSheet()">Done</button></div>`);
+      completeQuest("pray");addXP(Math.min(10*m,100),"Prayer")}},1000)}
+function postWall(){const t=$("wallIn").value.trim();if(!t)return toast("Write your request first");S.wall.unshift({id:"m"+Date.now(),name:S.name||"You",text:t,n:0,h:0,mine:true,praise:$("wallPraise").checked});save();sfx("ok");toast("Posted! The community will pray with you 🙏");addXP(5,"Shared request");render(true)}
+function prayWall(id){const w=S.wall.find(x=>x.id===id);if(w.mine)return toast("This is your request 💛 Others are praying");if(w.prayed)return;w.prayed=true;w.n++;S.wallPrayed++;sfx("ok");completeQuest("wall");addXP(5,"Interceded");render(true)}
+function addJournal(){const t=$("jIn").value.trim();if(!t)return;S.journal.push({id:"j"+Date.now(),text:t,d:today()});save();sfx("ok");addXP(5,"Prayer logged");render(true)}
+function answerJ(id){const j=S.journal.find(x=>x.id===id);j.ans=today();confetti();sfx("win");toast("✨ Praise God! Answered prayer recorded");addXP(10,"Answered prayer");render(true)}
+function saveGrat(){const items=[1,2,3].map(i=>$("g"+i).value.trim()).filter(Boolean);if(items.length<3)return toast("Write all three blessings 🌻");S.grat.push({d:today(),items});sfx("win");completeQuest("grat");addXP(15,"Gratitude");render(true)}
+
+/* =========================================================
+   ME VIEW
+   ========================================================= */
+VIEWS.me=()=>{const L=lvlOf(S.xp),max=Math.max(...TOPICS.map(t=>S.aff[t]||1)),days=[];for(let i=83;i>=0;i--)days.push(S.hist[addDays(today(),-i)]||0);
+  const wk=[];for(let i=6;i>=0;i--){const d=addDays(today(),-i);wk.push([new Date(d+"T00:00").toLocaleDateString(undefined,{weekday:"narrow"}),S.hist[d]||0])}const wmax=Math.max(S.goal,...wk.map(x=>x[1]));
+  const mastered=Object.values(S.mem).filter(m=>m.reps>=2).length;
+  return`<div class="row" style="margin:6px 0 18px;gap:14px"><div class="avatar">${esc(S.avatar)}</div><div style="flex:1;min-width:0"><div class="h1" style="font-size:1.4rem">${esc(S.name||"Friend")}</div><div class="mut" style="font-weight:700;font-size:.82rem">Level ${L} ${titleOf(L)} · ${LEAGUES[S.league]} League · ${D().e} ${D().n}</div><div class="bar" style="margin-top:8px"><i style="width:${(S.xp-lvlXP(L))/(lvlXP(L+1)-lvlXP(L))*100}%"></i></div><small class="mut" style="font-weight:700">${S.xp-lvlXP(L)}/${lvlXP(L+1)-lvlXP(L)} XP to Level ${L+1}</small></div></div>
+  <button class="btn ghost block" style="margin-bottom:14px" onclick="openSettings()">⚙️ Settings & Preferences</button>
+  <div class="grid3 grid-auto">${[["🔥 "+S.streak,"STREAK"],["🏅 "+S.best,"BEST STREAK"],["⭐ "+S.xp,"TOTAL XP"],["🎮 "+S.quizzes,"GAMES"],["📖 "+chapCount(),"CHAPTERS"],["📜 "+mastered,"VERSES LEARNT"],["🙏 "+S.prayMin,"PRAYER MIN"],["🔍 "+Object.keys(S.studied).length,"STUDIES"],["🧊 "+S.freezes,"FREEZES"]].map(([a,b])=>`<div class="stat"><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+  <div class="h2">This week <small>goal line ${S.goal} XP</small></div>
+  <div class="card"><div class="chart">${wk.map(([l,x])=>`<div><em>${x||""}</em><i style="height:${Math.max(3,x/wmax*100)}%;${x>=S.goal?"":"opacity:.55"}"></i><span>${l}</span></div>`).join("")}</div></div>
+  <div class="h2">Game performance</div>
+  <div class="card" style="padding:8px 14px"><table class="gt"><tr><th>Game</th><th>Played</th><th>Accuracy</th><th>Best</th></tr>${Object.entries(GAMES).map(([k,g])=>{const s=S.gs[k];return`<tr><td>${g.e} ${g.n}</td><td>${s?s.p:0}</td><td>${s?Math.round(s.c/Math.max(s.t,1)*100)+"%":"–"}</td><td>${s?s.best:"–"}</td></tr>`}).join("")}</table>
+   <p class="mut" style="font-size:.74rem;margin:8px 0 4px">Victories (≥80%): ${DIFF.map((d,i)=>`${d.e} ${S.wins[i]||0}`).join(" · ")}</p></div>
+  <div class="h2">Faithfulness map <small>last 12 weeks</small></div>
+  <div class="card"><div class="heat">${days.map(x=>`<i style="${x?`background:color-mix(in srgb,var(--p2) ${Math.round(Math.min(25+x/S.goal*75,100))}%,transparent)`:""}"></i>`).join("")}</div></div>
+  <div class="h2">Badges <small>${S.badges.length}/${BADGES.length}</small></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px">${BADGES.map(([id,e,n])=>`<div class="badge ${S.badges.includes(id)?"":"locked"}"><span class="e">${e}</span><b>${n}</b></div>`).join("")}</div>
+  <div class="h2">💎 Shop <small>${S.gems} gems</small></div><div class="card" style="padding:2px 16px">${shopHTML()}</div>
+  <div class="h2" id="algo">🧠 Your For You algorithm</div>
+  <div class="card"><p class="mut" style="font-size:.8rem;margin-bottom:10px">Live topic weights. They rise when you Amen, save or linger on a post and dip slightly when you scroll past quickly.</p>
+   ${TOPICS.slice().sort((a,b)=>(S.aff[b]||1)-(S.aff[a]||1)).map(t=>`<div class="aff-row"><span>${t}</span><div class="bar"><i style="width:${(S.aff[t]||1)/max*100}%"></i></div><span style="text-align:right">${(S.aff[t]||1).toFixed(1)}</span></div>`).join("")}
+   <details style="margin-top:12px;font-size:.8rem"><summary style="font-weight:800;cursor:pointer">See the ranking formula</summary><div class="mut" style="margin-top:8px;line-height:1.7">score = 2 × topic affinity<br>+ 1.5 if it matches today's mood<br>+ 0.8 if it matches your goals<br>+ 0.6 if it suits the time of day<br>− 1.2 × times already seen<br>− 1.5 if the last two posts were the same type<br>+ small random jitter · ${S.explore}% of posts are pure discovery (adjust in Settings).</div></details></div>`};
+function shopHTML(){return[["🧊","Streak Freeze",`Protects your streak for 1 missed day · own ${S.freezes}/3`,50,"freeze"],["🎁","Treasure Chest","Gems + a random collectible verse card",80,"chest"],["⚡","Double XP · 15 min","Every XP you earn is doubled",100,"boost"]]
+  .map(([e,n,d,c,k])=>`<div class="shop-item"><span class="e">${e}</span><div><b>${n}</b><small>${d}</small></div><button class="btn sm" ${S.gems<c||(k==="freeze"&&S.freezes>=3)?"disabled":""} onclick="buy('${k}',${c})">💎 ${c}</button></div>`).join("")}
+function buy(k,c){if(S.gems<c)return;S.gems-=c;sfx("coin");if(k==="freeze"){S.freezes++;toast("🧊 Streak Freeze equipped")}if(k==="chest"){S.chests++;save();updateTop();return openChest()}if(k==="boost"){S.boostUntil=Math.max(Date.now(),S.boostUntil)+9e5;toast("⚡ Double XP activated for 15 minutes!")}
+  save();if(sheetOpen())openShop();else render(true)}
+function openShop(){stopActive();openSheet("💎 Gem Shop",`<p class="mut" style="margin-bottom:12px">You have <b style="color:var(--p3)">${S.gems} 💎</b>. Earn gems from quests, badges, streak milestones, level-ups, finishing books and perfect games.</p><div class="card" style="padding:2px 16px">${shopHTML()}</div>`)}
+
+/* =========================================================
+   SETTINGS & PREFERENCES
+   ========================================================= */
+const tog=(on,fn)=>`<button class="tog ${on?"on":""}" onclick="${fn}" role="switch" aria-checked="${!!on}"></button>`;
+const segc=(opts,cur,fn)=>`<div class="seg" style="margin:0">${opts.map(([v,l])=>`<button class="${cur===v?"on":""}" onclick="${fn}(${JSON.stringify(v).replace(/"/g,"'")})">${l}</button>`).join("")}</div>`;
+function setPref(k,v){S[k]=v;save();applyPrefs();refreshSettings();updateTop()}
+function refreshSettings(){if(!sheetOpen()||!$("settingsRoot"))return;const y=$("shBody").scrollTop;setSheet(settingsHTML());$("shBody").scrollTop=y}
+function openSettings(){stopActive();openSheet("⚙️ Settings & Preferences",settingsHTML())}
+function settingsHTML(){const d=new Date();
+  return`<div id="settingsRoot">
+  <div class="set-sec"><h5>Profile</h5><div class="set-card">
+    <div class="set-row"><div class="avatar" style="width:60px;height:60px;font-size:1.9rem;border-radius:20px">${esc(S.avatar)}</div><div class="lab"><input class="inp" style="margin:0" value="${esc(S.name)}" maxlength="20" placeholder="Your name" onchange="S.name=this.value.trim()||'Friend';save();updateTop();toast('Name updated')"></div></div>
+    <div class="set-col"><div class="lab">Avatar</div><div class="emojis">${AVATARS.map(a=>`<button class="${S.avatar===a?"on":""}" onclick="setPref('avatar','${a}')">${a}</button>`).join("")}</div></div>
+    <div class="set-row"><div class="lab">Focus topics<small>${S.goals.length?S.goals.join(", "):"None selected"}</small></div><button class="btn ghost sm" onclick="editGoals()">Edit</button></div>
+  </div></div>
+
+  <div class="set-sec"><h5>Appearance</h5><div class="set-card">
+    <div class="set-col"><div class="lab">Theme</div>${segc([["light","☀️ Light"],["dark","🌙 Dark"],["auto","🌓 Auto"]],S.theme,"setTheme")}</div>
+    <div class="set-col"><div class="lab">Accent colour <span>${S.accent}</span></div><div class="swatches">${Object.entries(THEMES).map(([k,c])=>`<button class="sw ${S.accent===k?"on":""}" title="${k}" style="background:linear-gradient(135deg,${c[0]},${c[1]},${c[2]})" onclick="setPref('accent','${k}')"></button>`).join("")}</div></div>
+    <div class="set-col"><div class="lab">Text size <span>${Math.round(S.textScale*100)}%</span></div><input type="range" class="rng" min="0.85" max="1.3" step="0.05" value="${S.textScale}" onchange="setPref('textScale',+this.value)"><div class="row" style="justify-content:space-between;margin-top:6px"><small style="font-size:.7rem">Aa</small><small style="font-size:1.05rem;font-weight:800">Aa</small></div></div>
+    <div class="set-col"><div class="lab">Scripture font</div>${segc([[true,"Serif (classic)"],[false,"Sans (modern)"]],S.serif,"setSerif")}<p style="font-family:var(--vfont);margin-top:10px;font-size:1rem">“The LORD is my shepherd; I shall not want.”</p></div>
+    <div class="set-row"><div class="lab">Reduce motion<small>Minimise animations & confetti</small></div>${tog(S.reduceMotion,"setPref('reduceMotion',!S.reduceMotion)")}</div>
+  </div></div>
+
+  <div class="set-sec"><h5>Games & Difficulty</h5>
+    ${diffHTML()}
+    <div class="set-card">
+    <div class="set-col"><div class="lab">Questions per game <span>${S.qlen}</span></div>${segc([[5,"5"],[7,"7"],[10,"10"],[15,"15"]],S.qlen,"setQlen")}</div>
+    <div class="set-row"><div class="lab">Countdown timer<small>Turn off for relaxed, untimed play</small></div>${tog(S.timerOn,"setPref('timerOn',!S.timerOn)")}</div>
+  </div></div>
+
+  <div class="set-sec"><h5>Sound & Haptics</h5><div class="set-card">
+    <div class="set-row"><div class="lab">Sound effects</div>${tog(S.sound,"setPref('sound',!S.sound);sfx('ok')")}</div>
+    <div class="set-col"><div class="lab">Volume <span>${Math.round(S.volume*100)}%</span></div><input type="range" class="rng" min="0" max="1" step="0.1" value="${S.volume}" onchange="setPref('volume',+this.value);sfx('ok')"></div>
+    <div class="set-row"><div class="lab">Haptic feedback<small>Vibration on supported phones</small></div>${tog(S.haptics,"setPref('haptics',!S.haptics)")}</div>
+  </div></div>
+
+  <div class="set-sec"><h5>Daily Rhythm</h5><div class="set-card">
+    <div class="set-col"><div class="lab">Daily XP goal <span>${S.goal} XP</span></div>${segc([[30,"🌱 30"],[50,"🔥 50"],[100,"⚡ 100"],[150,"👑 150"]],S.goal,"setGoal")}</div>
+    <div class="set-row"><div class="lab">Daily reminder<small>In-app nudge, plus a notification if your browser allows it</small></div>${tog(S.remindOn,"toggleRemind()")}</div>
+    ${S.remindOn?`<div class="set-row"><div class="lab">Reminder time</div><input type="time" class="inp" style="width:auto;margin:0;padding:8px 10px" value="${S.remind}" onchange="setPref('remind',this.value)"></div>`:""}
+    <div class="set-row"><div class="lab">Sabbath rest<small>Missing a Sunday never breaks your streak</small></div>${tog(S.sabbath,"setPref('sabbath',!S.sabbath)")}</div>
+    <div class="set-row"><div class="lab">Streak freezes<small>You own ${S.freezes}/3</small></div><button class="btn ghost sm" onclick="openShop()">Get more</button></div>
+  </div></div>
+
+  <div class="set-sec"><h5>For You Feed</h5><div class="set-card">
+    ${[["verse","📖 Scripture"],["devo","☕ Devotionals"],["prayer","🙏 Prayer prompts"],["challenge","⚡ Challenges"],["fact","💡 Bible facts"]].map(([k,l])=>`<div class="set-row"><div class="lab">${l}</div>${tog(S.types[k],`S.types['${k}']=!S.types['${k}'];save();refreshSettings()`)}</div>`).join("")}
+    <div class="set-col"><div class="lab">Discovery rate <span>${S.explore}%</span></div><input type="range" class="rng" min="0" max="30" step="2" value="${S.explore}" onchange="setPref('explore',+this.value)"><small class="mut" style="font-size:.72rem">Higher = more new topics outside your usual interests</small></div>
+    <div class="set-row"><div class="lab">Reset personalisation<small>Clear learned topic weights</small></div><button class="btn ghost sm" onclick="resetAlgo()">Reset</button></div>
+  </div></div>
+
+  <div class="set-sec"><h5>Bible</h5><div class="set-card">
+    <div class="set-row"><div class="lab">Translation<small>King James Version (public domain)</small></div><span class="tg">KJV</span></div>
+    <div class="set-row"><div class="lab">Reading progress<small>${chapCount()}/${TOTAL_CH} chapters marked read</small></div><button class="btn ghost sm" onclick="if(confirm('Clear all chapter progress?')){S.chap={};save();refreshSettings();toast('Reading progress cleared')}">Clear</button></div>
+  </div></div>
+
+  <div class="set-sec"><h5>Data & Privacy</h5><div class="set-card">
+    <div class="set-row"><div class="lab">Your data stays on this device<small>Nothing is uploaded. Export a backup anytime.</small></div><span style="font-size:1.4rem">🔒</span></div>
+    <div class="set-row"><div class="lab">Export backup</div><button class="btn ghost sm" onclick="exportData()">⬇ Export</button></div>
+    <div class="set-row"><div class="lab">Import backup</div><button class="btn ghost sm" onclick="$('importFile').click()">⬆ Import</button></div>
+    <div class="set-row"><div class="lab" style="color:var(--bad)">Reset all progress</div><button class="btn ghost sm" style="color:var(--bad)" onclick="if(confirm('Erase ALL progress? This cannot be undone.')){try{localStorage.removeItem(KEY)}catch(e){};location.reload()}">Reset</button></div>
+  </div></div>
+
+  <div class="set-sec"><h5>About</h5><div class="set-card">
+    <div class="set-row"><div class="lab">Manna<small>Version 2.0 · ${d.getFullYear()}</small></div><span>✝️</span></div>
+    <div class="set-row"><div class="lab">Content<small>${VERSES.length} verses · ${QTIERS.flat().length+TF.length} game questions · ${WORDS.length} word studies · ${CHARS.length} characters</small></div></div>
+  </div><p class="ver">Scripture quotations from the King James Version (public domain).<br>Made with ❤️ in Nairobi</p></div>
+  </div>`}
+function setTheme(v){setPref("theme",v)}function setSerif(v){setPref("serif",v)}function setQlen(v){setPref("qlen",v)}function setGoal(v){setPref("goal",v)}
+function toggleRemind(){S.remindOn=!S.remindOn;save();if(S.remindOn&&window.Notification&&Notification.permission==="default"){try{Notification.requestPermission()}catch(e){}}refreshSettings()}
+function resetAlgo(){S.aff=Object.fromEntries(TOPICS.map(t=>[t,1]));S.seen={};save();toast("Personalisation reset ✨");refreshSettings();if(!sheetOpen())render(true)}
+function editGoals(){stopActive();openSheet("Focus topics",`<p class="mut" style="margin-bottom:14px">Choose what you want to grow in. Your verse of the day and feed will lean toward these.</p><div>${TOPICS.map(t=>`<button class="chip ${S.goals.includes(t)?"on":""}" style="text-transform:capitalize" onclick="this.classList.toggle('on');const i=S.goals.indexOf('${t}');i>=0?S.goals.splice(i,1):S.goals.push('${t}');save()">${t}</button>`).join("")}</div><button class="btn block" style="margin-top:16px" onclick="openSettings()">Done</button>`)}
+function exportData(){try{const b=new Blob([JSON.stringify(S,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="manna-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();toast("⬇ Backup exported")}catch(e){toast("Export not available here")}}
+function importData(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(typeof d!=="object"||d.xp==null)throw 0;S=Object.assign(defaults(),d);save();applyPrefs();toast("✅ Backup restored");closeSheet()}catch(e){toast("That file isn't a valid Manna backup")}inp.value=""};r.readAsText(f)}
+
+/* =========================================================
+   ONBOARDING
+   ========================================================= */
+let ob={step:0,name:"",avatar:"🙂",goals:[],goal:50};
+function renderOnb(){const o=$("onb");o.style.display="flex";const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===ob.step?"on":""}"></i>`).join("")}</div>`;let h="";
+  if(ob.step===0)h=`<div class="step"><div class="dove">🕊️</div><h1>Welcome to Manna</h1><p>Daily bread for your soul: Scripture, deep Bible study, prayer and games that grow with you.</p><input class="inp" id="obn" placeholder="What should we call you?" value="${esc(ob.name)}" maxlength="20"><p style="margin:12px 0 8px;font-weight:700;font-size:.9rem">Pick an avatar</p><div class="emojis">${AVATARS.map(a=>`<button class="${ob.avatar===a?"on":""}" onclick="ob.name=$('obn').value;ob.avatar='${a}';renderOnb()">${a}</button>`).join("")}</div></div>${dots}<button class="btn block" onclick="ob.name=$('obn').value.trim();if(!ob.name)return toast('Please enter your name');ob.step=1;renderOnb()">Continue</button>`;
+  if(ob.step===1)h=`<div class="step"><h1>What do you want to grow in, ${esc(ob.name)}?</h1><p>Pick a few. We'll personalise your daily verse and feed.</p><div>${TOPICS.map(t=>`<button class="chip ${ob.goals.includes(t)?"on":""}" style="text-transform:capitalize" onclick="const i=ob.goals.indexOf('${t}');i>=0?ob.goals.splice(i,1):ob.goals.push('${t}');renderOnb()">${t}</button>`).join("")}</div></div>${dots}<button class="btn block" onclick="if(!ob.goals.length)return toast('Pick at least one');ob.step=2;renderOnb()">Continue</button>`;
+  if(ob.step===2)h=`<div class="step"><h1>Set your daily goal</h1><p>Small, consistent steps change lives. You can change this anytime.</p>${[[30,"🌱 Casual","~5 min/day"],[50,"🔥 Regular","~10 min/day"],[100,"⚡ Serious","~15 min/day"],[150,"👑 Intense","~20 min/day"]].map(([v,l,d])=>`<button class="goalopt ${ob.goal===v?"on":""}" onclick="ob.goal=${v};renderOnb()"><span>${l}</span><span style="font-size:.85rem;opacity:.85">${d}</span></button>`).join("")}</div>${dots}<button class="btn block" onclick="ob.step=3;renderOnb()">Continue</button>`;
+  if(ob.step===3)h=`<div class="step"><h1>Choose your challenge</h1><p>Pull the slider to set game difficulty. Harder levels go deeper into Scripture and pay more XP.</p>${diffHTML()}</div>${dots}<button class="btn block" onclick="finishOnb()">Begin my journey ✨</button>`;
+  o.innerHTML=`<div class="wrap">${h}</div>`}
+function finishOnb(){S.onb=true;S.name=ob.name;S.avatar=ob.avatar;S.goals=ob.goals;S.goal=ob.goal;ob.goals.forEach(t=>S.aff[t]=1.4);S.chests=Math.max(S.chests,1);save();
+  $("onb").style.display="none";confetti();sfx("level");render();setTimeout(()=>toast("🎁 Welcome gift: a Treasure Chest!"),600)}
+
+/* =========================================================
+   LIVE COMMUNITY · REMINDERS · BOOT
+   ========================================================= */
+setInterval(()=>{if(!S.onb)return;const mine=S.wall.filter(w=>w.mine);
+  if(mine.length&&Math.random()<.5){const w=pick(mine);w.n++;save();toast(`🙏 ${pick(PEOPLE)} just prayed for your request`);if(tab==="pray"&&prayTab==="wall"&&!sheetOpen())render(true)}
+  else{const w=pick(S.wall);if(!w.mine){w.n++;save()}}},25000);
+function checkReminder(){if(!S.onb||!S.remindOn||S.remindShown===today()||S.last===today())return;const[h,m]=S.remind.split(":").map(Number),n=new Date();if(n.getHours()*60+n.getMinutes()<h*60+m)return;
+  S.remindShown=today();save();toast(`⏰ Time for your daily bread, ${esc(S.name||"friend")}! ${S.streak?`Keep your 🔥 ${S.streak}-day streak alive.`:""}`);
+  try{if(window.Notification&&Notification.permission==="granted")new Notification("Manna",{body:"Your daily verse and quests are waiting 🙏"})}catch(e){}}
+setInterval(checkReminder,60000);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sheetOpen())closeSheet()});
+
+function boot(){applyPrefs();checkStreakBreak();ensureDay();
+  const steps=["Preparing your daily bread…","Opening 66 books…","Loading 1,189 chapters…","Tuning your For You feed…","Lighting your streak…"];let k=0;
+  const fast=S.reduceMotion,dur=fast?300:2400,iv=setInterval(()=>{k++;if($("spBar"))$("spBar").style.width=Math.min(100,k/steps.length*100)+"%";if(k<steps.length&&$("spStep"))$("spStep").textContent=steps[k]},dur/steps.length);
+  if($("spBar"))$("spBar").style.width="12%";
+  render();
+  setTimeout(()=>{clearInterval(iv);$("spBar").style.width="100%";setTimeout(()=>{$("splash").classList.add("out");if(!S.onb)renderOnb();else{checkReminder();if(S.chests>0)setTimeout(()=>toast(`🎁 You have ${S.chests} chest${S.chests>1?"s":""} to open`),900)}setTimeout(()=>$("splash").remove(),700)},250)},dur)}
+boot();
+
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5faa3eef8744ec3',t:'MTc5NTU0NjY1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5faa3eef8744ec3',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Toolshare — Local Equipment Rentals</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(99,102,241,.15), transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(6,182,212,.08), transparent 30%),
+        #0f172a;
+    }
+
+    .glass {
+      background: rgba(15,23,42,.88);
+      backdrop-filter: blur(16px);
+    }
+
+    .panel {
+      background: rgba(30,41,59,.5);
+      border: 1px solid #334155;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #a5b4fc, #67e8f9);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .gradient-button {
+      background: linear-gradient(110deg, #6366f1, #0891b2);
+    }
+
+    .gradient-button:hover {
+      filter: brightness(1.12);
+    }
+
+    .field {
+      width: 100%;
+      border: 1px solid #475569;
+      border-radius: .75rem;
+      background: #0f172a;
+      padding: .7rem .85rem;
+      color: #f1f5f9;
+      font-size: .875rem;
+    }
+
+    .field:focus {
+      outline: 2px solid #818cf8;
+      outline-offset: 2px;
+    }
+
+    .field::placeholder {
+      color: #64748b;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: .5rem;
+      color: #cbd5e1;
+      font-size: .875rem;
+      font-weight: 500;
+    }
+
+    .tool-image {
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    dialog::backdrop {
+      background: rgba(2,6,23,.82);
+      backdrop-filter: blur(4px);
+    }
+
+    dialog {
+      max-height: 90vh;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .5;
+    }
+
+    .tab-active {
+      background: rgba(99,102,241,.16);
+      color: #c7d2fe;
+      border-color: rgba(129,140,248,.5);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-slate-100 antialiased">
+  <header class="glass sticky top-0 z-20 border-b border-slate-800">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+      <a href="#" class="flex items-center gap-3" aria-label="Toolshare home">
+        <span class="gradient-button grid h-10 w-10 place-items-center rounded-xl">
+          <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+        </span>
+        <span>
+          <span class="block font-bold tracking-tight">toolshare</span>
+          <span class="block text-xs text-slate-400">Good tools. Great neighbors.</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <span id="save-status" class="hidden text-xs text-slate-400 md:block">
+          Loading local workspace…
+        </span>
+        <button
+          id="add-listing"
+          type="button"
+          disabled
+          class="gradient-button rounded-xl px-4 py-2.5 text-sm font-semibold"
+        >
+          <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+          List equipment
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 pb-16 pt-9 sm:px-8">
+    <div
+      id="notice"
+      role="status"
+      aria-live="polite"
+      class="mb-5 hidden rounded-xl border px-4 py-3 text-sm"
+    ></div>
+
+    <div class="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs leading-5 text-amber-100">
+      <strong>Local workspace:</strong> Listings and requests exist only in this browser.
+      They are not visible to other people, and no messages, payments, deposits, or
+      escrow transactions are sent or processed.
+    </div>
+
+    <section class="mb-7 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[.2em] text-indigo-300">
+          Your neighborhood equipment hub
+        </p>
+        <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          Borrow better. <span class="gradient-text">Build together.</span>
+        </h1>
+        <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
+          Find the right tool, compare daily rates, and keep rental requests organized
+          in one place.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          id="export-backup"
+          type="button"
+          disabled
+          class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800"
+        >
+          <i class="fa-solid fa-download mr-1" aria-hidden="true"></i>
+          Backup
+        </button>
+
+        <label class="cursor-pointer rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800">
+          <i class="fa-solid fa-upload mr-1" aria-hidden="true"></i>
+          Restore
+          <input
+            id="import-backup"
+            type="file"
+            accept=".json,application/json"
+            disabled
+            class="hidden"
+          >
+        </label>
+      </div>
+    </section>
+
+    <section aria-label="Workspace summary" class="grid gap-4 sm:grid-cols-3">
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">Active listings</p>
+          <i class="fa-solid fa-toolbox text-indigo-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-listings" class="mt-4 text-3xl font-bold">0</p>
+        <p class="mt-1 text-xs text-slate-500">available in this workspace</p>
+      </article>
+
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">Pending requests</p>
+          <i class="fa-regular fa-clock text-amber-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-pending" class="mt-4 text-3xl font-bold">0</p>
+        <p class="mt-1 text-xs text-slate-500">awaiting a local decision</p>
+      </article>
+
+      <article class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <p class="text-sm text-slate-400">Confirmed rentals</p>
+          <i class="fa-regular fa-calendar-check text-cyan-300" aria-hidden="true"></i>
+        </div>
+        <p id="stat-confirmed" class="mt-4 text-3xl font-bold">0</p>
+        <p class="mt-1 text-xs text-slate-500">tracked in this workspace</p>
+      </article>
+    </section>
+
+    <nav class="mt-7 flex flex-wrap gap-2" aria-label="Workspace navigation">
+      <button
+        id="tab-browse"
+        type="button"
+        aria-pressed="true"
+        class="tab-active rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium"
+      >
+        <i class="fa-solid fa-compass mr-1" aria-hidden="true"></i>
+        Browse
+      </button>
+      <button
+        id="tab-listings"
+        type="button"
+        aria-pressed="false"
+        class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800"
+      >
+        <i class="fa-solid fa-toolbox mr-1" aria-hidden="true"></i>
+        Manage listings
+      </button>
+      <button
+        id="tab-bookings"
+        type="button"
+        aria-pressed="false"
+        class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-400 hover:bg-slate-800"
+      >
+        <i class="fa-regular fa-calendar mr-1" aria-hidden="true"></i>
+        Requests
+      </button>
+    </nav>
+
+    <!-- Browse -->
+    <section id="view-browse" class="mt-5">
+      <div class="panel rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+              Discover equipment
+            </p>
+            <h2 class="mt-2 text-xl font-bold">Find what you need</h2>
+            <p class="mt-1 text-sm text-slate-400">
+              Search local listings and filter by distance or availability.
+            </p>
+          </div>
+
+          <button
+            id="use-location"
+            type="button"
+            disabled
+            class="rounded-xl border border-indigo-500/50 px-4 py-2.5 text-sm font-medium text-indigo-200 hover:bg-indigo-500/10"
+          >
+            <i class="fa-solid fa-location-crosshairs mr-1" aria-hidden="true"></i>
+            Use my location
+          </button>
+        </div>
+
+        <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label for="search" class="label">Search</label>
+            <input
+              id="search"
+              type="search"
+              class="field"
+              placeholder="Drill, ladder, camera…"
+            >
+          </div>
+
+          <div>
+            <label for="category-filter" class="label">Category</label>
+            <select id="category-filter" class="field">
+              <option value="">All categories</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="radius" class="label">Distance</label>
+            <select id="radius" class="field">
+              <option value="all">Any distance</option>
+              <option value="5">Within 5 km</option>
+              <option value="10">Within 10 km</option>
+              <option value="25">Within 25 km</option>
+              <option value="50">Within 50 km</option>
+              <option value="100">Within 100 km</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sort" class="label">Sort by</label>
+            <select id="sort" class="field">
+              <option value="newest">Recently added</option>
+              <option value="nearest">Nearest first</option>
+              <option value="price-low">Lowest daily rate</option>
+              <option value="price-high">Highest daily rate</option>
+              <option value="name">Name A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label for="filter-start" class="label">Available from</label>
+            <input id="filter-start" type="date" class="field">
+          </div>
+
+          <div>
+            <label for="filter-end" class="label">Available through</label>
+            <input id="filter-end" type="date" class="field">
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="label">Search location</label>
+            <div class="flex gap-2">
+              <input
+                id="search-lat"
+                type="number"
+                min="-90"
+                max="90"
+                step="any"
+                class="field"
+                placeholder="Latitude"
+                aria-label="Search latitude"
+              >
+              <input
+                id="search-lng"
+                type="number"
+                min="-180"
+                max="180"
+                step="any"
+                class="field"
+                placeholder="Longitude"
+                aria-label="Search longitude"
+              >
+              <button
+                id="apply-location"
+                type="button"
+                class="rounded-xl border border-slate-700 px-3 text-sm text-slate-300 hover:bg-slate-800"
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <p id="location-label" class="text-xs text-slate-500">
+            No search location set. Distance filters require coordinates.
+          </p>
+          <button
+            id="clear-location"
+            type="button"
+            class="text-xs font-medium text-indigo-300 hover:text-indigo-200"
+          >
+            Clear location
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold">Equipment near you</h3>
+          <p id="browse-count" class="mt-1 text-sm text-slate-400">0 listings</p>
+        </div>
+      </div>
+
+      <div id="browse-grid" class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
+
+      <div
+        id="browse-empty"
+        class="hidden mt-4 rounded-2xl border border-dashed border-slate-700 px-6 py-14 text-center"
+      >
+        <div class="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-500/10 text-xl text-indigo-300">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        </div>
+        <h3 class="mt-4 font-semibold">No matching equipment</h3>
+        <p class="mt-2 text-sm text-slate-400">
+          Add a listing or adjust your search and filters.
+        </p>
+      </div>
+    </section>
+
+    <!-- Listing management -->
+    <section id="view-listings" class="hidden mt-5">
+      <div class="panel rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+              Your inventory
+            </p>
+            <h2 class="mt-2 text-xl font-bold">Manage listings</h2>
+            <p class="mt-1 text-sm text-slate-400">
+              Edit equipment details or archive a listing to hide it from browsing.
+            </p>
+          </div>
+          <button
+            id="add-listing-secondary"
+            type="button"
+            class="gradient-button rounded-xl px-4 py-2.5 text-sm font-semibold"
+          >
+            <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+            Add listing
+          </button>
+        </div>
+
+        <div id="manage-list" class="mt-5 space-y-3"></div>
+        <p id="manage-empty" class="hidden py-10 text-center text-sm text-slate-500">
+          No equipment has been listed yet.
+        </p>
+      </div>
+    </section>
+
+    <!-- Booking management -->
+    <section id="view-bookings" class="hidden mt-5">
+      <div class="panel rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+              Rental activity
+            </p>
+            <h2 class="mt-2 text-xl font-bold">Requests & rentals</h2>
+            <p class="mt-1 text-sm text-slate-400">
+              Status changes are local records, not notifications to another person.
+            </p>
+          </div>
+
+          <label>
+            <span class="sr-only">Filter requests by status</span>
+            <select id="booking-status-filter" class="field">
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="booking-list" class="mt-5 space-y-3"></div>
+        <p id="booking-empty" class="hidden py-10 text-center text-sm text-slate-500">
+          No requests match this view.
+        </p>
+      </div>
+    </section>
+
+    <p class="mt-8 text-center text-xs leading-5 text-slate-500">
+      Browser data can be cleared or lost. Back up your workspace regularly.
+      Backups contain listing and renter contact details.
+    </p>
+  </main>
+
+  <!-- Listing editor -->
+  <dialog
+    id="listing-dialog"
+    aria-labelledby="listing-dialog-title"
+    class="w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl"
+  >
+    <form id="listing-form" class="p-5 sm:p-7">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+            Equipment details
+          </p>
+          <h2 id="listing-dialog-title" class="mt-2 text-xl font-bold">Create listing</h2>
+          <p class="mt-1 text-sm text-slate-400">
+            Describe the item and where it can be collected.
+          </p>
+        </div>
+        <button
+          id="close-listing"
+          type="button"
+          aria-label="Close"
+          class="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-slate-800"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div
+        id="listing-notice"
+        role="status"
+        class="mt-5 hidden rounded-xl border px-4 py-3 text-sm"
+      ></div>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
+        <div>
+          <label class="label">Equipment photo</label>
+          <div class="flex aspect-square items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-600 bg-slate-800/50">
+            <div id="photo-placeholder" class="text-center text-slate-500">
+              <i class="fa-regular fa-image text-2xl" aria-hidden="true"></i>
+              <p class="mt-2 text-xs">Optional photo</p>
+            </div>
+            <img
+              id="photo-preview"
+              alt="Equipment preview"
+              class="hidden h-full w-full object-cover"
+            >
+          </div>
+
+          <label class="mt-3 block cursor-pointer rounded-xl border border-slate-700 px-3 py-2.5 text-center text-sm text-slate-300 hover:bg-slate-800">
+            Choose photo
+            <input
+              id="photo-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              class="hidden"
+            >
+          </label>
+
+          <button
+            id="remove-photo"
+            type="button"
+            class="mt-2 w-full rounded-xl border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800"
+          >
+            Remove photo
+          </button>
+
+          <p class="mt-2 text-xs leading-5 text-slate-500">
+            JPEG, PNG, or WebP up to 10 MB.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="listing-title" class="label">Equipment name *</label>
+            <input
+              id="listing-title"
+              required
+              maxlength="100"
+              class="field"
+              placeholder="e.g. Cordless power drill"
+            >
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="listing-category" class="label">Category *</label>
+              <input
+                id="listing-category"
+                required
+                maxlength="50"
+                list="category-options"
+                class="field"
+                placeholder="e.g. Power tools"
+              >
+              <datalist id="category-options">
+                <option value="Power tools">
+                <option value="Garden">
+                <option value="Cleaning">
+                <option value="Photography">
+                <option value="Camping">
+                <option value="Construction">
+                <option value="Events">
+                <option value="Other">
+              </datalist>
+            </div>
+
+            <div>
+              <label for="listing-condition" class="label">Condition</label>
+              <select id="listing-condition" class="field">
+                <option value="">Not specified</option>
+                <option>Excellent</option>
+                <option>Good</option>
+                <option>Fair</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="listing-rate" class="label">Daily rate (KES) *</label>
+              <input
+                id="listing-rate"
+                type="number"
+                min="0"
+                max="100000000"
+                step="0.01"
+                required
+                class="field"
+              >
+            </div>
+
+            <div>
+              <label for="listing-deposit" class="label">Deposit (KES)</label>
+              <input
+                id="listing-deposit"
+                type="number"
+                min="0"
+                max="100000000"
+                step="0.01"
+                class="field"
+                placeholder="0"
+              >
+            </div>
+          </div>
+
+          <div>
+            <label for="listing-area" class="label">Pickup area *</label>
+            <input
+              id="listing-area"
+              required
+              maxlength="100"
+              class="field"
+              placeholder="e.g. Westlands, Nairobi"
+            >
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="listing-lat" class="label">Latitude</label>
+              <input
+                id="listing-lat"
+                type="number"
+                min="-90"
+                max="90"
+                step="any"
+                class="field"
+                placeholder="Optional"
+              >
+            </div>
+
+            <div>
+              <label for="listing-lng" class="label">Longitude</label>
+              <input
+                id="listing-lng"
+                type="number"
+                min="-180"
+                max="180"
+                step="any"
+                class="field"
+                placeholder="Optional"
+              >
+            </div>
+          </div>
+
+          <button
+            id="listing-use-location"
+            type="button"
+            class="text-xs font-semibold text-indigo-300 hover:text-indigo-200"
+          >
+            <i class="fa-solid fa-location-crosshairs mr-1" aria-hidden="true"></i>
+            Use my current location for this listing
+          </button>
+
+          <p class="text-xs leading-5 text-slate-500">
+            Coordinates enable distance filtering. Use an approximate pickup location
+            if you do not want to store an exact address.
+          </p>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label for="listing-owner" class="label">Owner name *</label>
+              <input
+                id="listing-owner"
+                required
+                maxlength="80"
+                class="field"
+                placeholder="Name"
+              >
+            </div>
+
+            <div>
+              <label for="listing-contact" class="label">Owner contact</label>
+              <input
+                id="listing-contact"
+                maxlength="100"
+                class="field"
+                placeholder="Phone or email"
+              >
+            </div>
+          </div>
+
+          <div>
+            <label for="listing-description" class="label">Description</label>
+            <textarea
+              id="listing-description"
+              rows="4"
+              maxlength="3000"
+              class="field resize-y"
+              placeholder="What's included, pickup instructions, and any rental terms."
+            ></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-7 flex justify-end gap-3 border-t border-slate-800 pt-5">
+        <button
+          id="cancel-listing"
+          type="button"
+          class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="gradient-button rounded-xl px-5 py-2.5 text-sm font-semibold"
+        >
+          Save listing
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Booking request -->
+  <dialog
+    id="booking-dialog"
+    aria-labelledby="booking-dialog-title"
+    class="w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl"
+  >
+    <form id="booking-form" class="p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+            Rental request
+          </p>
+          <h2 id="booking-dialog-title" class="mt-2 text-xl font-bold">Request equipment</h2>
+          <p id="booking-item-label" class="mt-1 text-sm text-slate-400"></p>
+        </div>
+
+        <button
+          id="close-booking"
+          type="button"
+          aria-label="Close"
+          class="grid h-9 w-9 place-items-center rounded-lg text-slate-400 hover:bg-slate-800"
+        >
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div
+        id="booking-notice"
+        role="status"
+        class="mt-5 hidden rounded-xl border px-4 py-3 text-sm"
+      ></div>
+
+      <div class="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-100">
+        This creates a local request record only. It does not notify the owner or
+        collect a payment or deposit.
+      </div>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="booking-start" class="label">Start date *</label>
+          <input id="booking-start" type="date" required class="field">
+        </div>
+
+        <div>
+          <label for="booking-end" class="label">End date *</label>
+          <input id="booking-end" type="date" required class="field">
+        </div>
+
+        <div>
+          <label for="booking-name" class="label">Renter name *</label>
+          <input id="booking-name" required maxlength="80" class="field">
+        </div>
+
+        <div>
+          <label for="booking-contact" class="label">Renter contact *</label>
+          <input id="booking-contact" required maxlength="100" class="field">
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="booking-note" class="label">Notes</label>
+          <textarea
+            id="booking-note"
+            rows="3"
+            maxlength="1000"
+            class="field resize-y"
+            placeholder="Pickup plans or questions."
+          ></textarea>
+        </div>
+      </div>
+
+      <div id="booking-quote" class="mt-5 rounded-xl border border-slate-700 bg-slate-800/40 p-4 text-sm"></div>
+
+      <div class="mt-6 flex justify-end gap-3 border-t border-slate-800 pt-5">
+        <button
+          id="cancel-booking"
+          type="button"
+          class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300 hover:bg-slate-800"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="gradient-button rounded-xl px-5 py-2.5 text-sm font-semibold"
+        >
+          Save request
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+
+      const DB_NAME = "toolshare-workspace";
+      const DB_STORE = "workspace";
+      const DB_KEY = "current";
+      const MAX_LISTINGS = 2000;
+      const MAX_BOOKINGS = 10000;
+      const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+      const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
+      const BLOCKING_STATUSES = new Set(["pending", "confirmed"]);
+      const STATUSES = ["pending", "confirmed", "completed", "cancelled"];
+      const CONDITIONS = ["", "Excellent", "Good", "Fair"];
+
+      let state = {
+        schemaVersion: 1,
+        listings: [],
+        bookings: []
+      };
+
+      let db = null;
+      let saveTimer = null;
+      let saveChain = Promise.resolve();
+      let currentTab = "browse";
+      let searchLocation = null;
+      let editingListingId = null;
+      let bookingListingId = null;
+      let draftPhoto = "";
+
+      const listingDialog = $("#listing-dialog");
+      const bookingDialog = $("#booking-dialog");
+
+      function makeId() {
+        return window.crypto?.randomUUID
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      }
+
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[character]);
+      }
+
+      function notice(message, type = "info", target = $("#notice")) {
+        target.textContent = message;
+        target.className = "rounded-xl border px-4 py-3 text-sm";
+
+        if (target.id === "notice") target.classList.add("mb-5");
+        if (target.id !== "notice") target.classList.add("mt-5");
+
+        if (type === "error") {
+          target.classList.add("border-red-500/40", "bg-red-500/10", "text-red-200");
+        } else if (type === "success") {
+          target.classList.add("border-emerald-500/40", "bg-emerald-500/10", "text-emerald-200");
+        } else {
+          target.classList.add("border-indigo-500/40", "bg-indigo-500/10", "text-indigo-200");
+        }
+      }
+
+      function hideNotice(target = $("#notice")) {
+        target.classList.add("hidden");
+      }
+
+      function localDate(date = new Date()) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function validDate(value) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
+        const [year, month, day] = value.split("-").map(Number);
+        const date = new Date(0);
+        date.setFullYear(year, month - 1, day);
+        date.setHours(0, 0, 0, 0);
+
+        return date.getFullYear() === year &&
+          date.getMonth() === month - 1 &&
+          date.getDate() === day;
+      }
+
+      function dateNumber(value) {
+        const [year, month, day] = value.split("-").map(Number);
+        const date = new Date(0);
+        date.setUTCFullYear(year, month - 1, day);
+        date.setUTCHours(0, 0, 0, 0);
+        return date.getTime();
+      }
+
+      function rentalDays(start, end) {
+        if (!validDate(start) || !validDate(end) || start > end) return null;
+        return Math.round((dateNumber(end) - dateNumber(start)) / 86400000) + 1;
+      }
+
+      function money(cents) {
+        return new Intl.NumberFormat(undefined, {
+          style: "currency",
+          currency: "KES",
+          maximumFractionDigits: 2
+        }).format(cents / 100);
+      }
+
+      function parseMoney(value, required = false) {
+        const text = String(value ?? "").trim();
+
+        if (!text) {
+          if (required) throw new Error("A daily rate is required.");
+          return 0;
+        }
+
+        if (!/^\d+(\.\d{1,2})?$/.test(text)) {
+          throw new Error("Amounts must be non-negative with at most two decimal places.");
+        }
+
+        const amount = Number(text);
+
+        if (!Number.isFinite(amount) || amount > 100000000) {
+          throw new Error("An amount is outside the supported range.");
+        }
+
+        return Math.round(amount * 100);
+      }
+
+      function validateCents(value) {
+        const number = Number(value);
+
+        if (
+          !Number.isSafeInteger(number) ||
+          number < 0 ||
+          number > 10000000000
+        ) {
+          throw new Error("An amount in the backup is invalid.");
+        }
+
+        return number;
+      }
+
+      function coordinates(lat, lng) {
+        if (
+          (lat === "" || lat === null || lat === undefined) &&
+          (lng === "" || lng === null || lng === undefined)
+        ) {
+          return null;
+        }
+
+        if (
+          lat === "" || lat === null || lat === undefined ||
+          lng === "" || lng === null || lng === undefined
+        ) {
+          throw new Error("Provide both latitude and longitude, or leave both blank.");
+        }
+
+        const latitude = Number(lat);
+        const longitude = Number(lng);
+
+        if (
+          !Number.isFinite(latitude) ||
+          !Number.isFinite(longitude) ||
+          latitude < -90 ||
+          latitude > 90 ||
+          longitude < -180 ||
+          longitude > 180
+        ) {
+          throw new Error("Coordinates are outside the valid range.");
+        }
+
+        return { lat: latitude, lng: longitude };
+      }
+
+      function validateListing(item) {
+        if (!item || typeof item !== "object") {
+          throw new Error("A listing is invalid.");
+        }
+
+        const title = String(item.title || "").trim();
+        const category = String(item.category || "").trim();
+        const area = String(item.area || "").trim();
+        const owner = String(item.owner || "").trim();
+
+        if (!title || title.length > 100) throw new Error("A listing name is required.");
+        if (!category || category.length > 50) throw new Error("A category is required.");
+        if (!area || area.length > 100) throw new Error("A pickup area is required.");
+        if (!owner || owner.length > 80) throw new Error("An owner name is required.");
+
+        const image = item.image || "";
+
+        if (
+          image &&
+          !/^data:image\/(jpeg|png|webp);base64,/i.test(image)
+        ) {
+          throw new Error("A listing image is invalid.");
+        }
+
+        const location = item.location
+          ? coordinates(item.location.lat, item.location.lng)
+          : null;
+
+        return {
+          id: typeof item.id === "string" && item.id.length <= 100
+            ? item.id
+            : makeId(),
+          title,
+          category,
+          condition: CONDITIONS.includes(item.condition) ? item.condition : "",
+          rateCents: validateCents(item.rateCents),
+          depositCents: validateCents(item.depositCents),
+          area,
+          location,
+          owner,
+          contact: String(item.contact || "").slice(0, 100),
+          description: String(item.description || "").slice(0, 3000),
+          image,
+          archived: Boolean(item.archived),
+          createdAt: Number.isFinite(Number(item.createdAt))
+            ? Number(item.createdAt)
+            : Date.now()
+        };
+      }
+
+      function validateBooking(item, listingIds) {
+        if (!item || typeof item !== "object") {
+          throw new Error("A booking is invalid.");
+        }
+
+        const listingId = String(item.listingId || "");
+        const start = String(item.start || "");
+        const end = String(item.end || "");
+        const days = rentalDays(start, end);
+
+        if (!listingIds.has(listingId)) {
+          throw new Error("A booking refers to a missing listing.");
+        }
+
+        if (!days || days > 366) {
+          throw new Error("A booking has invalid dates.");
+        }
+
+        const renter = String(item.renter || "").trim();
+        const contact = String(item.contact || "").trim();
+
+        if (!renter || renter.length > 80) throw new Error("A renter name is required.");
+        if (!contact || contact.length > 100) throw new Error("A renter contact is required.");
+        if (!STATUSES.includes(item.status)) throw new Error("A booking status is invalid.");
+
+        return {
+          id: typeof item.id === "string" && item.id.length <= 100
+            ? item.id
+            : makeId(),
+          listingId,
+          start,
+          end,
+          renter,
+          contact,
+          note: String(item.note || "").slice(0, 1000),
+          rateCents: validateCents(item.rateCents),
+          depositCents: validateCents(item.depositCents),
+          status: item.status,
+          createdAt: Number.isFinite(Number(item.createdAt))
+            ? Number(item.createdAt)
+            : Date.now()
+        };
+      }
+
+      function validateBackup(data) {
+        if (
+          !data ||
+          data.schemaVersion !== 1 ||
+          !Array.isArray(data.listings) ||
+          !Array.isArray(data.bookings) ||
+          data.listings.length > MAX_LISTINGS ||
+          data.bookings.length > MAX_BOOKINGS
+        ) {
+          throw new Error("The backup format is invalid or unsupported.");
+        }
+
+        const listings = data.listings.map(validateListing);
+        const listingIds = new Set();
+
+        listings.forEach((listing) => {
+          if (listingIds.has(listing.id)) {
+            throw new Error("The backup contains duplicate listing IDs.");
+          }
+          listingIds.add(listing.id);
+        });
+
+        const bookings = data.bookings.map((booking) =>
+          validateBooking(booking, listingIds)
+        );
+
+        const bookingIds = new Set();
+
+        bookings.forEach((booking) => {
+          if (bookingIds.has(booking.id)) {
+            throw new Error("The backup contains duplicate booking IDs.");
+          }
+          bookingIds.add(booking.id);
+        });
+
+        const blocking = bookings.filter((booking) =>
+          BLOCKING_STATUSES.has(booking.status)
+        );
+
+        for (let i = 0; i < blocking.length; i++) {
+          for (let j = i + 1; j < blocking.length; j++) {
+            if (
+              blocking[i].listingId === blocking[j].listingId &&
+              overlaps(
+                blocking[i].start,
+                blocking[i].end,
+                blocking[j].start,
+                blocking[j].end
+              )
+            ) {
+              throw new Error("The backup contains overlapping active bookings.");
+            }
+          }
+        }
+
+        return {
+          schemaVersion: 1,
+          listings,
+          bookings
+        };
+      }
+
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB is not available."));
+            return;
+          }
+
+          const request = indexedDB.open(DB_NAME, 1);
+
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains(DB_STORE)) {
+              request.result.createObjectStore(DB_STORE);
+            }
+          };
+
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+          request.onblocked = () => reject(new Error("Database access is blocked."));
+        });
+      }
+
+      function readState() {
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readonly");
+          const request = transaction.objectStore(DB_STORE).get(DB_KEY);
+
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      function writeState(snapshot) {
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readwrite");
+          transaction.objectStore(DB_STORE).put(snapshot, DB_KEY);
+
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+          transaction.onabort = () =>
+            reject(transaction.error || new Error("Save aborted."));
+        });
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+
+        if (!db) {
+          $("#save-status").textContent = "Local saving unavailable";
+          return;
+        }
+
+        $("#save-status").textContent = "Saving locally…";
+
+        saveTimer = setTimeout(() => {
+          const snapshot = structuredClone(state);
+
+          saveChain = saveChain
+            .catch(() => {})
+            .then(() => writeState(snapshot))
+            .then(() => {
+              $("#save-status").textContent = "Saved on this device";
+            })
+            .catch((error) => {
+              console.error(error);
+              $("#save-status").textContent = "Local save failed";
+              notice(
+                "The workspace could not be saved locally. Export a backup to avoid losing changes.",
+                "error"
+              );
+            });
+        }, 300);
+      }
+
+      function overlaps(startA, endA, startB, endB) {
+        return startA <= endB && startB <= endA;
+      }
+
+      function isAvailable(listingId, start, end, excludeBookingId = null) {
+        return !state.bookings.some((booking) =>
+          booking.id !== excludeBookingId &&
+          booking.listingId === listingId &&
+          BLOCKING_STATUSES.has(booking.status) &&
+          overlaps(start, end, booking.start, booking.end)
+        );
+      }
+
+      function distanceKm(a, b) {
+        const radians = (degrees) => degrees * Math.PI / 180;
+        const earthRadius = 6371;
+
+        const latDifference = radians(b.lat - a.lat);
+        const lngDifference = radians(b.lng - a.lng);
+
+        const value =
+          Math.sin(latDifference / 2) ** 2 +
+          Math.cos(radians(a.lat)) *
+          Math.cos(radians(b.lat)) *
+          Math.sin(lngDifference / 2) ** 2;
+
+        return earthRadius * 2 * Math.atan2(
+          Math.sqrt(value),
+          Math.sqrt(Math.max(0, 1 - value))
+        );
+      }
+
+      function listingDistance(listing) {
+        if (!searchLocation || !listing.location) return null;
+        return distanceKm(searchLocation, listing.location);
+      }
+
+      function renderStats() {
+        $("#stat-listings").textContent =
+          state.listings.filter((listing) => !listing.archived).length;
+
+        $("#stat-pending").textContent =
+          state.bookings.filter((booking) => booking.status === "pending").length;
+
+        $("#stat-confirmed").textContent =
+          state.bookings.filter((booking) => booking.status === "confirmed").length;
+      }
+
+      function renderCategoryFilter() {
+        const select = $("#category-filter");
+        const previous = select.value;
+
+        const categories = [...new Set(
+          state.listings
+            .filter((listing) => !listing.archived)
+            .map((listing) => listing.category)
+        )].sort((a, b) => a.localeCompare(b));
+
+        select.replaceChildren(new Option("All categories", ""));
+
+        categories.forEach((category) => {
+          select.add(new Option(category, category));
+        });
+
+        if (categories.includes(previous)) select.value = previous;
+      }
+
+      function filteredListings() {
+        const query = $("#search").value.trim().toLowerCase();
+        const category = $("#category-filter").value;
+        const radius = $("#radius").value;
+        const start = $("#filter-start").value;
+        const end = $("#filter-end").value;
+        const sort = $("#sort").value;
+
+        if ((start && !end) || (!start && end)) return [];
+        if (start && end && (!rentalDays(start, end) || rentalDays(start, end) > 366)) {
+          return [];
+        }
+
+        if (radius !== "all" && !searchLocation) return [];
+
+        const listings = state.listings.filter((listing) => {
+          if (listing.archived) return false;
+
+          const text = [
+            listing.title,
+            listing.category,
+            listing.area,
+            listing.description,
+            listing.owner
+          ].join(" ").toLowerCase();
+
+          if (query && !text.includes(query)) return false;
+          if (category && listing.category !== category) return false;
+
+          if (radius !== "all") {
+            const distance = listingDistance(listing);
+            if (distance === null || distance > Number(radius)) return false;
+          }
+
+          if (start && end && !isAvailable(listing.id, start, end)) return false;
+
+          return true;
+        });
+
+        listings.sort((a, b) => {
+          if (sort === "name") return a.title.localeCompare(b.title);
+          if (sort === "price-low") return a.rateCents - b.rateCents;
+          if (sort === "price-high") return b.rateCents - a.rateCents;
+
+          if (sort === "nearest") {
+            const distanceA = listingDistance(a);
+            const distanceB = listingDistance(b);
+
+            if (distanceA === null && distanceB === null) return 0;
+            if (distanceA === null) return 1;
+            if (distanceB === null) return -1;
+            return distanceA - distanceB;
+          }
+
+          return b.createdAt - a.createdAt;
+        });
+
+        return listings;
+      }
+
+      function imageMarkup(listing) {
+        if (listing.image) {
+          return `
+            <img
+              src="${escapeHTML(listing.image)}"
+              alt="${escapeHTML(listing.title)}"
+              class="tool-image w-full bg-slate-800"
+            >
+          `;
+        }
+
+        return `
+          <div class="tool-image grid w-full place-items-center bg-slate-800/70 text-4xl text-slate-600">
+            <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+          </div>
+        `;
+      }
+
+      function renderBrowse() {
+        const listings = filteredListings();
+        const grid = $("#browse-grid");
+        grid.replaceChildren();
+
+        $("#browse-count").textContent =
+          `${listings.length} ${listings.length === 1 ? "listing" : "listings"}`;
+
+        $("#browse-empty").classList.toggle("hidden", listings.length > 0);
+
+        for (const listing of listings) {
+          const distance = listingDistance(listing);
+          const card = document.createElement("article");
+
+          card.className =
+            "overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/50";
+
+          card.innerHTML = `
+            ${imageMarkup(listing)}
+            <div class="p-4">
+              <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                ${escapeHTML(listing.category)}
+              </p>
+              <h3 class="mt-1 truncate text-lg font-semibold" title="${escapeHTML(listing.title)}">
+                ${escapeHTML(listing.title)}
+              </h3>
+              <p class="mt-2 text-sm text-slate-400">
+                <i class="fa-solid fa-location-dot mr-1 text-cyan-300" aria-hidden="true"></i>
+                ${escapeHTML(listing.area)}
+                ${distance === null ? "" : ` · ${distance.toFixed(1)} km away`}
+              </p>
+              <p class="mt-2 min-h-10 text-sm leading-5 text-slate-500">
+                ${escapeHTML(listing.description.slice(0, 110) || "No description provided.")}
+              </p>
+              <div class="mt-4 flex items-end justify-between gap-3 border-t border-slate-800 pt-4">
+                <div>
+                  <p class="font-bold">${escapeHTML(money(listing.rateCents))}
+                    <span class="text-xs font-normal text-slate-500">/ day</span>
+                  </p>
+                  <p class="mt-1 text-xs text-slate-500">
+                    Deposit: ${escapeHTML(money(listing.depositCents))}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="gradient-button rounded-xl px-4 py-2 text-sm font-semibold"
+                >
+                  View & request
+                </button>
+              </div>
+            </div>
+          `;
+
+          card.querySelector("button").addEventListener("click", () => {
+            openBooking(listing.id);
+          });
+
+          grid.append(card);
+        }
+      }
+
+      function renderManage() {
+        const container = $("#manage-list");
+        container.replaceChildren();
+
+        $("#manage-empty").classList.toggle("hidden", state.listings.length > 0);
+
+        const listings = [...state.listings].sort((a, b) => b.createdAt - a.createdAt);
+
+        listings.forEach((listing) => {
+          const activeBookings = state.bookings.filter((booking) =>
+            booking.listingId === listing.id &&
+            BLOCKING_STATUSES.has(booking.status)
+          ).length;
+
+          const element = document.createElement("article");
+
+          element.className =
+            "flex flex-col justify-between gap-4 rounded-xl border border-slate-700 bg-slate-900/40 p-4 sm:flex-row sm:items-center";
+
+          element.innerHTML = `
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-semibold">${escapeHTML(listing.title)}</h3>
+                <span class="rounded-full px-2 py-1 text-xs ${
+                  listing.archived
+                    ? "bg-slate-700 text-slate-300"
+                    : "bg-emerald-500/10 text-emerald-300"
+                }">
+                  ${listing.archived ? "Archived" : "Active"}
+                </span>
+              </div>
+              <p class="mt-1 text-sm text-slate-400">
+                ${escapeHTML(listing.category)} · ${escapeHTML(listing.area)} ·
+                ${escapeHTML(money(listing.rateCents))}/day
+              </p>
+              <p class="mt-1 text-xs text-slate-500">
+                ${activeBookings} active request${activeBookings === 1 ? "" : "s"}
+              </p>
+            </div>
+            <div class="flex shrink-0 flex-wrap gap-2">
+              <button data-action="edit" type="button"
+                class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800">
+                Edit
+              </button>
+              <button data-action="archive" type="button"
+                class="rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800">
+                ${listing.archived ? "Restore" : "Archive"}
+              </button>
+              <button data-action="delete" type="button"
+                class="rounded-lg border border-red-500/30 px-3 py-2 text-xs text-red-300 hover:bg-red-500/10">
+                Delete
+              </button>
+            </div>
+          `;
+
+          element.querySelector('[data-action="edit"]').addEventListener("click", () => {
+            openListingEditor(listing.id);
+          });
+
+          element.querySelector('[data-action="archive"]').addEventListener("click", () => {
+            listing.archived = !listing.archived;
+            renderAll();
+            scheduleSave();
+            notice(listing.archived ? "Listing archived." : "Listing restored.", "success");
+          });
+
+          element.querySelector('[data-action="delete"]').addEventListener("click", () => {
+            const hasHistory = state.bookings.some((booking) =>
+              booking.listingId === listing.id
+            );
+
+            if (hasHistory) {
+              notice(
+                "This listing has booking history. Archive it instead to preserve those records.",
+                "error"
+              );
+              return;
+            }
+
+            if (!window.confirm(`Delete "${listing.title}"?`)) return;
+
+            state.listings = state.listings.filter((item) => item.id !== listing.id);
+            renderAll();
+            scheduleSave();
+            notice("Listing deleted.", "success");
+          });
+
+          container.append(element);
+        });
+      }
+
+      function statusClasses(status) {
+        return {
+          pending: "bg-amber-500/10 text-amber-300",
+          confirmed: "bg-cyan-500/10 text-cyan-300",
+          completed: "bg-emerald-500/10 text-emerald-300",
+          cancelled: "bg-slate-700 text-slate-300"
+        }[status];
+      }
+
+      function renderBookings() {
+        const filter = $("#booking-status-filter").value;
+        const bookings = state.bookings
+          .filter((booking) => !filter || booking.status === filter)
+          .sort((a, b) => b.createdAt - a.createdAt);
+
+        const container = $("#booking-list");
+        container.replaceChildren();
+
+        $("#booking-empty").classList.toggle("hidden", bookings.length > 0);
+
+        bookings.forEach((booking) => {
+          const listing = state.listings.find((item) => item.id === booking.listingId);
+          if (!listing) return;
+
+          const days = rentalDays(booking.start, booking.end);
+          const rental = days * booking.rateCents;
+          const element = document.createElement("article");
+
+          element.className =
+            "rounded-xl border border-slate-700 bg-slate-900/40 p-4";
+
+          element.innerHTML = `
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-semibold">${escapeHTML(listing.title)}</h3>
+                  <span class="rounded-full px-2 py-1 text-xs ${statusClasses(booking.status)}">
+                    ${escapeHTML(booking.status)}
+                  </span>
+                </div>
+                <p class="mt-2 text-sm text-slate-300">
+                  ${escapeHTML(booking.start)} to ${escapeHTML(booking.end)}
+                  · ${days} day${days === 1 ? "" : "s"}
+                </p>
+                <p class="mt-1 text-sm text-slate-400">
+                  Renter: ${escapeHTML(booking.renter)} · ${escapeHTML(booking.contact)}
+                </p>
+                <p class="mt-1 text-xs text-slate-500">
+                  Owner: ${escapeHTML(listing.owner)}
+                  ${listing.contact ? ` · ${escapeHTML(listing.contact)}` : ""}
+                </p>
+                ${booking.note
+                  ? `<p class="mt-2 whitespace-pre-wrap text-xs text-slate-400">${escapeHTML(booking.note)}</p>`
+                  : ""}
+              </div>
+              <div class="sm:text-right">
+                <p class="font-semibold">${escapeHTML(money(rental))}</p>
+                <p class="mt-1 text-xs text-slate-500">
+                  Rental charge · deposit ${escapeHTML(money(booking.depositCents))}
+                </p>
+                <p class="mt-1 text-xs text-slate-500">
+                  No payment recorded
+                </p>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-800 pt-4"></div>
+          `;
+
+          const actions = element.lastElementChild;
+
+          function actionButton(label, handler, danger = false) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.className = danger
+              ? "rounded-lg border border-red-500/30 px-3 py-2 text-xs text-red-300 hover:bg-red-500/10"
+              : "rounded-lg border border-slate-700 px-3 py-2 text-xs text-slate-300 hover:bg-slate-800";
+            button.addEventListener("click", handler);
+            actions.append(button);
+          }
+
+          if (booking.status === "pending") {
+            actionButton("Mark confirmed", () => {
+              if (!isAvailable(
+                booking.listingId,
+                booking.start,
+                booking.end,
+                booking.id
+              )) {
+                notice("These dates now overlap another active request.", "error");
+                return;
+              }
+
+              booking.status = "confirmed";
+              renderAll();
+              scheduleSave();
+              notice("Request marked confirmed locally.", "success");
+            });
+          }
+
+          if (booking.status === "confirmed") {
+            actionButton("Mark completed", () => {
+              booking.status = "completed";
+              renderAll();
+              scheduleSave();
+              notice("Rental marked completed locally.", "success");
+            });
+          }
+
+          if (BLOCKING_STATUSES.has(booking.status)) {
+            actionButton("Cancel request", () => {
+              if (!window.confirm("Cancel this local request?")) return;
+              booking.status = "cancelled";
+              renderAll();
+              scheduleSave();
+              notice("Request cancelled locally.", "success");
+            }, true);
+          }
+
+          if (!BLOCKING_STATUSES.has(booking.status)) {
+            actionButton("Delete record", () => {
+              if (!window.confirm("Delete this booking record?")) return;
+
+              state.bookings = state.bookings.filter((item) => item.id !== booking.id);
+              renderAll();
+              scheduleSave();
+              notice("Booking record deleted.", "success");
+            }, true);
+          }
+
+          container.append(element);
+        });
+      }
+
+      function renderAll() {
+        renderStats();
+        renderCategoryFilter();
+        renderBrowse();
+        renderManage();
+        renderBookings();
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+
+        for (const name of ["browse", "listings", "bookings"]) {
+          const active = name === tab;
+          $(`#view-${name}`).classList.toggle("hidden", !active);
+
+          const button = $(`#tab-${name}`);
+          button.classList.toggle("tab-active", active);
+          button.classList.toggle("text-slate-400", !active);
+          button.setAttribute("aria-pressed", String(active));
+        }
+      }
+
+      $("#tab-browse").addEventListener("click", () => switchTab("browse"));
+      $("#tab-listings").addEventListener("click", () => switchTab("listings"));
+      $("#tab-bookings").addEventListener("click", () => switchTab("bookings"));
+
+      for (const id of ["search", "category-filter", "radius", "sort", "filter-start", "filter-end"]) {
+        $(`#${id}`).addEventListener(
+          id === "search" ? "input" : "change",
+          renderBrowse
+        );
+      }
+
+      $("#booking-status-filter").addEventListener("change", renderBookings);
+
+      function getCurrentLocation() {
+        return new Promise((resolve, reject) => {
+          if (!navigator.geolocation) {
+            reject(new Error("Geolocation is not supported by this browser."));
+            return;
+          }
+
+          navigator.geolocation.getCurrentPosition(
+            (position) => resolve({
+              lat: position.coords.latitude,
+              lng: position.coords.longitude
+            }),
+            (error) => reject(new Error(error.message || "Location access was denied.")),
+            {
+              enableHighAccuracy: false,
+              timeout: 15000,
+              maximumAge: 300000
+            }
+          );
+        });
+      }
+
+      function setSearchLocation(location) {
+        searchLocation = location;
+        $("#search-lat").value = location.lat.toFixed(5);
+        $("#search-lng").value = location.lng.toFixed(5);
+        $("#location-label").textContent =
+          `Search location: ${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}. ` +
+          "Distances are straight-line estimates.";
+        renderBrowse();
+      }
+
+      $("#use-location").addEventListener("click", async () => {
+        try {
+          const location = await getCurrentLocation();
+          setSearchLocation(location);
+          notice("Search location set on this device.", "success");
+        } catch (error) {
+          notice(`Could not obtain location: ${error.message}`, "error");
+        }
+      });
+
+      $("#apply-location").addEventListener("click", () => {
+        try {
+          const location = coordinates($("#search-lat").value, $("#search-lng").value);
+          if (!location) throw new Error("Enter both latitude and longitude.");
+          setSearchLocation(location);
+          notice("Search location applied.", "success");
+        } catch (error) {
+          notice(error.message, "error");
+        }
+      });
+
+      $("#clear-location").addEventListener("click", () => {
+        searchLocation = null;
+        $("#search-lat").value = "";
+        $("#search-lng").value = "";
+        $("#radius").value = "all";
+        $("#location-label").textContent =
+          "No search location set. Distance filters require coordinates.";
+        renderBrowse();
+      });
+
+      function updatePhotoPreview() {
+        const hasPhoto = Boolean(draftPhoto);
+
+        $("#photo-preview").classList.toggle("hidden", !hasPhoto);
+        $("#photo-placeholder").classList.toggle("hidden", hasPhoto);
+        $("#remove-photo").disabled = !hasPhoto;
+
+        if (hasPhoto) {
+          $("#photo-preview").src = draftPhoto;
+        } else {
+          $("#photo-preview").removeAttribute("src");
+        }
+      }
+
+      function openListingEditor(id = null) {
+        const listing = id
+          ? state.listings.find((item) => item.id === id)
+          : null;
+
+        if (id && !listing) return;
+
+        editingListingId = id;
+        draftPhoto = listing?.image || "";
+
+        $("#listing-form").reset();
+        hideNotice($("#listing-notice"));
+
+        $("#listing-dialog-title").textContent =
+          listing ? "Edit listing" : "Create listing";
+
+        $("#listing-title").value = listing?.title || "";
+        $("#listing-category").value = listing?.category || "";
+        $("#listing-condition").value = listing?.condition || "";
+        $("#listing-rate").value =
+          listing ? (listing.rateCents / 100).toFixed(2) : "";
+        $("#listing-deposit").value =
+          listing ? (listing.depositCents / 100).toFixed(2) : "";
+        $("#listing-area").value = listing?.area || "";
+        $("#listing-lat").value = listing?.location?.lat ?? "";
+        $("#listing-lng").value = listing?.location?.lng ?? "";
+        $("#listing-owner").value = listing?.owner || "";
+        $("#listing-contact").value = listing?.contact || "";
+        $("#listing-description").value = listing?.description || "";
+
+        updatePhotoPreview();
+        listingDialog.showModal();
+        $("#listing-title").focus();
+      }
+
+      $("#add-listing").addEventListener("click", () => openListingEditor());
+      $("#add-listing-secondary").addEventListener("click", () => openListingEditor());
+      $("#close-listing").addEventListener("click", () => listingDialog.close());
+      $("#cancel-listing").addEventListener("click", () => listingDialog.close());
+
+      $("#listing-use-location").addEventListener("click", async () => {
+        try {
+          const location = await getCurrentLocation();
+          $("#listing-lat").value = location.lat.toFixed(5);
+          $("#listing-lng").value = location.lng.toFixed(5);
+          notice(
+            "Coordinates added. Adjust them if you prefer an approximate pickup location.",
+            "success",
+            $("#listing-notice")
+          );
+        } catch (error) {
+          notice(error.message, "error", $("#listing-notice"));
+        }
+      });
+
+      function fileToDataURL(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error("Could not read the image."));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function loadImage(source) {
+        return new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error("Could not decode the image."));
+          image.src = source;
+        });
+      }
+
+      async function preparePhoto(file) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          throw new Error("Choose a JPEG, PNG, or WebP image.");
+        }
+
+        if (file.size > MAX_IMAGE_BYTES) {
+          throw new Error("The image must be 10 MB or smaller.");
+        }
+
+        const source = await fileToDataURL(file);
+        const image = await loadImage(source);
+        const scale = Math.min(1, 1200 / Math.max(image.width, image.height));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        return canvas.toDataURL("image/jpeg", 0.86);
+      }
+
+      $("#photo-input").addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        event.target.value = "";
+
+        if (!file) return;
+
+        try {
+          draftPhoto = await preparePhoto(file);
+          updatePhotoPreview();
+          hideNotice($("#listing-notice"));
+        } catch (error) {
+          notice(error.message, "error", $("#listing-notice"));
+        }
+      });
+
+      $("#remove-photo").addEventListener("click", () => {
+        draftPhoto = "";
+        updatePhotoPreview();
+      });
+
+      $("#listing-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        try {
+          const previous = state.listings.find((item) => item.id === editingListingId);
+
+          if (!previous && state.listings.length >= MAX_LISTINGS) {
+            throw new Error(`This workspace supports up to ${MAX_LISTINGS} listings.`);
+          }
+
+          const listing = validateListing({
+            id: previous?.id || makeId(),
+            title: $("#listing-title").value,
+            category: $("#listing-category").value,
+            condition: $("#listing-condition").value,
+            rateCents: parseMoney($("#listing-rate").value, true),
+            depositCents: parseMoney($("#listing-deposit").value),
+            area: $("#listing-area").value,
+            location: coordinates($("#listing-lat").value, $("#listing-lng").value),
+            owner: $("#listing-owner").value,
+            contact: $("#listing-contact").value,
+            description: $("#listing-description").value,
+            image: draftPhoto,
+            archived: previous?.archived || false,
+            createdAt: previous?.createdAt || Date.now()
+          });
+
+          if (previous) {
+            const index = state.listings.findIndex((item) => item.id === previous.id);
+            state.listings[index] = listing;
+          } else {
+            state.listings.push(listing);
+          }
+
+          listingDialog.close();
+          renderAll();
+          scheduleSave();
+          notice(previous ? "Listing updated." : "Listing created.", "success");
+        } catch (error) {
+          notice(error.message, "error", $("#listing-notice"));
+        }
+      });
+
+      function openBooking(listingId) {
+        const listing = state.listings.find((item) => item.id === listingId);
+
+        if (!listing || listing.archived) {
+          notice("This listing is not available.", "error");
+          return;
+        }
+
+        bookingListingId = listingId;
+        $("#booking-form").reset();
+        hideNotice($("#booking-notice"));
+
+        $("#booking-item-label").textContent =
+          `${listing.title} · ${listing.area} · Owner: ${listing.owner}` +
+          (listing.contact ? ` · ${listing.contact}` : "");
+
+        $("#booking-start").value = $("#filter-start").value || localDate();
+        $("#booking-end").value = $("#filter-end").value || $("#booking-start").value;
+        $("#booking-start").min = localDate();
+        $("#booking-end").min = localDate();
+
+        updateBookingQuote();
+        bookingDialog.showModal();
+      }
+
+      function updateBookingQuote() {
+        const listing = state.listings.find((item) => item.id === bookingListingId);
+        const start = $("#booking-start").value;
+        const end = $("#booking-end").value;
+        const days = rentalDays(start, end);
+
+        if (!listing || !days || days > 366) {
+          $("#booking-quote").textContent =
+            "Choose a valid rental period of up to 366 days.";
+          return;
+        }
+
+        const available = isAvailable(listing.id, start, end);
+        const rental = days * listing.rateCents;
+
+        $("#booking-quote").innerHTML = `
+          <div class="flex justify-between gap-3">
+            <span class="text-slate-400">
+              ${days} day${days === 1 ? "" : "s"} × ${escapeHTML(money(listing.rateCents))}
+            </span>
+            <span>${escapeHTML(money(rental))}</span>
+          </div>
+          <div class="mt-2 flex justify-between gap-3">
+            <span class="text-slate-400">Deposit, shown separately</span>
+            <span>${escapeHTML(money(listing.depositCents))}</span>
+          </div>
+          <p class="mt-3 text-xs ${available ? "text-emerald-300" : "text-red-300"}">
+            ${available
+              ? "Available based on active requests in this local workspace."
+              : "These dates overlap an active local request."}
+          </p>
+          <p class="mt-2 text-xs leading-5 text-slate-500">
+            Both start and end dates are charged. No payment or deposit is collected.
+          </p>
+        `;
+      }
+
+      $("#booking-start").addEventListener("change", updateBookingQuote);
+      $("#booking-end").addEventListener("change", updateBookingQuote);
+      $("#close-booking").addEventListener("click", () => bookingDialog.close());
+      $("#cancel-booking").addEventListener("click", () => bookingDialog.close());
+
+      $("#booking-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        try {
+          if (state.bookings.length >= MAX_BOOKINGS) {
+            throw new Error(`This workspace supports up to ${MAX_BOOKINGS} bookings.`);
+          }
+
+          const listing = state.listings.find((item) => item.id === bookingListingId);
+
+          if (!listing || listing.archived) {
+            throw new Error("This listing is no longer active.");
+          }
+
+          const start = $("#booking-start").value;
+          const end = $("#booking-end").value;
+          const days = rentalDays(start, end);
+
+          if (!days || days > 366) {
+            throw new Error("Choose a valid rental period of up to 366 days.");
+          }
+
+          if (start < localDate()) {
+            throw new Error("The rental start date cannot be in the past.");
+          }
+
+          if (!isAvailable(listing.id, start, end)) {
+            throw new Error("These dates overlap another active request.");
+          }
+
+          const booking = validateBooking({
+            id: makeId(),
+            listingId: listing.id,
+            start,
+            end,
+            renter: $("#booking-name").value,
+            contact: $("#booking-contact").value,
+            note: $("#booking-note").value,
+            rateCents: listing.rateCents,
+            depositCents: listing.depositCents,
+            status: "pending",
+            createdAt: Date.now()
+          }, new Set(state.listings.map((item) => item.id)));
+
+          state.bookings.push(booking);
+          bookingDialog.close();
+          renderAll();
+          scheduleSave();
+          switchTab("bookings");
+
+          notice(
+            "Request saved locally. No message or payment was sent.",
+            "success"
+          );
+        } catch (error) {
+          notice(error.message, "error", $("#booking-notice"));
+        }
+      });
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      $("#export-backup").addEventListener("click", () => {
+        const blob = new Blob(
+          [JSON.stringify(state)],
+          { type: "application/json" }
+        );
+
+        downloadBlob(blob, "toolshare-backup.json");
+
+        notice(
+          "Backup exported. It includes photos and contact details; store it securely.",
+          "success"
+        );
+      });
+
+      $("#import-backup").addEventListener("change", async (event) => {
+        const file = event.target.files[0];
+        event.target.value = "";
+
+        if (!file) return;
+
+        if (file.size > MAX_BACKUP_BYTES) {
+          notice("Backup files must be 100 MB or smaller.", "error");
+          return;
+        }
+
+        if (
+          (state.listings.length || state.bookings.length) &&
+          !window.confirm("Restore this backup and replace the current workspace?")
+        ) {
+          return;
+        }
+
+        try {
+          const data = JSON.parse(await file.text());
+          state = validateBackup(data);
+          renderAll();
+          scheduleSave();
+
+          notice(
+            `Restored ${state.listings.length} listings and ${state.bookings.length} bookings.`,
+            "success"
+          );
+        } catch (error) {
+          notice(`Could not restore backup: ${error.message}`, "error");
+        }
+      });
+
+      async function initialize() {
+        try {
+          db = await openDatabase();
+          const saved = await readState();
+
+          if (saved) {
+            state = validateBackup(saved);
+          }
+
+          $("#save-status").textContent = "Saved on this device";
+        } catch (error) {
+          console.error(error);
+          db = null;
+          $("#save-status").textContent = "Local saving unavailable";
+
+          notice(
+            "Browser storage is unavailable or the saved workspace could not be loaded. " +
+            "You can still work and export a backup manually.",
+            "error"
+          );
+        } finally {
+          $("#add-listing").disabled = false;
+          $("#export-backup").disabled = false;
+          $("#import-backup").disabled = false;
+          $("#use-location").disabled = false;
+          renderAll();
+          switchTab(currentTab);
+        }
+      }
+
+      initialize();
+    })();
+  </script>
+</body>
+</html>
+```

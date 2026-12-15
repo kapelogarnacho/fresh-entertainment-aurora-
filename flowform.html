@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Formflow — On-Device Movement Coach</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js"></script>
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  >
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(99,102,241,.15), transparent 35%),
+        radial-gradient(circle at 90% 20%, rgba(6,182,212,.08), transparent 30%),
+        #0f172a;
+    }
+
+    .glass {
+      background: rgba(15,23,42,.88);
+      backdrop-filter: blur(16px);
+    }
+
+    .panel {
+      background: rgba(30,41,59,.5);
+      border: 1px solid #334155;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #a5b4fc, #67e8f9);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .gradient-button {
+      background: linear-gradient(110deg, #6366f1, #0891b2);
+    }
+
+    .gradient-button:hover {
+      filter: brightness(1.12);
+    }
+
+    .field {
+      width: 100%;
+      border: 1px solid #475569;
+      border-radius: .75rem;
+      background: #0f172a;
+      padding: .7rem .85rem;
+      color: #f1f5f9;
+      font-size: .875rem;
+    }
+
+    .field:focus {
+      outline: 2px solid #818cf8;
+      outline-offset: 2px;
+    }
+
+    .video-stage {
+      aspect-ratio: 4 / 3;
+      background:
+        radial-gradient(circle at center, rgba(99,102,241,.12), transparent 50%),
+        #020617;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: .5;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen text-slate-100 antialiased">
+  <header class="glass sticky top-0 z-20 border-b border-slate-800">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-8">
+      <a href="#" class="flex items-center gap-3" aria-label="Formflow home">
+        <span class="gradient-button grid h-10 w-10 place-items-center rounded-xl">
+          <i class="fa-solid fa-person-running" aria-hidden="true"></i>
+        </span>
+        <span>
+          <span class="block font-bold tracking-tight">formflow</span>
+          <span class="block text-xs text-slate-400">Movement, made mindful.</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-3">
+        <span
+          id="camera-status"
+          class="hidden items-center gap-2 rounded-full border border-slate-700 px-3 py-1.5 text-xs text-slate-400 sm:inline-flex"
+        >
+          <span class="h-2 w-2 rounded-full bg-slate-500"></span>
+          Camera off
+        </span>
+
+        <button
+          id="start-session"
+          type="button"
+          disabled
+          class="gradient-button rounded-xl px-4 py-2.5 text-sm font-semibold"
+        >
+          <i class="fa-solid fa-play mr-1" aria-hidden="true"></i>
+          Start session
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 pb-16 pt-9 sm:px-8">
+    <section class="mb-7">
+      <p class="text-xs font-semibold uppercase tracking-[.2em] text-indigo-300">
+        Your personal movement space
+      </p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+        Move with <span class="gradient-text">more intention.</span>
+      </h1>
+      <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
+        Track repetitions using your camera, explore your range of motion, and
+        keep a simple session history.
+      </p>
+    </section>
+
+    <div
+      id="notice"
+      role="status"
+      aria-live="polite"
+      class="mb-5 hidden rounded-xl border px-4 py-3 text-sm"
+    ></div>
+
+    <div class="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs leading-5 text-amber-100">
+      <strong>Safety first:</strong> Pose estimates are approximate and can be wrong.
+      This tool cannot determine whether your form is safe or prevent injury.
+      Stop if you feel pain or dizziness, and consult a qualified professional
+      for individual guidance.
+    </div>
+
+    <div class="grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+      <!-- Setup -->
+      <aside class="panel rounded-2xl p-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+              01 / Setup
+            </p>
+            <h2 class="mt-1 text-lg font-bold">Your session</h2>
+          </div>
+          <i class="fa-solid fa-sliders text-indigo-300" aria-hidden="true"></i>
+        </div>
+
+        <div class="mt-6">
+          <label for="exercise" class="mb-2 block text-sm font-medium text-slate-300">
+            Exercise
+          </label>
+          <select id="exercise" class="field">
+            <option value="squat">Squat</option>
+            <option value="pushup">Push-up</option>
+          </select>
+        </div>
+
+        <div class="mt-5">
+          <label for="target" class="mb-2 block text-sm font-medium text-slate-300">
+            Target reps per set
+          </label>
+          <input
+            id="target"
+            type="number"
+            min="1"
+            max="100"
+            step="1"
+            value="10"
+            class="field"
+          >
+        </div>
+
+        <div class="mt-5">
+          <label for="side" class="mb-2 block text-sm font-medium text-slate-300">
+            Tracked side
+          </label>
+          <select id="side" class="field">
+            <option value="auto">Auto — clearest side</option>
+            <option value="left">Left side</option>
+            <option value="right">Right side</option>
+          </select>
+        </div>
+
+        <div class="mt-6 border-t border-slate-700/70 pt-5">
+          <p class="text-sm font-semibold">Rep thresholds</p>
+          <p class="mt-1 text-xs leading-5 text-slate-500">
+            A rep is counted after the joint moves below the lower threshold and
+            returns above the upper threshold.
+          </p>
+
+          <div class="mt-4 grid grid-cols-2 gap-3">
+            <div>
+              <label for="lower-angle" class="mb-2 block text-xs text-slate-400">
+                Lower angle
+              </label>
+              <input
+                id="lower-angle"
+                type="number"
+                min="50"
+                max="140"
+                step="1"
+                value="105"
+                class="field"
+              >
+            </div>
+
+            <div>
+              <label for="upper-angle" class="mb-2 block text-xs text-slate-400">
+                Upper angle
+              </label>
+              <input
+                id="upper-angle"
+                type="number"
+                min="100"
+                max="180"
+                step="1"
+                value="155"
+                class="field"
+              >
+            </div>
+          </div>
+
+          <p class="mt-2 text-xs leading-5 text-slate-500">
+            Thresholds are counting settings, not a recommended range of motion.
+          </p>
+        </div>
+
+        <div class="mt-6 rounded-xl border border-slate-700 bg-slate-900/50 p-4">
+          <p class="text-sm font-semibold">
+            <i class="fa-solid fa-camera mr-1 text-cyan-300" aria-hidden="true"></i>
+            Camera setup
+          </p>
+          <ul class="mt-2 space-y-1.5 text-xs leading-5 text-slate-400">
+            <li>• Place the camera to your side.</li>
+            <li>• Keep your full body visible and well lit.</li>
+            <li>• Leave space around you and move at your own pace.</li>
+          </ul>
+        </div>
+
+        <div class="mt-4 rounded-xl border border-slate-700 bg-slate-900/50 p-4">
+          <p class="text-sm font-semibold">
+            <i class="fa-solid fa-shield-halved mr-1 text-emerald-300" aria-hidden="true"></i>
+            Privacy
+          </p>
+          <p class="mt-2 text-xs leading-5 text-slate-400">
+            Video is processed in this browser and is not saved. The pose library
+            and model files are downloaded from a CDN. Session summaries are stored locally.
+          </p>
+        </div>
+      </aside>
+
+      <div class="min-w-0 space-y-5">
+        <!-- Camera workspace -->
+        <section class="panel rounded-2xl p-5 sm:p-6" aria-labelledby="workspace-title">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                02 / Move
+              </p>
+              <h2 id="workspace-title" class="mt-2 text-xl font-bold">Live workspace</h2>
+              <p class="mt-1 text-sm text-slate-400">
+                Your camera starts only when you choose to begin.
+              </p>
+            </div>
+
+            <label class="flex items-center gap-2 text-xs text-slate-400">
+              <input id="mirror" type="checkbox" checked class="accent-indigo-400">
+              Mirror preview
+            </label>
+          </div>
+
+          <div class="video-stage relative mt-5 overflow-hidden rounded-xl border border-slate-700">
+            <video
+              id="video"
+              class="hidden"
+              playsinline
+              muted
+              aria-hidden="true"
+            ></video>
+
+            <canvas
+              id="canvas"
+              class="hidden h-full w-full object-contain"
+              aria-label="Live camera preview with estimated pose landmarks"
+            ></canvas>
+
+            <div
+              id="camera-empty"
+              class="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
+            >
+              <div class="grid h-16 w-16 place-items-center rounded-2xl bg-indigo-500/10 text-2xl text-indigo-300">
+                <i class="fa-solid fa-video" aria-hidden="true"></i>
+              </div>
+              <h3 class="mt-5 font-semibold">Ready when you are</h3>
+              <p class="mt-2 max-w-sm text-sm leading-6 text-slate-400">
+                Select an exercise, position your camera, and start your session.
+              </p>
+            </div>
+
+            <div
+              id="loading-overlay"
+              class="absolute inset-0 hidden items-center justify-center bg-slate-950/85"
+            >
+              <div class="text-center">
+                <i class="fa-solid fa-circle-notch fa-spin text-3xl text-indigo-300" aria-hidden="true"></i>
+                <p class="mt-4 text-sm font-medium">Starting camera and pose model…</p>
+                <p class="mt-1 text-xs text-slate-400">Please allow camera access.</p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="feedback"
+            aria-live="polite"
+            class="mt-4 rounded-xl border border-slate-700 bg-slate-900/50 px-4 py-3"
+          >
+            <p id="feedback-title" class="text-sm font-semibold text-slate-200">
+              Waiting to start
+            </p>
+            <p id="feedback-detail" class="mt-1 text-xs leading-5 text-slate-400">
+              The counter will first look for the upper position.
+            </p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap gap-2">
+            <button
+              id="finish-set"
+              type="button"
+              disabled
+              class="rounded-xl border border-indigo-500/50 px-4 py-2.5 text-sm font-medium text-indigo-200 hover:bg-indigo-500/10"
+            >
+              <i class="fa-solid fa-flag-checkered mr-1" aria-hidden="true"></i>
+              Finish set
+            </button>
+
+            <button
+              id="finish-session"
+              type="button"
+              disabled
+              class="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+            >
+              <i class="fa-solid fa-stop mr-1" aria-hidden="true"></i>
+              Finish & save
+            </button>
+
+            <button
+              id="discard-session"
+              type="button"
+              disabled
+              class="rounded-xl border border-red-500/30 px-4 py-2.5 text-sm font-medium text-red-300 hover:bg-red-500/10"
+            >
+              Discard session
+            </button>
+          </div>
+        </section>
+
+        <!-- Live metrics -->
+        <section aria-label="Live session metrics" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <article class="panel rounded-2xl p-5">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-400">Current set</p>
+              <i class="fa-solid fa-repeat text-indigo-300" aria-hidden="true"></i>
+            </div>
+            <p id="current-reps" class="mt-4 text-3xl font-bold">0</p>
+            <p id="target-label" class="mt-1 text-xs text-slate-500">Target: 10 reps</p>
+          </article>
+
+          <article class="panel rounded-2xl p-5">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-400">Total reps</p>
+              <i class="fa-solid fa-chart-simple text-cyan-300" aria-hidden="true"></i>
+            </div>
+            <p id="total-reps" class="mt-4 text-3xl font-bold">0</p>
+            <p id="sets-label" class="mt-1 text-xs text-slate-500">0 sets completed</p>
+          </article>
+
+          <article class="panel rounded-2xl p-5">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-400">Joint angle</p>
+              <i class="fa-solid fa-ruler-combined text-violet-300" aria-hidden="true"></i>
+            </div>
+            <p id="angle-value" class="mt-4 text-3xl font-bold">—</p>
+            <p id="angle-label" class="mt-1 text-xs text-slate-500">Estimated knee angle</p>
+          </article>
+
+          <article class="panel rounded-2xl p-5">
+            <div class="flex items-center justify-between">
+              <p class="text-sm text-slate-400">Session time</p>
+              <i class="fa-regular fa-clock text-emerald-300" aria-hidden="true"></i>
+            </div>
+            <p id="timer" class="mt-4 text-3xl font-bold">00:00</p>
+            <p class="mt-1 text-xs text-slate-500">includes rest between sets</p>
+          </article>
+        </section>
+
+        <!-- History -->
+        <section class="panel rounded-2xl p-5 sm:p-6" aria-labelledby="history-title">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+                03 / Reflect
+              </p>
+              <h2 id="history-title" class="mt-2 text-xl font-bold">Session history</h2>
+              <p class="mt-1 text-sm text-slate-400">
+                Summaries saved on this device.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                id="export-history"
+                type="button"
+                disabled
+                class="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
+              >
+                Export CSV
+              </button>
+              <button
+                id="clear-history"
+                type="button"
+                disabled
+                class="rounded-xl border border-red-500/30 px-4 py-2 text-sm text-red-300 hover:bg-red-500/10"
+              >
+                Clear history
+              </button>
+            </div>
+          </div>
+
+          <div id="history-list" class="mt-5 space-y-3"></div>
+
+          <div id="history-empty" class="py-10 text-center text-sm text-slate-500">
+            No saved sessions yet.
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <p class="mt-8 text-center text-xs leading-5 text-slate-500">
+      Camera access requires HTTPS or localhost. Browser storage can be cleared;
+      export your session history if you want a copy.
+    </p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+
+      const DB_NAME = "formflow-history";
+      const DB_STORE = "sessions";
+      const DB_KEY = "history";
+      const MAX_HISTORY = 1000;
+      const POSE_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404";
+
+      const EXERCISES = {
+        squat: {
+          label: "Squat",
+          joint: "knee",
+          lower: 105,
+          upper: 155,
+          left: [23, 25, 27],
+          right: [24, 26, 28]
+        },
+        pushup: {
+          label: "Push-up",
+          joint: "elbow",
+          lower: 95,
+          upper: 155,
+          left: [11, 13, 15],
+          right: [12, 14, 16]
+        }
+      };
+
+      const CONNECTIONS = [
+        [11, 12],
+        [11, 13], [13, 15],
+        [12, 14], [14, 16],
+        [11, 23], [12, 24], [23, 24],
+        [23, 25], [25, 27],
+        [24, 26], [26, 28]
+      ];
+
+      const video = $("#video");
+      const canvas = $("#canvas");
+      const context = canvas.getContext("2d");
+
+      let db = null;
+      let history = [];
+      let saveChain = Promise.resolve();
+
+      let stream = null;
+      let pose = null;
+      let running = false;
+      let starting = false;
+      let frameRequest = null;
+      let timerInterval = null;
+      let generation = 0;
+      let activeSession = null;
+
+      function makeId() {
+        return window.crypto?.randomUUID
+          ? window.crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      }
+
+      function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[character]);
+      }
+
+      function showNotice(message, type = "info") {
+        const target = $("#notice");
+        target.textContent = message;
+        target.className = "mb-5 rounded-xl border px-4 py-3 text-sm";
+
+        if (type === "error") {
+          target.classList.add("border-red-500/40", "bg-red-500/10", "text-red-200");
+        } else if (type === "success") {
+          target.classList.add("border-emerald-500/40", "bg-emerald-500/10", "text-emerald-200");
+        } else {
+          target.classList.add("border-indigo-500/40", "bg-indigo-500/10", "text-indigo-200");
+        }
+      }
+
+      function setCameraStatus(label, active = false) {
+        const container = $("#camera-status");
+        container.replaceChildren();
+
+        const dot = document.createElement("span");
+        dot.className =
+          "h-2 w-2 rounded-full " + (active ? "bg-emerald-400" : "bg-slate-500");
+
+        container.append(dot, document.createTextNode(label));
+      }
+
+      function setFeedback(title, detail, tone = "neutral") {
+        const titleElement = $("#feedback-title");
+        titleElement.textContent = title;
+        $("#feedback-detail").textContent = detail;
+
+        titleElement.className = "text-sm font-semibold " + (
+          tone === "good"
+            ? "text-emerald-300"
+            : tone === "warning"
+              ? "text-amber-300"
+              : "text-slate-200"
+        );
+      }
+
+      function formatDuration(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainder = seconds % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(remainder).padStart(2, "0")}`;
+      }
+
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) {
+            reject(new Error("IndexedDB is not available."));
+            return;
+          }
+
+          const request = indexedDB.open(DB_NAME, 1);
+
+          request.onupgradeneeded = () => {
+            if (!request.result.objectStoreNames.contains(DB_STORE)) {
+              request.result.createObjectStore(DB_STORE);
+            }
+          };
+
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+          request.onblocked = () => reject(new Error("Database access is blocked."));
+        });
+      }
+
+      function readHistory() {
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readonly");
+          const request = transaction.objectStore(DB_STORE).get(DB_KEY);
+
+          request.onsuccess = () => resolve(request.result || []);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      function writeHistory(snapshot) {
+        return new Promise((resolve, reject) => {
+          const transaction = db.transaction(DB_STORE, "readwrite");
+          transaction.objectStore(DB_STORE).put(snapshot, DB_KEY);
+
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+          transaction.onabort = () =>
+            reject(transaction.error || new Error("Save aborted."));
+        });
+      }
+
+      function persistHistory() {
+        if (!db) {
+          showNotice(
+            "Local history storage is unavailable. Export the CSV before leaving this page.",
+            "error"
+          );
+          return;
+        }
+
+        const snapshot = structuredClone(history);
+
+        saveChain = saveChain
+          .catch(() => {})
+          .then(() => writeHistory(snapshot))
+          .catch((error) => {
+            console.error(error);
+            showNotice(
+              "History could not be saved locally. Export the CSV before leaving this page.",
+              "error"
+            );
+          });
+      }
+
+      function validateHistory(data) {
+        if (!Array.isArray(data)) return [];
+
+        return data.slice(0, MAX_HISTORY).filter((session) => {
+          return session &&
+            typeof session.id === "string" &&
+            EXERCISES[session.exercise] &&
+            Number.isFinite(session.startedAt) &&
+            Number.isInteger(session.durationSeconds) &&
+            session.durationSeconds >= 0 &&
+            Array.isArray(session.sets) &&
+            session.sets.every((count) =>
+              Number.isInteger(count) && count >= 0 && count <= 10000
+            );
+        });
+      }
+
+      function renderHistory() {
+        const list = $("#history-list");
+        list.replaceChildren();
+
+        $("#history-empty").classList.toggle("hidden", history.length > 0);
+        $("#export-history").disabled = history.length === 0;
+        $("#clear-history").disabled = history.length === 0;
+
+        history.forEach((session) => {
+          const total = session.sets.reduce((sum, count) => sum + count, 0);
+          const date = new Date(session.startedAt).toLocaleString();
+
+          const item = document.createElement("article");
+
+          item.className =
+            "flex flex-col justify-between gap-3 rounded-xl border border-slate-700 bg-slate-900/40 p-4 sm:flex-row sm:items-center";
+
+          item.innerHTML = `
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="font-semibold">${escapeHTML(EXERCISES[session.exercise].label)}</h3>
+                <span class="rounded-full bg-indigo-500/10 px-2 py-1 text-xs text-indigo-300">
+                  ${total} reps
+                </span>
+              </div>
+              <p class="mt-1 text-xs text-slate-500">${escapeHTML(date)}</p>
+              <p class="mt-2 text-sm text-slate-400">
+                ${session.sets.length} set${session.sets.length === 1 ? "" : "s"}
+                · ${escapeHTML(formatDuration(session.durationSeconds))}
+                · Set reps: ${escapeHTML(session.sets.join(", ") || "none")}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="self-start rounded-lg border border-red-500/30 px-3 py-2 text-xs text-red-300 hover:bg-red-500/10"
+            >
+              Delete
+            </button>
+          `;
+
+          item.querySelector("button").addEventListener("click", () => {
+            if (!window.confirm("Delete this session summary?")) return;
+            history = history.filter((entry) => entry.id !== session.id);
+            renderHistory();
+            persistHistory();
+          });
+
+          list.append(item);
+        });
+      }
+
+      function renderSession() {
+        if (!activeSession) {
+          $("#current-reps").textContent = "0";
+          $("#total-reps").textContent = "0";
+          $("#sets-label").textContent = "0 sets completed";
+          $("#angle-value").textContent = "—";
+          $("#timer").textContent = "00:00";
+          return;
+        }
+
+        const completed = activeSession.sets.reduce((sum, count) => sum + count, 0);
+        const total = completed + activeSession.currentReps;
+
+        $("#current-reps").textContent = activeSession.currentReps;
+        $("#total-reps").textContent = total;
+        $("#sets-label").textContent =
+          `${activeSession.sets.length} set${activeSession.sets.length === 1 ? "" : "s"} completed`;
+        $("#target-label").textContent = `Target: ${activeSession.target} reps`;
+        $("#timer").textContent = formatDuration(
+          Math.max(0, Math.floor((Date.now() - activeSession.startedAt) / 1000))
+        );
+      }
+
+      function setControls(active, loading = false) {
+        $("#start-session").disabled = active || loading;
+        $("#finish-set").disabled = !active;
+        $("#finish-session").disabled = !active;
+        $("#discard-session").disabled = !active;
+
+        for (const id of ["exercise", "target", "side", "lower-angle", "upper-angle"]) {
+          $(`#${id}`).disabled = active || loading;
+        }
+
+        $("#loading-overlay").classList.toggle("hidden", !loading);
+        $("#loading-overlay").classList.toggle("flex", loading);
+      }
+
+      function updateExerciseDefaults() {
+        const config = EXERCISES[$("#exercise").value];
+        $("#lower-angle").value = config.lower;
+        $("#upper-angle").value = config.upper;
+        $("#angle-label").textContent = `Estimated ${config.joint} angle`;
+      }
+
+      $("#exercise").addEventListener("change", updateExerciseDefaults);
+
+      $("#target").addEventListener("input", () => {
+        if (!activeSession) {
+          $("#target-label").textContent =
+            `Target: ${$("#target").value || "—"} reps`;
+        }
+      });
+
+      function angleBetween(a, b, c) {
+        const firstX = a.x - b.x;
+        const firstY = a.y - b.y;
+        const secondX = c.x - b.x;
+        const secondY = c.y - b.y;
+
+        const firstLength = Math.hypot(firstX, firstY);
+        const secondLength = Math.hypot(secondX, secondY);
+
+        if (firstLength < 0.0001 || secondLength < 0.0001) return null;
+
+        const cosine = Math.max(-1, Math.min(
+          1,
+          (firstX * secondX + firstY * secondY) / (firstLength * secondLength)
+        ));
+
+        return Math.acos(cosine) * 180 / Math.PI;
+      }
+
+      function sideConfidence(landmarks, indices) {
+        return Math.min(...indices.map((index) =>
+          Number.isFinite(landmarks[index]?.visibility)
+            ? landmarks[index].visibility
+            : 0
+        ));
+      }
+
+      function chooseSide(landmarks, config, requested) {
+        const leftConfidence = sideConfidence(landmarks, config.left);
+        const rightConfidence = sideConfidence(landmarks, config.right);
+
+        if (requested === "left") {
+          return { side: "left", confidence: leftConfidence, indices: config.left };
+        }
+
+        if (requested === "right") {
+          return { side: "right", confidence: rightConfidence, indices: config.right };
+        }
+
+        if (leftConfidence >= rightConfidence) {
+          return { side: "left", confidence: leftConfidence, indices: config.left };
+        }
+
+        return { side: "right", confidence: rightConfidence, indices: config.right };
+      }
+
+      function resetCounterPhase() {
+        if (!activeSession) return;
+        activeSession.phase = "seek-top";
+        activeSession.stableFrames = 0;
+      }
+
+      function drawPose(results) {
+        if (!results.image) return;
+
+        const width = results.image.width || video.videoWidth;
+        const height = results.image.height || video.videoHeight;
+
+        if (!width || !height) return;
+
+        canvas.width = width;
+        canvas.height = height;
+
+        context.save();
+
+        if ($("#mirror").checked) {
+          context.translate(width, 0);
+          context.scale(-1, 1);
+        }
+
+        context.drawImage(results.image, 0, 0, width, height);
+
+        const landmarks = results.poseLandmarks;
+
+        if (landmarks) {
+          context.lineWidth = Math.max(3, width / 250);
+          context.strokeStyle = "rgba(103,232,249,.9)";
+
+          CONNECTIONS.forEach(([start, end]) => {
+            const a = landmarks[start];
+            const b = landmarks[end];
+
+            if (
+              !a || !b ||
+              (a.visibility ?? 0) < 0.45 ||
+              (b.visibility ?? 0) < 0.45
+            ) {
+              return;
+            }
+
+            context.beginPath();
+            context.moveTo(a.x * width, a.y * height);
+            context.lineTo(b.x * width, b.y * height);
+            context.stroke();
+          });
+
+          landmarks.forEach((point, index) => {
+            if (
+              index < 11 ||
+              index > 28 ||
+              (point.visibility ?? 0) < 0.45
+            ) {
+              return;
+            }
+
+            context.beginPath();
+            context.arc(point.x * width, point.y * height, Math.max(4, width / 150), 0, Math.PI * 2);
+            context.fillStyle = "#a5b4fc";
+            context.fill();
+          });
+        }
+
+        context.restore();
+      }
+
+      function processPose(results) {
+        if (!running || !activeSession) return;
+
+        drawPose(results);
+
+        const landmarks = results.poseLandmarks;
+        const config = EXERCISES[activeSession.exercise];
+
+        if (!landmarks) {
+          handleTrackingLoss();
+          return;
+        }
+
+        const selected = chooseSide(landmarks, config, activeSession.side);
+
+        if (selected.confidence < 0.55) {
+          handleTrackingLoss();
+          return;
+        }
+
+        if (
+          activeSession.trackedSide &&
+          activeSession.trackedSide !== selected.side
+        ) {
+          resetCounterPhase();
+        }
+
+        activeSession.trackedSide = selected.side;
+        activeSession.lostFrames = 0;
+
+        const points = selected.indices.map((index) => landmarks[index]);
+
+        // Scale normalized x coordinates to match the image aspect ratio.
+        const aspect = canvas.width / canvas.height;
+        const adjusted = points.map((point) => ({
+          x: point.x * aspect,
+          y: point.y
+        }));
+
+        const angle = angleBetween(adjusted[0], adjusted[1], adjusted[2]);
+
+        if (angle === null) {
+          handleTrackingLoss();
+          return;
+        }
+
+        $("#angle-value").textContent = `${Math.round(angle)}°`;
+        $("#angle-label").textContent =
+          `Estimated ${selected.side} ${config.joint} angle`;
+
+        const session = activeSession;
+
+        if (session.phase === "seek-top") {
+          if (angle >= session.upper) {
+            session.stableFrames++;
+          } else {
+            session.stableFrames = 0;
+          }
+
+          setFeedback(
+            "Find your upper position",
+            `The counter needs a stable angle at or above ${session.upper}° before it can track a rep.`
+          );
+
+          if (session.stableFrames >= 3) {
+            session.phase = "ready";
+            session.stableFrames = 0;
+            setFeedback(
+              "Ready",
+              `Move toward the lower threshold of ${session.lower}° when comfortable.`,
+              "good"
+            );
+          }
+
+          return;
+        }
+
+        if (session.phase === "ready") {
+          if (angle <= session.lower) {
+            session.stableFrames++;
+          } else {
+            session.stableFrames = 0;
+          }
+
+          setFeedback(
+            "Ready for a repetition",
+            `Tracking your ${selected.side} ${config.joint}. Move toward the lower threshold when comfortable.`
+          );
+
+          if (session.stableFrames >= 3) {
+            session.phase = "down";
+            session.stableFrames = 0;
+            setFeedback(
+              "Lower threshold detected",
+              `Return toward the upper threshold of ${session.upper}° to complete the count.`,
+              "good"
+            );
+          }
+
+          return;
+        }
+
+        if (session.phase === "down") {
+          if (angle >= session.upper) {
+            session.stableFrames++;
+          } else {
+            session.stableFrames = 0;
+          }
+
+          setFeedback(
+            "Return to the upper position",
+            `The counter is waiting for an angle at or above ${session.upper}°.`
+          );
+
+          if (session.stableFrames >= 3) {
+            session.currentReps++;
+            session.phase = "ready";
+            session.stableFrames = 0;
+            renderSession();
+
+            setFeedback(
+              "Rep counted",
+              `${session.currentReps} rep${session.currentReps === 1 ? "" : "s"} in this set.`,
+              "good"
+            );
+          }
+        }
+      }
+
+      function handleTrackingLoss() {
+        if (!activeSession) return;
+
+        activeSession.lostFrames++;
+        $("#angle-value").textContent = "—";
+
+        if (activeSession.lostFrames >= 15) {
+          resetCounterPhase();
+          activeSession.trackedSide = null;
+        }
+
+        setFeedback(
+          "Tracking uncertain",
+          "Move into view and make sure the relevant joints are visible. The counter may reset its current movement phase.",
+          "warning"
+        );
+      }
+
+      async function frameLoop(token) {
+        if (!running || token !== generation || !pose) return;
+
+        try {
+          if (video.readyState >= 2) {
+            await pose.send({ image: video });
+          }
+
+          if (running && token === generation) {
+            frameRequest = requestAnimationFrame(() => frameLoop(token));
+          }
+        } catch (error) {
+          console.error(error);
+          showNotice(
+            `Pose tracking stopped: ${error.message || "Unexpected model error."} ` +
+            "You can save or discard the session.",
+            "error"
+          );
+
+          running = false;
+          setCameraStatus("Tracking stopped");
+          setFeedback(
+            "Tracking stopped",
+            "Finish and save the session, or discard it."
+          );
+        }
+      }
+
+      async function stopCamera() {
+        generation++;
+        running = false;
+
+        if (frameRequest !== null) {
+          cancelAnimationFrame(frameRequest);
+          frameRequest = null;
+        }
+
+        if (timerInterval !== null) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop());
+          stream = null;
+        }
+
+        video.srcObject = null;
+
+        if (pose) {
+          try {
+            await pose.close();
+          } catch (error) {
+            console.error(error);
+          }
+          pose = null;
+        }
+
+        canvas.classList.add("hidden");
+        $("#camera-empty").classList.remove("hidden");
+        setCameraStatus("Camera off");
+      }
+
+      $("#start-session").addEventListener("click", async () => {
+        if (running || starting) return;
+
+        const exercise = $("#exercise").value;
+        const target = Number($("#target").value);
+        const lower = Number($("#lower-angle").value);
+        const upper = Number($("#upper-angle").value);
+
+        if (!EXERCISES[exercise]) {
+          showNotice("Choose a supported exercise.", "error");
+          return;
+        }
+
+        if (!Number.isInteger(target) || target < 1 || target > 100) {
+          showNotice("Target reps must be a whole number between 1 and 100.", "error");
+          return;
+        }
+
+        if (
+          !Number.isInteger(lower) ||
+          !Number.isInteger(upper) ||
+          lower < 50 ||
+          lower > 140 ||
+          upper < 100 ||
+          upper > 180 ||
+          upper < lower + 15
+        ) {
+          showNotice(
+            "Choose valid thresholds with the upper angle at least 15° above the lower angle.",
+            "error"
+          );
+          return;
+        }
+
+        if (!window.Pose) {
+          showNotice(
+            "The pose library did not load. Check your connection and reload the page.",
+            "error"
+          );
+          return;
+        }
+
+        if (!navigator.mediaDevices?.getUserMedia) {
+          showNotice(
+            "Camera access is unavailable. Use HTTPS or localhost in a supported browser.",
+            "error"
+          );
+          return;
+        }
+
+        starting = true;
+        setControls(false, true);
+        setCameraStatus("Starting camera");
+
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: "user",
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          });
+
+          video.srcObject = stream;
+          await video.play();
+
+          pose = new window.Pose({
+            locateFile: (file) => `${POSE_CDN}/${file}`
+          });
+
+          pose.setOptions({
+            modelComplexity: 1,
+            smoothLandmarks: true,
+            enableSegmentation: false,
+            minDetectionConfidence: 0.5,
+            minTrackingConfidence: 0.5
+          });
+
+          pose.onResults(processPose);
+
+          activeSession = {
+            id: makeId(),
+            exercise,
+            target,
+            side: $("#side").value,
+            lower,
+            upper,
+            startedAt: Date.now(),
+            sets: [],
+            currentReps: 0,
+            phase: "seek-top",
+            stableFrames: 0,
+            lostFrames: 0,
+            trackedSide: null
+          };
+
+          running = true;
+          generation++;
+          const token = generation;
+
+          $("#camera-empty").classList.add("hidden");
+          canvas.classList.remove("hidden");
+          setCameraStatus("Camera active", true);
+          setControls(true);
+          renderSession();
+
+          timerInterval = setInterval(renderSession, 1000);
+          frameLoop(token);
+
+          showNotice(
+            "Session started. The pose model may take a moment to load on the first frame.",
+            "success"
+          );
+        } catch (error) {
+          await stopCamera();
+          activeSession = null;
+          renderSession();
+          setControls(false);
+
+          showNotice(
+            `Could not start the session: ${error.message || "Camera access failed."}`,
+            "error"
+          );
+        } finally {
+          starting = false;
+          $("#loading-overlay").classList.add("hidden");
+          $("#loading-overlay").classList.remove("flex");
+        }
+      });
+
+      $("#finish-set").addEventListener("click", () => {
+        if (!activeSession) return;
+
+        if (activeSession.currentReps === 0) {
+          showNotice("Complete at least one counted rep before finishing a set.", "info");
+          return;
+        }
+
+        activeSession.sets.push(activeSession.currentReps);
+        activeSession.currentReps = 0;
+        resetCounterPhase();
+        renderSession();
+
+        setFeedback(
+          "Set saved",
+          "Rest if you need to. The counter will look for the upper position again.",
+          "good"
+        );
+      });
+
+      $("#finish-session").addEventListener("click", async () => {
+        if (!activeSession) return;
+
+        const finished = activeSession;
+
+        if (finished.currentReps > 0) {
+          finished.sets.push(finished.currentReps);
+        }
+
+        const summary = {
+          id: finished.id,
+          exercise: finished.exercise,
+          startedAt: finished.startedAt,
+          durationSeconds: Math.max(
+            0,
+            Math.floor((Date.now() - finished.startedAt) / 1000)
+          ),
+          sets: finished.sets,
+          target: finished.target,
+          lower: finished.lower,
+          upper: finished.upper
+        };
+
+        await stopCamera();
+
+        history.unshift(summary);
+        history = history.slice(0, MAX_HISTORY);
+        activeSession = null;
+
+        renderSession();
+        renderHistory();
+        setControls(false);
+        persistHistory();
+
+        setFeedback(
+          "Session complete",
+          "Your session summary has been added to history.",
+          "good"
+        );
+
+        showNotice("Session finished and summary added to history.", "success");
+      });
+
+      $("#discard-session").addEventListener("click", async () => {
+        if (!activeSession) return;
+        if (!window.confirm("Discard this session without saving its summary?")) return;
+
+        await stopCamera();
+        activeSession = null;
+
+        renderSession();
+        setControls(false);
+        setFeedback(
+          "Waiting to start",
+          "The counter will first look for the upper position."
+        );
+
+        showNotice("Session discarded.", "info");
+      });
+
+      function csvCell(value) {
+        let text = value === null || value === undefined ? "" : String(value);
+
+        if (/^[\s]*[=+\-@\t\r]/.test(text)) {
+          text = "'" + text;
+        }
+
+        return `"${text.replace(/"/g, '""')}"`;
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      $("#export-history").addEventListener("click", () => {
+        const rows = [
+          [
+            "Started at",
+            "Exercise",
+            "Duration seconds",
+            "Total reps",
+            "Set reps",
+            "Target reps",
+            "Lower threshold",
+            "Upper threshold"
+          ],
+          ...history.map((session) => [
+            new Date(session.startedAt).toISOString(),
+            EXERCISES[session.exercise].label,
+            session.durationSeconds,
+            session.sets.reduce((sum, count) => sum + count, 0),
+            session.sets.join("; "),
+            session.target ?? "",
+            session.lower ?? "",
+            session.upper ?? ""
+          ])
+        ];
+
+        const csv = rows
+          .map((row) => row.map(csvCell).join(","))
+          .join("\r\n");
+
+        downloadBlob(
+          new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }),
+          "formflow-history.csv"
+        );
+      });
+
+      $("#clear-history").addEventListener("click", () => {
+        if (!window.confirm("Delete all saved session summaries on this device?")) return;
+        history = [];
+        renderHistory();
+        persistHistory();
+        showNotice("Session history cleared.", "success");
+      });
+
+      window.addEventListener("pagehide", () => {
+        if (stream) {
+          stream.getTracks().forEach((track) => track.stop());
+        }
+      });
+
+      async function initialize() {
+        updateExerciseDefaults();
+        renderSession();
+        renderHistory();
+
+        try {
+          db = await openDatabase();
+          history = validateHistory(await readHistory());
+          renderHistory();
+        } catch (error) {
+          console.error(error);
+          db = null;
+          showNotice(
+            "Local history storage is unavailable. Sessions can still run, but export the CSV before leaving.",
+            "error"
+          );
+        } finally {
+          $("#start-session").disabled = false;
+        }
+      }
+
+      initialize();
+    })();
+  </script>
+</body>
+</html>

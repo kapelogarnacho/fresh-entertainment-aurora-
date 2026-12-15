@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Sovereign Circle — Private Wealth Club</title>
+<style>
+:root{
+  --bg:#07080b; --bg2:#0d0f14; --card:#12151c; --line:#232834;
+  --gold:#d4af37; --gold2:#f3d98a; --gold3:#8a6d1d;
+  --txt:#e9e6dd; --mut:#9a9ca5; --green:#4fd18b; --red:#ff6b6b; --amber:#ffb84d;
+  --serif: "Didot","Bodoni MT","Playfair Display",Georgia,"Times New Roman",serif;
+  --sans: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.6;overflow-x:hidden}
+a{color:var(--gold2);text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.gold{color:var(--gold)}
+.serif{font-family:var(--serif)}
+.mut{color:var(--mut)}
+small,.small{font-size:.8rem}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(7,8,11,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.25rem;letter-spacing:.08em}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:22px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase}
+.links a{color:var(--mut);transition:.2s}
+.links a:hover{color:var(--gold2)}
+.btn{display:inline-block;padding:12px 26px;border:1px solid var(--gold);color:#0a0a0a;background:linear-gradient(135deg,var(--gold2),var(--gold) 50%,var(--gold3));font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:.8rem;cursor:pointer;border-radius:2px;transition:.25s}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--gold2)}
+@media(max-width:900px){.links{display:none}}
+
+/* HERO */
+.hero{position:relative;padding:110px 0 90px;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(ellipse 60% 50% at 75% 20%,rgba(212,175,55,.18),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 10% 90%,rgba(212,175,55,.08),transparent 70%)}
+.hero .grid-lines{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.18;mask-image:radial-gradient(ellipse at center,black 20%,transparent 75%)}
+.hero .wrap{position:relative}
+.eyebrow{font-size:.75rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gold)}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,6vw,5rem);line-height:1.05;margin:18px 0 22px;max-width:900px}
+.hero h1 em{font-style:italic;background:linear-gradient(120deg,var(--gold2),var(--gold),var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:1.15rem;color:var(--mut);max-width:640px;margin-bottom:34px}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap}
+.ticker{margin-top:70px;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:rgba(18,21,28,.6)}
+.ticker div{padding:22px;border-right:1px solid var(--line)}
+.ticker div:last-child{border-right:none}
+.ticker b{display:block;font-family:var(--serif);font-size:2rem;color:var(--gold2);font-weight:400}
+.ticker span{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+@media(max-width:800px){.ticker{grid-template-columns:1fr 1fr}.ticker div:nth-child(2){border-right:none}.ticker div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+/* SECTIONS */
+section{padding:90px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--bg2)}
+.sh{margin-bottom:44px;max-width:780px}
+.sh h2{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,4vw,3rem);line-height:1.1;margin:12px 0 14px}
+.sh p{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);padding:28px;border-radius:4px;position:relative}
+.card.glow{border-color:rgba(212,175,55,.45);box-shadow:0 0 0 1px rgba(212,175,55,.1),0 20px 60px -20px rgba(212,175,55,.25)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+@media(max-width:950px){.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.tag{display:inline-block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border:1px solid var(--line);border-radius:20px;color:var(--mut)}
+.tag.g{border-color:var(--gold3);color:var(--gold2)}
+.src{font-size:.72rem;color:#6d707a;margin-top:10px}
+.src a{color:#8f8a76;text-decoration:underline}
+
+/* TIERS */
+.tier h3{font-family:var(--serif);font-size:1.7rem;font-weight:400;margin:10px 0 4px}
+.tier .req{color:var(--gold2);font-size:.95rem;margin-bottom:16px}
+.tier ul{list-style:none;font-size:.92rem}
+.tier li{padding:8px 0;border-top:1px solid var(--line);color:#cfccc3}
+.tier li:before{content:"◆";color:var(--gold);font-size:.6rem;margin-right:10px;vertical-align:middle}
+.tier .badge{position:absolute;top:-11px;right:20px;background:var(--gold);color:#000;font-size:.65rem;font-weight:700;letter-spacing:.12em;padding:4px 10px;text-transform:uppercase}
+
+/* STATS */
+.stat b{font-family:var(--serif);font-weight:400;font-size:2.4rem;color:var(--gold2);display:block;line-height:1.1}
+.stat .lbl{font-size:.85rem;color:var(--txt);margin-top:6px}
+.stat .sub{font-size:.75rem;color:var(--mut)}
+.bar-row{display:grid;grid-template-columns:150px 1fr 90px;gap:12px;align-items:center;margin:10px 0;font-size:.85rem}
+.bar{height:14px;background:#1b1f29;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold3),var(--gold),var(--gold2));transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.bar-row .v{text-align:right;color:var(--gold2);font-variant-numeric:tabular-nums}
+@media(max-width:600px){.bar-row{grid-template-columns:100px 1fr 70px;font-size:.75rem}}
+
+/* PYRAMID */
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.pyr div{text-align:center;padding:12px 6px;font-size:.8rem;color:#000;font-weight:600;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}
+.pyr-legend{display:grid;grid-template-columns:1fr auto auto;gap:6px 16px;font-size:.82rem;margin-top:16px}
+.pyr-legend .h{color:var(--mut);text-transform:uppercase;font-size:.7rem;letter-spacing:.1em}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);padding:10px;border-bottom:1px solid var(--line);font-weight:500}
+td{padding:11px 10px;border-bottom:1px solid var(--line)}
+td.n{color:var(--gold2);font-variant-numeric:tabular-nums;text-align:right}
+tr:hover td{background:rgba(212,175,55,.04)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:28px;flex-wrap:wrap}
+.tabs button{background:none;border:none;color:var(--mut);padding:12px 18px;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent;font-family:inherit}
+.tabs button.on{color:var(--gold2);border-bottom-color:var(--gold)}
+.pane{display:none}.pane.on{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* AGENDA */
+.timeline{position:relative;padding-left:28px}
+.timeline:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--gold),var(--gold3),transparent)}
+.ti{position:relative;margin-bottom:22px}
+.ti:before{content:"";position:absolute;left:-27px;top:6px;width:11px;height:11px;border:2px solid var(--gold);background:var(--bg);transform:rotate(45deg)}
+.ti .t{font-size:.75rem;color:var(--gold);letter-spacing:.12em;text-transform:uppercase}
+.ti h4{font-family:var(--serif);font-weight:400;font-size:1.2rem;margin:2px 0}
+.ti p{font-size:.88rem;color:var(--mut)}
+.qcard .q{font-family:var(--serif);font-size:3rem;color:var(--gold3);line-height:1}
+.qcard h4{font-family:var(--serif);font-weight:400;font-size:1.3rem;margin:6px 0}
+.qcard .where{font-size:.78rem;color:var(--gold2);letter-spacing:.06em;margin-bottom:10px}
+.qcard ul{font-size:.86rem;color:#cfccc3;padding-left:18px}
+
+/* OPPORTUNITIES */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.filters button{background:var(--card);border:1px solid var(--line);color:var(--mut);padding:8px 16px;border-radius:20px;font-size:.8rem;cursor:pointer;font-family:inherit}
+.filters button.on{border-color:var(--gold);color:var(--gold2)}
+.opp h3{font-family:var(--serif);font-weight:400;font-size:1.35rem;margin:12px 0 8px;line-height:1.2}
+.opp p{font-size:.88rem;color:#c5c2b9}
+.opp .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.78rem}
+.opp .meta span{color:var(--mut);display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.1em}
+.risk{display:inline-flex;gap:3px;vertical-align:middle}
+.risk i{width:14px;height:5px;background:#2a2f3b;display:block}
+.risk.r1 i:nth-child(-n+1),.risk.r2 i:nth-child(-n+2){background:var(--green)}
+.risk.r3 i:nth-child(-n+3){background:var(--amber)}
+.risk.r4 i:nth-child(-n+4),.risk.r5 i:nth-child(-n+5){background:var(--red)}
+.opp .size{position:absolute;top:22px;right:22px;font-family:var(--serif);font-size:1.6rem;color:var(--gold3)}
+
+/* GUIDES accordion */
+.acc{border:1px solid var(--line);margin-bottom:10px;background:var(--card);border-radius:4px}
+.acc summary{list-style:none;cursor:pointer;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary h4{font-family:var(--serif);font-weight:400;font-size:1.25rem}
+.acc summary .num{font-family:var(--serif);color:var(--gold);font-size:1rem;margin-right:14px}
+.acc summary .pl{color:var(--gold);font-size:1.4rem;transition:.3s}
+.acc[open] summary .pl{transform:rotate(45deg)}
+.acc .body{padding:0 24px 24px;color:#cfccc3;font-size:.92rem}
+.acc .body ol,.acc .body ul{padding-left:20px}
+.acc .body li{margin:7px 0}
+.acc .body b{color:var(--gold2);font-weight:500}
+
+/* FACTS */
+.fact{border-left:2px solid var(--gold);padding:6px 0 6px 20px}
+.fact .big{font-family:var(--serif);font-size:1.9rem;color:var(--gold2);line-height:1.1}
+.fact p{font-size:.88rem;color:#c5c2b9;margin-top:6px}
+
+/* CALC */
+.calc label{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin:16px 0 6px}
+.calc input[type=range]{width:100%;accent-color:var(--gold)}
+.calc .val{float:right;color:var(--gold2);font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:0;font-size:.9rem}
+.out b{font-family:var(--serif);font-weight:400;font-size:3rem;color:var(--gold2);display:block;line-height:1}
+.milestones{margin-top:20px}
+.milestones div{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:.9rem}
+.milestones div span:last-child{color:var(--gold2)}
+.cur{display:inline-flex;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.cur button{background:none;border:none;color:var(--mut);padding:6px 14px;cursor:pointer;font-family:inherit;font-size:.8rem}
+.cur button.on{background:var(--gold);color:#000}
+#chart{width:100%;height:220px;margin-top:20px}
+
+/* RED FLAGS */
+.flag{display:flex;gap:14px;align-items:flex-start}
+.flag .x{flex:none;width:30px;height:30px;border:1px solid var(--red);color:var(--red);display:grid;place-items:center;font-weight:700;border-radius:50%}
+.flag h4{font-size:1rem;margin-bottom:2px}
+.flag p{font-size:.85rem;color:var(--mut)}
+
+/* FORM */
+form .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:650px){form .row{grid-template-columns:1fr}}
+form label{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin:14px 0 6px}
+form input,form select,form textarea{width:100%;background:#0b0d12;border:1px solid var(--line);color:var(--txt);padding:12px 14px;font-family:inherit;font-size:.95rem;border-radius:2px}
+form input:focus,form select:focus,form textarea:focus{outline:none;border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;text-transform:none;letter-spacing:0;font-size:.85rem;color:var(--txt);border:1px solid var(--line);padding:7px 14px;border-radius:20px;cursor:pointer}
+.chips input{display:none}
+.chips input:checked+span{color:var(--gold2)}
+.chips label:has(input:checked){border-color:var(--gold)}
+#ok{display:none;text-align:center;padding:40px}
+
+footer{padding:50px 0;font-size:.78rem;color:#6d707a}
+footer p{margin-bottom:10px;max-width:900px}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">
+      <svg viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d98a"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#8a6d1d"/></linearGradient></defs><path d="M20 2 L38 20 L20 38 L2 20 Z" fill="none" stroke="url(#lg)" stroke-width="2"/><path d="M20 10 L30 20 L20 30 L10 20 Z" fill="url(#lg)"/></svg>
+      <span>THE SOVEREIGN <span class="gold">CIRCLE</span></span>
+    </div>
+    <div class="links">
+      <a href="#tiers">Membership</a><a href="#stats">Wealth Intel</a><a href="#exposed">Exposed</a><a href="#agenda">Agenda</a><a href="#opps">Opportunities</a><a href="#guides">Guides</a><a href="#facts">Facts</a>
+    </div>
+    <a class="btn" href="#apply">Apply</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="grid-lines"></div>
+  <div class="wrap">
+    <div class="eyebrow">Private Wealth Club · Nairobi · Est. 2026</div>
+    <h1>Where serious capital<br>meets <em>serious opportunity.</em></h1>
+    <p class="lead">An invitation-only circle for founders, investors and family-office principals. Hard data on where global wealth sits, curated mega-opportunities, and a quarterly agenda built to compound multi-million balance sheets.</p>
+    <div class="ctas">
+      <a class="btn" href="#apply">Request Invitation</a>
+      <a class="btn ghost" href="#stats">View Wealth Intelligence</a>
+    </div>
+    <div class="ticker">
+      <div><b data-count="20.1" data-prefix="$" data-suffix="T" data-dec="1">$0T</b><span>Billionaire wealth, 2026</span></div>
+      <div><b data-count="3428">0</b><span>Billionaires worldwide</span></div>
+      <div><b data-count="57.5" data-suffix="M" data-dec="1">0M</b><span>US$ millionaires</span></div>
+      <div><b data-count="83" data-prefix="$" data-suffix="T">$0T</b><span>Great Wealth Transfer</span></div>
+    </div>
+    <div class="src">Sources: Forbes World's Billionaires 2026 · UBS Global Wealth Report 2026 · UBS Global Next Generation Report 2026</div>
+  </div>
+</header>
+
+<!-- TIERS -->
+<section id="tiers">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="eyebrow">Membership</div>
+      <h2>Three tiers. One standard: <span class="gold">verified wealth.</span></h2>
+      <p>Tiers mirror the thresholds used by the world's leading wealth researchers. Net worth is verified by an independent auditor or private bank letter before admission.</p>
+    </div>
+    <div class="g3">
+      <div class="card tier reveal">
+        <span class="tag">Tier I</span>
+        <h3>Gold</h3>
+        <div class="req">US$1M+ investable assets (HNWI)</div>
+        <ul>
+          <li>Monthly Capital Roundtable</li>
+          <li>Quarterly Wealth Intelligence briefing</li>
+          <li>Access to vetted co-investment deal flow</li>
+          <li>Wealth Playbook library &amp; templates</li>
+          <li>Peer group of 12 (curated by sector)</li>
+        </ul>
+      </div>
+      <div class="card tier glow reveal">
+        <span class="badge">Most Selected</span>
+        <span class="tag g">Tier II</span>
+        <h3>Platinum</h3>
+        <div class="req">US$30M+ net worth (UHNWI)</div>
+        <ul>
+          <li>Everything in Gold</li>
+          <li>Lead-investor seats on club syndicates</li>
+          <li>Family Legacy Retreat (2 family members)</li>
+          <li>Private sessions: tax, trusts, succession</li>
+          <li>Dedicated relationship director</li>
+        </ul>
+      </div>
+      <div class="card tier reveal">
+        <span class="tag">Tier III</span>
+        <h3>Sovereign</h3>
+        <div class="req">US$100M+ net worth (Centi-millionaire)</div>
+        <ul>
+          <li>Everything in Platinum</li>
+          <li>Proprietary &amp; off-market mega-deals</li>
+          <li>Family-office build-out advisory</li>
+          <li>Sovereign &amp; DFI co-investment tables</li>
+          <li>Board &amp; policy-level introductions</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats" class="alt">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="eyebrow">Wealth Intelligence · 2026</div>
+      <h2>The numbers behind <span class="gold">global fortune.</span></h2>
+      <p>The latest verified figures from Forbes, UBS, Capgemini and Henley &amp; Partners. Know exactly where the money is, how fast it is growing, and who holds it.</p>
+    </div>
+
+    <div class="g4 reveal" style="margin-bottom:22px">
+      <div class="card stat"><b data-count="98.3" data-prefix="$" data-suffix="T" data-dec="1">$0</b><div class="lbl">HNWI investable wealth</div><div class="sub">+8.7% in 2025, biggest jump since 2018</div></div>
+      <div class="card stat"><b data-count="25.3" data-suffix="M" data-dec="1">0</b><div class="lbl">HNWIs ($1M+ investable)</div><div class="sub">~2 million added in 2025</div></div>
+      <div class="card stat"><b data-count="250" data-suffix="K">0</b><div class="lbl">UHNWIs ($30M+)</div><div class="sub">+9.4%, fastest-growing segment</div></div>
+      <div class="card stat"><b data-count="2600" data-suffix="+">0</b><div class="lbl">New millionaires per day</div><div class="sub">~1 million minted in 2025</div></div>
+    </div>
+    <div class="src reveal" style="margin:-10px 0 30px">Capgemini World Wealth Report 2026 · UBS Global Wealth Report 2026</div>
+
+    <div class="tabs reveal" data-tabs="st">
+      <button class="on" data-p="st1">Top 10 Billionaires</button>
+      <button data-p="st2">Billionaire Nations</button>
+      <button data-p="st3">Africa &amp; Kenya</button>
+      <button data-p="st4">Millionaire Growth 2025</button>
+    </div>
+
+    <div class="pane on" id="st1">
+      <div class="card">
+        <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:6px">World's richest people · Forbes 2026</h3>
+        <p class="mut small" style="margin-bottom:18px">Net worth in US$ billions, as of 1 March 2026. Every one of the top 10 built or owns founder equity.</p>
+        <div id="top10"></div>
+        <div class="src">Source: <a href="https://en.wikipedia.org/wiki/The_World's_Billionaires" target="_blank">Forbes World's Billionaires 2026 (via Wikipedia)</a></div>
+      </div>
+    </div>
+    <div class="pane" id="st2">
+      <div class="g2">
+        <div class="card">
+          <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:18px">Billionaires by country · 2026</h3>
+          <div id="nations"></div>
+          <div class="src">Forbes 2026. Mainland China 539; incl. Hong Kong ≈ 610.</div>
+        </div>
+        <div class="card">
+          <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:18px">The billionaire boom</h3>
+          <table>
+            <tr><th>Forbes list</th><th style="text-align:right">Billionaires</th><th style="text-align:right">Combined</th></tr>
+            <tr><td>2018</td><td class="n">2,208</td><td class="n">$9.1T</td></tr>
+            <tr><td>2024</td><td class="n">2,781</td><td class="n">$14.2T</td></tr>
+            <tr><td>2025</td><td class="n">3,028</td><td class="n">$16.1T</td></tr>
+            <tr><td><b>2026</b></td><td class="n"><b>3,428</b></td><td class="n"><b>$20.1T</b></td></tr>
+          </table>
+          <p class="small mut" style="margin-top:16px">20 people now hold 12-figure fortunes worth <span class="gold">$3.8T</span> combined — 0.5% of billionaires controlling nearly a fifth of all billionaire wealth.</p>
+          <div class="src"><a href="https://theonlinecitizen.com/2026/03/12/forbes-billionaires-list-hits-record-3-428-as-combined-wealth-tops-us-20-trillion" target="_blank">Forbes 2026 coverage</a></div>
+        </div>
+      </div>
+    </div>
+    <div class="pane" id="st3">
+      <div class="g2">
+        <div class="card">
+          <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:6px">Africa's richest · Forbes 2026</h3>
+          <p class="mut small" style="margin-bottom:14px">23 African billionaires worth $126.7B, up 21% on 2025.</p>
+          <table>
+            <tr><th>#</th><th>Name</th><th>Country</th><th style="text-align:right">US$</th></tr>
+            <tr><td>1</td><td>Aliko Dangote</td><td>Nigeria</td><td class="n">28.5B</td></tr>
+            <tr><td>2</td><td>Johann Rupert &amp; family</td><td>South Africa</td><td class="n">16.1B</td></tr>
+            <tr><td>3</td><td>Abdulsamad Rabiu</td><td>Nigeria</td><td class="n">11.2B</td></tr>
+            <tr><td>4</td><td>Nicky Oppenheimer &amp; family</td><td>South Africa</td><td class="n">10.6B</td></tr>
+            <tr><td>5</td><td>Nassef Sawiris</td><td>Egypt</td><td class="n">9.6B</td></tr>
+            <tr><td>6</td><td>Mike Adenuga</td><td>Nigeria</td><td class="n">6.5B</td></tr>
+            <tr><td>7</td><td>Naguib Sawiris</td><td>Egypt</td><td class="n">5.6B</td></tr>
+          </table>
+          <div class="src"><a href="https://www.forbes.com/lists/africa-billionaires/" target="_blank">Forbes: Africa's Richest People 2026</a></div>
+        </div>
+        <div class="card">
+          <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:6px">Kenya &amp; Nairobi wealth map</h3>
+          <p class="mut small" style="margin-bottom:14px">Dollar millionaires by country — Africa's "Big 5" + Kenya's position.</p>
+          <div id="africa"></div>
+          <div class="g2" style="margin-top:18px;gap:12px">
+            <div class="stat"><b style="font-size:1.8rem">4,200</b><div class="sub">Nairobi millionaires · 4th richest African city</div></div>
+            <div class="stat"><b style="font-size:1.8rem">47%</b><div class="sub">Share of Kenya's private wealth held in Nairobi</div></div>
+            <div class="stat"><b style="font-size:1.8rem">16</b><div class="sub">Kenyan centi-millionaires ($100M+), 10 in Nairobi</div></div>
+            <div class="stat"><b style="font-size:1.8rem">+65%</b><div class="sub">Projected African millionaire growth to 2035</div></div>
+          </div>
+          <div class="src"><a href="https://www.henleyglobal.com/newsroom/press-releases/africa-wealth-report-2025" target="_blank">Henley &amp; Partners Africa Wealth Report 2025</a> (data to June 2025)</div>
+        </div>
+      </div>
+    </div>
+    <div class="pane" id="st4">
+      <div class="card">
+        <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:6px">Where millionaires were made in 2025</h3>
+        <p class="mut small" style="margin-bottom:18px">New HNWIs ($1M+ investable assets) added during 2025.</p>
+        <div id="growth"></div>
+        <p class="small mut" style="margin-top:14px">Regional HNWI population growth: Asia-Pacific +9.4% · North America +9.1% · Europe +6.5% · Africa +4.1% · Latin America +0.3%.</p>
+        <div class="src"><a href="https://www.fortuneindia.com/business-news/global-millionaire-population-rises-by-nearly-20-lakhs-in-2025-as-equity-markets-boost-wealth-capgemini-report/141340" target="_blank">Capgemini World Wealth Report 2026</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPOSED -->
+<section id="exposed">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="eyebrow">Wealth Exposed</div>
+      <h2>Where the multi-millions <span class="gold">really sit.</span></h2>
+      <p>Strip away the headlines and the structure of global wealth is brutally clear: a thin top layer owns almost half of everything — and it got there through ownership, not income.</p>
+    </div>
+    <div class="g2">
+      <div class="card reveal">
+        <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:14px">The Global Wealth Pyramid · 2025</h3>
+        <div class="pyr">
+          <div style="width:22%;background:linear-gradient(90deg,#f3d98a,#d4af37)">$1M+</div>
+          <div style="width:45%;background:#b8962e">$100K–$1M</div>
+          <div style="width:70%;background:#7d6620;color:#eee">$10K–$100K</div>
+          <div style="width:94%;background:#3a3220;color:#ddd">Under $10K</div>
+        </div>
+        <div class="pyr-legend">
+          <span class="h">Band</span><span class="h">Adults</span><span class="h">Share of wealth</span>
+          <span>$1M+</span><span>58M</span><span class="gold">48.4% ($250.6T)</span>
+          <span>$100K–$1M</span><span>588M</span><span>38.8% ($200.7T)</span>
+          <span>$10K–$100K</span><span>1.58B</span><span>12.2% ($63.2T)</span>
+          <span>Under $10K</span><span>1.62B</span><span>0.6% ($3.2T)</span>
+        </div>
+        <div class="src"><a href="https://www.caproasia.com/2026/07/30/ubs-global-wealth-report-2026-58-million-hnw-1-million-with-250-6-trillion-wealth-hnw-wealth-by-region-1-million-americas-46-3-apac-24-9-emea-28-9-billionaire-population-in-2025/" target="_blank">UBS Global Wealth Report 2026</a></div>
+      </div>
+      <div class="card reveal">
+        <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:14px">Concentration, exposed</h3>
+        <div class="fact" style="margin-bottom:20px"><div class="big">1.5% → 48.4%</div><p>About 58 million adults with $1M+ hold nearly half of all personal wealth on Earth.</p></div>
+        <div class="fact" style="margin-bottom:20px"><div class="big">1% → 34.8%</div><p>Within the millionaire class itself, the top 1% of HNWIs control over a third of HNWI wealth.</p></div>
+        <div class="fact" style="margin-bottom:20px"><div class="big">20 people → $3.8T</div><p>The centibillionaire club — larger than the GDP of most nations.</p></div>
+        <div class="fact"><div class="big">$839B</div><p>Elon Musk's 2026 Forbes net worth — more than 3× the No. 2, and the largest fortune ever recorded.</p></div>
+      </div>
+    </div>
+
+    <div class="card reveal" style="margin-top:22px">
+      <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:6px">Anatomy of a multi-billion fortune</h3>
+      <p class="mut small" style="margin-bottom:22px">What the world's 10 richest have in common — the pattern every club member should study.</p>
+      <div class="g4">
+        <div><div class="gold serif" style="font-size:2.2rem">10 / 10</div><p class="small">hold concentrated founder or controlling equity in one dominant company.</p></div>
+        <div><div class="gold serif" style="font-size:2.2rem">7 / 10</div><p class="small">made it in technology — software, search, cloud, social or semiconductors.</p></div>
+        <div><div class="gold serif" style="font-size:2.2rem">0 / 10</div><p class="small">got there through salary. Income buys lifestyle; ownership builds dynasties.</p></div>
+        <div><div class="gold serif" style="font-size:2.2rem">AI</div><p class="small">The 2026 driver: AI-linked equity added ~$4T to billionaire wealth in a single year.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENDA -->
+<section id="agenda" class="alt">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="eyebrow">Club Agenda</div>
+      <h2>A calendar built to <span class="gold">compound capital.</span></h2>
+      <p>Four flagship gatherings a year, a monthly roundtable, and a structured onboarding plan. Every session ends with decisions, not just discussion.</p>
+    </div>
+
+    <div class="tabs reveal" data-tabs="ag">
+      <button class="on" data-p="ag1">2027 Annual Calendar</button>
+      <button data-p="ag2">Monthly Roundtable</button>
+      <button data-p="ag3">New Member: First 100 Days</button>
+    </div>
+
+    <div class="pane on" id="ag1">
+      <div class="g4">
+        <div class="card qcard"><div class="q">Q1</div><h4>Capital Outlook Summit</h4><div class="where">JANUARY · NAIROBI</div><ul><li>Global macro, rates &amp; currency outlook</li><li>Asset-allocation reset for the year</li><li>Africa growth markets briefing</li><li>Members' deal pipeline unveiled</li></ul></div>
+        <div class="card qcard"><div class="q">Q2</div><h4>Deal Day &amp; Founders' Pitch</h4><div class="where">APRIL · NAIROBI</div><ul><li>8 pre-vetted companies pitch</li><li>Syndicate formation &amp; term sheets</li><li>Private credit &amp; real-asset showcase</li><li>Investment committee votes</li></ul></div>
+        <div class="card qcard"><div class="q">Q3</div><h4>Family Legacy Retreat</h4><div class="where">JULY · COAST (VIPINGO / MOMBASA)</div><ul><li>Succession &amp; next-gen leadership</li><li>Trusts, estate &amp; governance clinics</li><li>Philanthropy &amp; impact strategy</li><li>Family constitution workshop</li></ul></div>
+        <div class="card qcard"><div class="q">Q4</div><h4>Global Wealth Forum</h4><div class="where">NOVEMBER · NAIROBI / DUBAI</div><ul><li>Year-end portfolio review &amp; rebalancing</li><li>Tax-efficiency &amp; structuring session</li><li>Global co-investment partners</li><li>Next-year mega-theme selection</li></ul></div>
+      </div>
+    </div>
+
+    <div class="pane" id="ag2">
+      <div class="g2">
+        <div class="card">
+          <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:20px">Monthly Capital Roundtable · Sample Agenda</h3>
+          <div class="timeline">
+            <div class="ti"><div class="t">18:00 · 30 min</div><h4>Arrival &amp; private networking</h4><p>Curated introductions by the relationship team.</p></div>
+            <div class="ti"><div class="t">18:30 · 20 min</div><h4>Market Pulse</h4><p>NSE, global equities, KES/USD, bonds, gold &amp; crypto — what moved and why.</p></div>
+            <div class="ti"><div class="t">18:50 · 30 min</div><h4>Spotlight Opportunity</h4><p>One deep-dive: thesis, numbers, risks, exit path. Q&amp;A with the sponsor.</p></div>
+            <div class="ti"><div class="t">19:20 · 25 min</div><h4>Member Hot Seat</h4><p>One member presents a real decision (sale, expansion, succession); peers advise.</p></div>
+            <div class="ti"><div class="t">19:45 · 15 min</div><h4>Wealth Masterclass</h4><p>Rotating topic: tax, trusts, insurance, private credit, negotiation.</p></div>
+            <div class="ti"><div class="t">20:00 · 10 min</div><h4>Decisions &amp; commitments</h4><p>Soft-circle allocations, action owners, deadlines.</p></div>
+            <div class="ti"><div class="t">20:10</div><h4>Members' dinner</h4><p>Chatham House rule applies throughout.</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="serif" style="font-weight:400;font-size:1.4rem;margin-bottom:20px">Club Rules of Engagement</h3>
+          <ol style="padding-left:20px;font-size:.92rem;color:#cfccc3">
+            <li style="margin-bottom:12px"><b class="gold">Confidentiality.</b> Chatham House rule. Nothing leaves the room without consent.</li>
+            <li style="margin-bottom:12px"><b class="gold">No solicitation.</b> Members never pitch each other outside the formal Deal Day process.</li>
+            <li style="margin-bottom:12px"><b class="gold">Independent diligence.</b> Every deal gets an independent review; members invest on their own judgement.</li>
+            <li style="margin-bottom:12px"><b class="gold">No guaranteed returns.</b> Anyone promising fixed or guaranteed profits is removed.</li>
+            <li style="margin-bottom:12px"><b class="gold">Licensed partners only.</b> Fund managers and brokers must be regulated (e.g. CMA Kenya, DFSA, FCA, SEC).</li>
+            <li style="margin-bottom:12px"><b class="gold">Give before you get.</b> Each member hosts or presents at least once a year.</li>
+            <li><b class="gold">Conflicts declared.</b> Any personal interest in a deal is disclosed up front.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="ag3">
+      <div class="g3">
+        <div class="card"><span class="tag g">Days 1–30</span><h3 class="serif" style="font-weight:400;font-size:1.4rem;margin:12px 0">Wealth X-Ray</h3><ul style="padding-left:18px;font-size:.9rem;color:#cfccc3"><li>Full balance-sheet mapping (assets, liabilities, entities)</li><li>Liquidity &amp; concentration risk score</li><li>Insurance and estate-plan gap audit</li><li>Matched to a 12-person peer group</li></ul></div>
+        <div class="card"><span class="tag g">Days 31–60</span><h3 class="serif" style="font-weight:400;font-size:1.4rem;margin:12px 0">Strategy Blueprint</h3><ul style="padding-left:18px;font-size:.9rem;color:#cfccc3"><li>Written Investment Policy Statement</li><li>Target allocation &amp; return objectives</li><li>Tax &amp; structuring review with advisers</li><li>First Spotlight deal reviewed</li></ul></div>
+        <div class="card"><span class="tag g">Days 61–100</span><h3 class="serif" style="font-weight:400;font-size:1.4rem;margin:12px 0">Deploy &amp; Protect</h3><ul style="padding-left:18px;font-size:.9rem;color:#cfccc3"><li>First co-investment (optional)</li><li>Will / trust / succession plan initiated</li><li>Quarterly reporting dashboard live</li><li>Present at your first Hot Seat</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPPORTUNITIES -->
+<section id="opps">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="eyebrow">Mega Opportunities</div>
+      <h2>The themes moving <span class="gold">trillions</span> this decade.</h2>
+      <p>The club's research desk tracks the structural shifts creating the next generation of multi-million fortunes. These are investment <i>themes</i> for study and diligence — not recommendations or promises of return.</p>
+    </div>
+    <div class="filters reveal" id="ofilt">
+      <button class="on" data-f="all">All</button>
+      <button data-f="global">Global</button>
+      <button data-f="africa">Africa &amp; Kenya</button>
+      <button data-f="private">Private Markets</button>
+      <button data-f="real">Real Assets</button>
+    </div>
+    <div class="g3" id="opplist"></div>
+    <p class="small mut" style="margin-top:22px">Risk bars: <span class="risk r2"><i></i><i></i><i></i><i></i><i></i></span> lower · <span class="risk r3"><i></i><i></i><i></i><i></i><i></i></span> moderate · <span class="risk r5"><i></i><i></i><i></i><i></i><i></i></span> high. Ticket sizes are indicative club minimums.</p>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="alt" id="calc">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="eyebrow">Wealth Engine</div>
+      <h2>Model your path to <span class="gold">eight figures.</span></h2>
+      <p>Compounding is the quiet force behind every fortune on this page. Adjust the levers and see when you cross each milestone.</p>
+    </div>
+    <div class="g2 reveal">
+      <div class="card calc">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="small mut">CURRENCY</span><div class="cur"><button class="on" data-c="USD">USD</button><button data-c="KES">KES</button></div></div>
+        <label>Starting capital <span class="val" id="v0"></span></label><input type="range" id="c0" min="0" max="5000000" step="10000" value="250000">
+        <label>Monthly contribution <span class="val" id="v1"></span></label><input type="range" id="c1" min="0" max="100000" step="500" value="5000">
+        <label>Expected annual return <span class="val" id="v2"></span></label><input type="range" id="c2" min="1" max="20" step="0.5" value="9">
+        <label>Years <span class="val" id="v3"></span></label><input type="range" id="c3" min="1" max="40" step="1" value="20">
+        <p class="small mut" style="margin-top:18px">Illustrative only. Returns are not guaranteed; real portfolios fluctuate and are affected by fees, taxes and inflation. KES uses an approximate rate of 129 KES/USD.</p>
+      </div>
+      <div class="card out">
+        <span class="small mut">PROJECTED WEALTH</span>
+        <b id="fv">—</b>
+        <span class="small mut" id="fvsub"></span>
+        <svg id="chart" viewBox="0 0 500 220" preserveAspectRatio="none"></svg>
+        <div class="milestones" id="ms"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GUIDES -->
+<section id="guides">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="eyebrow">Member Guides</div>
+      <h2>Playbooks of the <span class="gold">wealthy.</span></h2>
+      <p>Practical frameworks distilled from family offices, private banks and self-made founders. Educational — always pair with licensed tax, legal and investment advice.</p>
+    </div>
+    <div class="reveal">
+      <details class="acc" open><summary><h4><span class="num">01</span>The Millionaire Operating System</h4><span class="pl">+</span></summary><div class="body">
+        <ol>
+          <li><b>Track net worth monthly, not income.</b> Wealth is what you keep and own. Build a one-page balance sheet: assets, liabilities, net worth, liquidity.</li>
+          <li><b>Pay yourself first, by automation.</b> Route a fixed % of every inflow to investment accounts before spending.</li>
+          <li><b>Keep 6–24 months of liquidity.</b> Cash reserves let you buy when others are forced to sell.</li>
+          <li><b>Own appreciating assets.</b> Equity in businesses, quality stocks, income property, private credit — not depreciating lifestyle assets financed with debt.</li>
+          <li><b>Use leverage on assets, never on consumption.</b> Debt should be serviced by the asset's own cash flow.</li>
+          <li><b>Review quarterly.</b> Rebalance, cut what isn't working, and write down why you hold each position.</li>
+        </ol></div></details>
+
+      <details class="acc"><summary><h4><span class="num">02</span>From $1M to $10M: The Ownership Leap</h4><span class="pl">+</span></summary><div class="body">
+        <p>Every top-10 billionaire is an owner. The jump from millionaire to decamillionaire almost always comes from <b>equity</b>, not salary.</p>
+        <ul>
+          <li><b>Build or buy a cash-flowing business.</b> Acquiring an established SME at a sensible multiple can be faster than starting from zero.</li>
+          <li><b>Concentrate to build, diversify to keep.</b> Fortunes are made through focus and preserved through diversification. Know which phase you are in.</li>
+          <li><b>Negotiate equity everywhere.</b> Advisory roles, board seats, partnerships — take part of the upside.</li>
+          <li><b>Syndicate.</b> Pooling capital with vetted peers gives access to deals too large for one investor.</li>
+          <li><b>Reinvest distributions</b> until passive income covers your lifestyle at least twice over.</li>
+        </ul></div></details>
+
+      <details class="acc"><summary><h4><span class="num">03</span>Wealth Protection &amp; Succession</h4><span class="pl">+</span></summary><div class="body">
+        <ul>
+          <li><b>Will first, always.</b> Dying without one hands decisions to the courts and can freeze assets for years.</li>
+          <li><b>Trusts &amp; holding structures</b> can separate ownership from control, protect heirs, and smooth succession. Kenya permits private trusts; get local legal advice.</li>
+          <li><b>Insurance as a wealth tool:</b> key-person cover, life cover for estate liquidity, directors' liability, and comprehensive asset cover.</li>
+          <li><b>Separate personal and business assets</b> through properly governed companies.</li>
+          <li><b>Write a family constitution:</b> values, decision rules, who may work in the business, dispute resolution.</li>
+          <li><b>Prepare heirs, not just documents.</b> With ~$83T expected to pass between generations over two decades, preparing the next generation is the biggest risk-control you have.</li>
+        </ul></div></details>
+
+      <details class="acc"><summary><h4><span class="num">04</span>Building a Family Office</h4><span class="pl">+</span></summary><div class="body">
+        <ul>
+          <li><b>Multi-family office (MFO):</b> share infrastructure with other families. Typically sensible from roughly $10M–$100M.</li>
+          <li><b>Single-family office (SFO):</b> dedicated team. Commonly considered once wealth reaches the $100M+ range, because running costs are significant.</li>
+          <li><b>Core functions:</b> investment management, accounting &amp; reporting, tax &amp; legal coordination, risk &amp; insurance, philanthropy, concierge.</li>
+          <li><b>Governance:</b> an investment committee, written IPS, independent custodian, annual external audit.</li>
+          <li><b>Jurisdiction:</b> families in the region often compare Nairobi, Mauritius and Dubai (DIFC) for structuring — specialist advice is essential.</li>
+        </ul></div></details>
+
+      <details class="acc"><summary><h4><span class="num">05</span>The Deal Due-Diligence Checklist</h4><span class="pl">+</span></summary><div class="body">
+        <ol>
+          <li><b>Who exactly gets my money?</b> Legal entity, directors, bank account in the company's name.</li>
+          <li><b>Is the sponsor licensed?</b> Verify on the regulator's register (CMA Kenya, CBK, SEC, FCA, DFSA).</li>
+          <li><b>Audited financials</b> for at least 2–3 years, from a recognised audit firm.</li>
+          <li><b>Where does the return come from?</b> If you can't explain it in two sentences, walk away.</li>
+          <li><b>Downside case:</b> what happens if revenue falls 30%? Who gets paid first?</li>
+          <li><b>Exit path:</b> sale, IPO, buyback, maturity date — and how long until liquidity.</li>
+          <li><b>Skin in the game:</b> how much has the sponsor invested personally?</li>
+          <li><b>Independent legal review</b> of every agreement before you sign.</li>
+          <li><b>Position size:</b> never let one private deal exceed a share of net worth you can afford to lose.</li>
+        </ol></div></details>
+
+      <details class="acc"><summary><h4><span class="num">06</span>Legacy &amp; Strategic Philanthropy</h4><span class="pl">+</span></summary><div class="body">
+        <ul>
+          <li><b>Give with a thesis.</b> Pick 1–3 causes and fund measurable outcomes, not just events.</li>
+          <li><b>Foundations &amp; donor-advised funds</b> create structure, involve heirs, and can carry tax advantages depending on jurisdiction.</li>
+          <li><b>Impact investing</b> — education, healthcare, clean energy, agri-tech — can blend returns with social outcomes.</li>
+          <li><b>Involve the next generation</b> early: a family giving committee is one of the best training grounds for future stewards of capital.</li>
+        </ul></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- FACTS -->
+<section id="facts" class="alt">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="eyebrow">Wealth Facts</div>
+      <h2>Facts the wealthy <span class="gold">already know.</span></h2>
+    </div>
+    <div class="g3 reveal">
+      <div class="fact"><div class="big">1+ per day</div><p>The world added more than one new billionaire every day in the 12 months to March 2026 (Forbes).</p></div>
+      <div class="fact"><div class="big">736,000</div><p>New US millionaires in 2025 — more than any other country. Japan added 436,000 and China 154,000 (Capgemini).</p></div>
+      <div class="fact"><div class="big">15 years</div><p>Aliko Dangote has been Africa's richest person 15 years running, now worth $28.5B (Forbes 2026).</p></div>
+      <div class="fact"><div class="big">+120%</div><p>Abdulsamad Rabiu's fortune more than doubled to $11.2B in a year, riding a 135% rally in BUA Cement shares.</p></div>
+      <div class="fact"><div class="big">0.6%</div><p>The 1.62 billion adults with under $10K together hold just 0.6% of global wealth (UBS 2026).</p></div>
+      <div class="fact"><div class="big">+63%</div><p>Mauritius posted Africa's fastest decade of millionaire growth; Nigeria's millionaire count fell 47% (Henley 2025).</p></div>
+      <div class="fact"><div class="big">34%</div><p>South Africa holds about a third of Africa's 122,500 millionaires — roughly equal to the next five countries combined.</p></div>
+      <div class="fact"><div class="big">$83 Trillion</div><p>Expected to pass between generations over the next two decades — the largest wealth transfer in modern history (UBS).</p></div>
+      <div class="fact"><div class="big">Karen &amp; Muthaiga</div><p>Nairobi's established luxury enclaves; the coast's Vipingo Ridge is a rising HNWI destination (Henley 2025).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- RED FLAGS -->
+<section id="flags">
+  <div class="wrap">
+    <div class="sh reveal">
+      <div class="eyebrow">Protect Your Capital</div>
+      <h2>Real wealth clubs vs. <span style="color:var(--red)">"money club" scams.</span></h2>
+      <p>Pyramid and Ponzi schemes often brand themselves as "money clubs" or "investment circles." A genuine wealth club never does any of the following.</p>
+    </div>
+    <div class="g3 reveal">
+      <div class="card flag"><div class="x">✕</div><div><h4>Guaranteed returns</h4><p>"Double your money in 30 days" or fixed high monthly profits. Real investments carry risk.</p></div></div>
+      <div class="card flag"><div class="x">✕</div><div><h4>Pay to recruit</h4><p>Earnings tied to bringing in new members is the defining feature of a pyramid scheme.</p></div></div>
+      <div class="card flag"><div class="x">✕</div><div><h4>Pressure &amp; secrecy</h4><p>"Only 3 slots left, pay today." Legit deals survive time, questions and lawyers.</p></div></div>
+      <div class="card flag"><div class="x">✕</div><div><h4>Unlicensed operators</h4><p>Not on the CMA / CBK register? Don't send money. Check before every transfer.</p></div></div>
+      <div class="card flag"><div class="x">✕</div><div><h4>Personal accounts &amp; M-Pesa tills</h4><p>Funds should go to a regulated custodian or company account — never an individual.</p></div></div>
+      <div class="card flag"><div class="x">✕</div><div><h4>Vague "secret strategy"</h4><p>Forex bots, crypto arbitrage, "insider" deals no one can explain or audit.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- APPLY -->
+<section id="apply" class="alt">
+  <div class="wrap">
+    <div class="g2" style="align-items:start">
+      <div class="reveal">
+        <div class="eyebrow">Request an Invitation</div>
+        <h2 class="serif" style="font-weight:400;font-size:clamp(2rem,4vw,3rem);line-height:1.1;margin:12px 0 18px">Membership is by <span class="gold">application and verification.</span></h2>
+        <p class="mut" style="margin-bottom:24px">Applications are reviewed by the membership committee within 14 days. Shortlisted applicants are invited to a private interview and a Monthly Roundtable as a guest.</p>
+        <div class="timeline">
+          <div class="ti"><div class="t">Step 1</div><h4>Submit application</h4><p>Confidential profile &amp; interests.</p></div>
+          <div class="ti"><div class="t">Step 2</div><h4>Wealth verification</h4><p>Bank or auditor letter confirming tier threshold.</p></div>
+          <div class="ti"><div class="t">Step 3</div><h4>Committee interview</h4><p>Fit, values and what you bring to the circle.</p></div>
+          <div class="ti"><div class="t">Step 4</div><h4>Guest roundtable &amp; admission</h4><p>Experience the club, then join.</p></div>
+        </div>
+      </div>
+      <div class="card glow reveal">
+        <form id="f">
+          <div class="row">
+            <div><label>Full name</label><input required placeholder="Jane Wanjiru"></div>
+            <div><label>Email</label><input type="email" required placeholder="jane@company.com"></div>
+          </div>
+          <div class="row">
+            <div><label>Country / City</label><input placeholder="Nairobi, Kenya"></div>
+            <div><label>Primary source of wealth</label><select><option>Business owner / founder</option><option>Investor</option><option>Executive</option><option>Inheritance / family</option><option>Professional (law, medicine…)</option></select></div>
+          </div>
+          <label>Net-worth tier</label>
+          <select required><option value="">Select tier…</option><option>Gold — US$1M+ investable</option><option>Platinum — US$30M+</option><option>Sovereign — US$100M+</option></select>
+          <label>Interests</label>
+          <div class="chips">
+            <label><input type="checkbox"><span>Private equity</span></label>
+            <label><input type="checkbox"><span>Real estate</span></label>
+            <label><input type="checkbox"><span>AI &amp; tech</span></label>
+            <label><input type="checkbox"><span>Energy &amp; infrastructure</span></label>
+            <label><input type="checkbox"><span>Private credit</span></label>
+            <label><input type="checkbox"><span>Succession &amp; family office</span></label>
+            <label><input type="checkbox"><span>Philanthropy</span></label>
+          </div>
+          <label>What would you bring to the circle?</label>
+          <textarea rows="3" placeholder="Expertise, networks, deal flow…"></textarea>
+          <div style="margin-top:22px"><button class="btn" type="submit" style="width:100%">Submit Confidential Application</button></div>
+        </form>
+        <div id="ok">
+          <div class="serif gold" style="font-size:3rem">◆</div>
+          <h3 class="serif" style="font-weight:400;font-size:1.8rem;margin:10px 0">Application received</h3>
+          <p class="mut">The membership committee will contact you within 14 days. (Demo form — no data is sent.)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logo" style="margin-bottom:18px"><span>THE SOVEREIGN <span class="gold">CIRCLE</span></span></div>
+    <p><b>Important:</b> This site is for information and education only. Nothing here is investment, tax or legal advice, or an offer to buy or sell any security. Investment themes are illustrative; all investments carry risk, including loss of capital. Past performance does not guarantee future results. Always consult licensed advisers and verify any operator with the relevant regulator (e.g. Capital Markets Authority, Kenya).</p>
+    <p>Data sources: Forbes World's Billionaires 2026 &amp; Africa's Richest 2026; UBS Global Wealth Report 2026; UBS Global Next Generation Report 2026; Capgemini World Wealth Report 2026; Henley &amp; Partners / New World Wealth Africa Wealth Report 2025. Different publishers use different methodologies (net worth vs. investable assets), so counts differ between sources.</p>
+    <p>© 2026 The Sovereign Circle · Nairobi</p>
+  </div>
+</footer>
+
+<script>
+// ---------- data ----------
+const top10=[["Elon Musk","Tesla, SpaceX",839],["Larry Page","Google",257],["Sergey Brin","Google",237],["Jeff Bezos","Amazon",224],["Mark Zuckerberg","Meta",222],["Larry Ellison","Oracle",190],["Bernard Arnault & family","LVMH",171],["Jensen Huang","Nvidia",154],["Warren Buffett","Berkshire Hathaway",149],["Amancio Ortega","Inditex (Zara)",148]];
+const nations=[["United States",989],["China (mainland)",539],["India",229]];
+const africa=[["South Africa",41100],["Egypt",14800],["Morocco",7500],["Nigeria",7200],["Kenya",6800]];
+const growth=[["United States",736000],["Japan",436000],["China",154000],["Canada",30000],["Australia",18100],["India",11300]];
+
+const opps=[
+ {c:"global",tag:"Global · Public & Private",t:"AI Infrastructure Supercycle",d:"Data centres, chips, power and cooling. AI-linked equity drove much of the ~$4T jump in billionaire wealth in 2026. Picks-and-shovels plays tend to be less binary than betting on single model makers.",tk:"$250K+",h:"5–10 yrs",r:4},
+ {c:"global",tag:"Global · Advisory",t:"The $83T Great Wealth Transfer",d:"Inheritance flows create demand for wealth-tech, trust services, family-office platforms and next-gen-focused advisory firms. Opportunity to own the service layer.",tk:"$500K+",h:"7–15 yrs",r:3},
+ {c:"private",tag:"Private Markets",t:"Private Credit & Direct Lending",d:"Senior secured lending to mid-sized firms underserved by banks. Contractual income, first-ranking security; key risks are borrower default and illiquidity.",tk:"$100K+",h:"3–5 yrs",r:3},
+ {c:"private",tag:"Private Markets · Africa",t:"SME Buyouts & Succession Deals",d:"Thousands of profitable family businesses face founder retirement. Club syndicates can acquire, professionalise and scale — the classic route from $1M to $10M+.",tk:"$250K+",h:"5–7 yrs",r:4},
+ {c:"africa",tag:"Africa & Kenya",t:"African Fintech & Digital Payments",d:"Named by Henley among Africa's top wealth-creating industries to 2035. Kenya's mobile-money leadership makes Nairobi a regional hub for payments, lending and insurtech.",tk:"$100K+",h:"5–10 yrs",r:5},
+ {c:"africa",tag:"Africa & Kenya · Energy",t:"Green Energy & Geothermal",d:"Kenya generates the large majority of its grid power from renewables, led by geothermal. Captive solar for industry, mini-grids and transmission attract DFI co-investment.",tk:"$500K+",h:"8–15 yrs",r:3},
+ {c:"real",tag:"Real Assets · Kenya Coast",t:"Coastal Eco-Estates & Hospitality",d:"Mombasa and estates like Vipingo Ridge are projected to attract rising numbers of high-net-worth residents. Eco-tourism is a named growth industry.",tk:"$300K+",h:"7–10 yrs",r:3},
+ {c:"real",tag:"Real Assets · Nairobi",t:"Grade-A Logistics & Industrial Parks",d:"E-commerce growth and regional trade corridors drive demand for modern warehousing near JKIA and along key highways. Long leases to blue-chip tenants.",tk:"$250K+",h:"7–10 yrs",r:2},
+ {c:"africa",tag:"Africa · Public Markets",t:"Kenya Infrastructure Bonds & NSE Blue Chips",d:"Government infrastructure bonds offer coupons exempt from withholding tax; NSE leaders give liquid exposure to banking and telecoms. Watch currency and sovereign risk.",tk:"$10K+",h:"2–15 yrs",r:2},
+ {c:"global",tag:"Global · Real Assets",t:"Critical & Rare Metals",d:"Copper, lithium, rare earths and precious metals underpin electrification. Higher precious-metal prices drove Africa's 2025 HNWI growth (Capgemini).",tk:"$100K+",h:"5–10 yrs",r:4},
+ {c:"africa",tag:"Africa · Healthcare",t:"Healthcare & Biotech Platforms",d:"Specialist hospitals, diagnostics and pharma distribution across East Africa. Demographic demand meets chronic undersupply of quality care.",tk:"$250K+",h:"7–10 yrs",r:3},
+ {c:"private",tag:"Private Markets · Global",t:"Secondaries & Continuation Funds",d:"Buy into mature private-equity portfolios at a discount from investors seeking liquidity. Shorter path to cash flow than primary funds.",tk:"$250K+",h:"3–6 yrs",r:3}
+];
+
+// ---------- helpers ----------
+function bars(id,arr,fmt,lab){
+  const el=document.getElementById(id), max=Math.max(...arr.map(a=>a[a.length-1]));
+  el.innerHTML=arr.map(a=>{const v=a[a.length-1];return `<div class="bar-row"><span>${a[0]}${lab&&a[1]&&a.length>2?`<br><small class="mut">${a[1]}</small>`:""}</span><div class="bar"><i data-w="${(v/max*100).toFixed(1)}"></i></div><span class="v">${fmt(v)}</span></div>`}).join("");
+}
+bars("top10",top10,v=>"$"+v+"B",true);
+bars("nations",nations,v=>v.toLocaleString());
+bars("africa",africa,v=>v.toLocaleString());
+bars("growth",growth,v=>"+"+v.toLocaleString());
+
+function renderOpps(f){
+  document.getElementById("opplist").innerHTML=opps.filter(o=>f==="all"||o.c===f).map(o=>`
+  <div class="card opp"><span class="tag g">${o.tag}</span><h3>${o.t}</h3><p>${o.d}</p>
+   <div class="meta"><div><span>Indicative ticket</span>${o.tk}</div><div><span>Horizon</span>${o.h}</div>
+   <div><span>Risk</span><span class="risk r${o.r}"><i></i><i></i><i></i><i></i><i></i></span></div></div></div>`).join("");
+}
+renderOpps("all");
+document.querySelectorAll("#ofilt button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#ofilt button").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderOpps(b.dataset.f)});
+
+// tabs
+document.querySelectorAll("[data-tabs]").forEach(t=>{
+  t.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    t.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    t.querySelectorAll("button").forEach(x=>document.getElementById(x.dataset.p).classList.remove("on"));
+    const p=document.getElementById(b.dataset.p);p.classList.add("on");fillBars(p);
+  });
+});
+function fillBars(scope){scope.querySelectorAll(".bar i").forEach(i=>{if(scope.offsetParent!==null||scope===document)i.style.width=i.dataset.w+"%"})}
+
+// counters
+function countUp(el){
+  const end=parseFloat(el.dataset.count),dec=+(el.dataset.dec||0),pre=el.dataset.prefix||"",suf=el.dataset.suffix||"";
+  const t0=performance.now(),dur=1800;
+  (function step(t){const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);
+    el.textContent=pre+(end*e).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;
+    if(p<1)requestAnimationFrame(step)})(t0);
+}
+
+// reveal + triggers
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+  e.target.classList.add("in");
+  e.target.querySelectorAll("[data-count]").forEach(c=>{if(!c.done){c.done=1;countUp(c)}});
+  io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".reveal,.ticker").forEach(el=>io.observe(el));
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll(".pane.on .bar i").forEach(i=>i.style.width=i.dataset.w+"%")}}),{threshold:.1});
+io2.observe(document.getElementById("stats"));
+
+// calculator
+let cur="USD";const FX=129;
+const $=id=>document.getElementById(id);
+function money(v,short){const x=cur==="KES"?v*FX:v,s=cur==="KES"?"KES ":"$";
+  if(short){if(x>=1e9)return s+(x/1e9).toFixed(2)+"B";if(x>=1e6)return s+(x/1e6).toFixed(2)+"M";if(x>=1e3)return s+(x/1e3).toFixed(0)+"K"}
+  return s+Math.round(x).toLocaleString()}
+function calc(){
+  const P=+$("c0").value,M=+$("c1").value,r=+$("c2").value/100,Y=+$("c3").value;
+  $("v0").textContent=money(P,1);$("v1").textContent=money(M,1)+"/mo";$("v2").textContent=r*100+"%";$("v3").textContent=Y+" yrs";
+  const mr=Math.pow(1+r,1/12)-1;let v=P,pts=[P],contrib=P,hit={};const goals=[1e6,5e6,1e7,1e8];
+  for(let m=1;m<=480;m++){v=v*(1+mr)+M;if(m<=Y*12)contrib+=M;goals.forEach(g=>{if(!hit[g]&&v>=g)hit[g]=m});if(m%12===0&&m<=Y*12)pts.push(v)}
+  const fv=pts[pts.length-1];
+  $("fv").textContent=money(fv,1);
+  $("fvsub").textContent=`after ${Y} years · ${money(contrib,1)} contributed · ${money(Math.max(fv-contrib,0),1)} growth`;
+  $("ms").innerHTML=goals.map(g=>`<div><span>${cur==="KES"?"US$"+(g/1e6)+"M equiv.":"$"+(g/1e6)+"M"} milestone</span><span>${hit[g]?(hit[g]/12).toFixed(1)+" yrs":"40+ yrs"}</span></div>`).join("");
+  const W=500,H=220,mx=Math.max(...pts),n=pts.length-1||1;
+  const xy=pts.map((p,i)=>[i/n*W,H-10-(p/mx)*(H-30)]);
+  const line=xy.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+","+p[1].toFixed(1)).join("");
+  $("chart").innerHTML=`<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4af37" stop-opacity=".45"/><stop offset="1" stop-color="#d4af37" stop-opacity="0"/></linearGradient></defs>
+   <path d="${line}L${W},${H}L0,${H}Z" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#f3d98a" stroke-width="2.5"/>`;
+}
+["c0","c1","c2","c3"].forEach(id=>$(id).oninput=calc);
+document.querySelectorAll(".cur button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".cur button").forEach(x=>x.classList.remove("on"));b.classList.add("on");cur=b.dataset.c;calc()});
+calc();
+
+// form
+$("f").onsubmit=e=>{e.preventDefault();$("f").style.display="none";$("ok").style.display="block"};
+</script>
+</body>
+</html>
